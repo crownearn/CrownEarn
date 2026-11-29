@@ -5,6 +5,30 @@ if(typeof supabase==='undefined'){document.getElementById('app').innerHTML='<div
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ===== VIP confirm dialog (replaces native confirm()) ===== */
+function uiConfirm(title,msg,okTxt,danger){
+ okTxt=okTxt||'OK';
+ return new Promise(res=>{
+  const id='vc'+Date.now()+Math.random().toString(36).slice(2,6);
+  const wrap=document.createElement('div');wrap.id=id;
+  wrap.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(2,6,20,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px';
+  wrap.innerHTML='<div style="width:100%;max-width:340px;background:var(--card,#0c1530);border:1px solid var(--gold,#f3c969);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 16px 46px rgba(0,0,0,.55),0 0 0 1px rgba(243,201,105,.22);animation:vcIn .18s ease-out">'
+   +'<div style="width:54px;height:54px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(145deg,#ffe9ad,#f3c969);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(243,201,105,.45)">'
+   +'<svg width="26" height="26" viewBox="0 0 100 100" aria-hidden="true"><path d="M14 72L8 30l24 20 18-30 18 30 24-20-6 42z" fill="#8a5a00"/><rect x="14" y="76" width="72" height="12" rx="5" fill="#8a5a00"/></svg></div>'
+   +'<div style="font-weight:800;font-size:17px;margin-bottom:6px;color:var(--ink,#eaf0ff)">'+esc(title)+'</div>'
+   +'<div style="color:var(--mute,#8d9abd);font-size:14px;white-space:pre-line;line-height:1.6">'+esc(msg)+'</div>'
+   +'<div style="display:flex;gap:10px;margin-top:18px">'
+   +'<button id="'+id+'c" style="flex:1;border:1px solid var(--line,rgba(255,255,255,.16));background:transparent;color:var(--ink,#eaf0ff);border-radius:13px;padding:11px 0;font:700 14px inherit;cursor:pointer">Cancel</button>'
+   +'<button id="'+id+'o" style="flex:1;border:0;border-radius:13px;padding:11px 0;font:700 14px inherit;cursor:pointer;color:'+(danger?'#fff':'#4a3200')+';background:'+(danger?'linear-gradient(135deg,#ff6b7e,#e0304a)':'linear-gradient(135deg,#ffe9ad,#f3c969)')+'">'+esc(okTxt)+'</button>'
+   +'</div></div>';
+  document.body.appendChild(wrap);
+  const done=v=>{wrap.remove();res(v)};
+  wrap.onclick=e=>{if(e.target===wrap)done(false)};
+  document.getElementById(id+'c').onclick=()=>done(false);
+  document.getElementById(id+'o').onclick=()=>done(true);
+ });
+}
+
 const REF=(new URLSearchParams(location.search).get('ref')||(()=>{try{return localStorage.getItem('ref')}catch(e){return ''}})()||'').slice(0,12);
 try{if(REF)localStorage.setItem('ref',REF)}catch(e){}
 let U=null,P=null,D={cfg:{},refs:[]},tab='home',M='JazzCash',T='App install',mode=REF?'signup':'login',shown=0;
@@ -248,7 +272,7 @@ async function loadB(silent){try{const{data,error}=await sb.rpc('draw_board');if
 function open(){if(document.getElementById('ld'))return;const d=document.createElement('div');d.id='ld';d.className='ov';d.style.zIndex=40;d.onclick=e=>{if(e.target===d)close()};d.innerHTML='<div class="sh" id="ldb" style="padding:14px"></div>';document.body.appendChild(d);paint();loadB()}
 function close(){const d=document.getElementById('ld');if(d)d.remove()}
 async function join(id){const d=((B&&B.draws)||[]).find(x=>x.id===id);if(!d)return;
- if(d.entry_cost>0&&!confirm(L(`Join this draw for ${d.entry_cost} points?`,`${d.entry_cost} پوائنٹس میں اس ڈرا میں شامل ہوں؟`)))return;
+ if(d.entry_cost>0&&!await uiConfirm(L('Join this draw?','اس ڈرا میں شامل ہوں؟'),L(`Join this draw for ${d.entry_cost} points?`,`${d.entry_cost} پوائنٹس میں اس ڈرا میں شامل ہوں؟`),L('Join','شامل ہوں')))return;
  const{error}=await sb.rpc('enter_draw',{p_draw:id});if(error){toast(error.message);return}
  toast(L('You joined the draw. Good luck! 🍀','آپ ڈرا میں شامل ہو گئے۔ نصیب اچھا ہو! 🍀'));
  try{if(typeof load==='function')await load()}catch(e){}await loadB()}

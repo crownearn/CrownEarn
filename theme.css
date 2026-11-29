@@ -106,3 +106,4 @@ i.bdg{display:inline-block;font-size:0;line-height:0;width:11px;height:11px;min-
 .gd h3{font-size:16px;margin:14px 0 4px;text-align:start}.gd p{margin:4px 0;color:var(--mute);text-align:start;line-height:1.7}.gd ul{margin:4px 0;padding-inline-start:22px;color:var(--mute);text-align:start;line-height:1.7}
 .gdw{border:1px solid var(--line);border-radius:16px;padding:10px 14px;background:rgba(255,255,255,.04)}.gdw summary{cursor:pointer;font-weight:700;color:var(--cy)}.gdw[open] summary{margin-bottom:6px}
 textarea{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;color:var(--ink);font:inherit;padding:11px}
+@keyframes vcIn{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
