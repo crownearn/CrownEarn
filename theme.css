@@ -114,3 +114,9 @@ textarea{background:rgba(255,255,255,.05);border:1px solid var(--line);border-ra
 .sk-l{height:14px;border-radius:7px;margin:8px 0;background:linear-gradient(90deg,rgba(255,255,255,.06) 25%,rgba(255,255,255,.14) 37%,rgba(255,255,255,.06) 63%);background-size:400% 100%;animation:skShimmer 1.4s ease-in-out infinite}
 @keyframes skShimmer{0%{background-position:100% 0}100%{background-position:0 0}}
 @media(prefers-reduced-motion:reduce){.sk-l{animation:none}}
+/* VIP tier badge, live dot, verified seal */
+.dot-live{position:absolute;bottom:3px;right:3px;width:10px;height:10px;border-radius:50%;background:#2ecc71;border:2px solid #fff;box-shadow:0 0 0 0 rgba(46,204,113,.6);animation:liveDot 2s infinite}
+@keyframes liveDot{70%{box-shadow:0 0 0 7px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+@media(prefers-reduced-motion:reduce){.dot-live{animation:none}}
+.vseal{display:inline-flex;align-items:center;gap:3px;font-weight:800;background:rgba(74,222,128,.18);border-radius:99px;padding:1px 9px;margin-right:2px}
+#vob img{margin:6px 0}
