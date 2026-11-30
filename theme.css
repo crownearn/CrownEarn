@@ -122,3 +122,19 @@ textarea{background:rgba(255,255,255,.05);border:1px solid var(--line);border-ra
 .vseal{display:inline-flex;align-items:center;gap:3px;font-weight:800;background:rgba(74,222,128,.18);border-radius:99px;padding:1px 9px;margin-right:2px}
 #vob img{margin:6px 0}
 #gdp .sh{background:var(--card,#0c1530)}
+
+/* ===== CrownEarn polish v13 (visual only, no layout changes) ===== */
+html{-webkit-tap-highlight-color:transparent;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+::selection{background:rgba(243,201,105,.35);color:inherit}
+button,a.bt,nav button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:not(:disabled){transition:transform .12s ease,filter .15s ease}
+button:not(:disabled):hover{filter:brightness(1.06)}
+button:disabled{cursor:not-allowed}
+img{-webkit-user-drag:none}
+input::placeholder{opacity:.55}
+*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* VIP badge next to the CrownEarn brand name (visual only) */
+.brand{display:inline-flex;align-items:center;gap:6px}
+.brand::after{content:"VIP";font:800 10px/1 'Sora',system-ui,sans-serif;letter-spacing:.08em;color:#4a3200;background:linear-gradient(135deg,#ffe9ad,#f3c969);border-radius:99px;padding:3px 7px;box-shadow:0 2px 8px rgba(243,201,105,.4)}
