@@ -117,7 +117,7 @@ async function showOnboarding(){
  }catch(e){}
 }
 
-async function openGuide(){const t=guideTxt(await guideGet());if(!t){_openHelpChat();return}if($('gdp'))return;const d=document.createElement('div');d.id='gdp';d.className='ov';d.style.zIndex=40;d.onclick=e=>{if(e.target===d)d.remove()};d.innerHTML='<div class="sh" style="padding:14px;max-height:88vh;overflow:auto"><div class="row"><div class="hd" style="font-size:20px">How to use CrownEarn</div><button class="o" style="padding:4px 12px" onclick="$(\'gdp\').remove()" aria-label="Close">✕</button></div><div class="gd">'+guideHtml(t)+'</div><button class="g w" style="margin-top:14px" onclick="$(\'gdp\').remove();_openHelpChat()">Chat with Customer Service</button></div>';document.body.appendChild(d)}
+async function openGuide(){const t=guideTxt(await guideGet());if(!t){_openHelpChat();return}if($('gdp'))return;const d=document.createElement('div');d.id='gdp';d.className='ov';d.style.cssText+=';display:flex;align-items:center;justify-content:center;padding:16px';d.onclick=e=>{if(e.target===d)d.remove()};d.innerHTML='<div class="sh" style="width:100%;max-width:420px;max-height:84vh;border-radius:22px;display:flex;flex-direction:column;overflow:hidden"><div class="row" style="padding:14px 14px 0"><div class="hd" style="font-size:20px">How to use CrownEarn</div><button class="o" style="padding:4px 12px" onclick="$(\'gdp\').remove()" aria-label="Close">✕</button></div><div class="gd" style="flex:1;overflow:auto;padding:10px 14px">'+guideHtml(t)+'</div><div style="padding:12px 14px 16px;border-top:1px solid var(--line)"><button class="g w" onclick="$(\'gdp\').remove();_openHelpChat()">💬 Chat with Customer Service</button></div></div>';document.body.appendChild(d)}
 async function proofLoad(){try{const[a,b]=await Promise.all([sb.rpc('public_stats'),sb.rpc('recent_payouts')]);const st=Array.isArray(a.data)?a.data[0]:a.data,list=Array.isArray(b.data)?b.data:[],e=$('proof');if(!e)return;const n=st&&+st.paid_count||0,tot=st&&Math.round(+st.paid_total)||0;if(!n&&!list.length)return;
  e.innerHTML=(n?`<div class="proof"><span class="vseal" title="Verified from our records">✓ Verified</span> <b>${n}</b> <span>withdrawals paid</span> · <span>PKR</span> <b>${tot}</b> <span>sent to members</span></div>`:'')+(list.length?`<div class="mute" style="margin:12px 0 4px;font-weight:700;text-align:left">Recent payouts ✅</div><div class="plist">${list.map(p=>`<div><span>${esc(p.name)}</span><span class="rw">PKR ${p.amt} paid</span></div>`).join('')}</div>`:'')+`<div class="paywith"><span>Withdraw to</span>${PL.JazzCash}${PL.Easypaisa}</div>`}catch(e){}}
 function auth(){$('nav').innerHTML='';$('app').innerHTML=`<div class="card" style="text-align:center;margin-top:30px">${mascot(96)}<div class="hd" style="font-size:30px">CrownEarn</div><div class="mute">Complete tasks. Earn rewards. Withdraw to PKR.</div><div style="text-align:left">${mode==='signup'?`<label>Your name</label><input id="nm" placeholder="Name"><label>Referral code (optional)</label><input id="rf" value="${esc(REF)}" placeholder="Optional">`:''}<label>Email</label><input id="em" type="email" placeholder="you@email.com" autocomplete="email"><label>Password</label>${PWF('pw','6+ characters',mode==='signup'?'new-password':'current-password')}${mode==='signup'?'<label>Confirm password</label>'+PWF('pw2','Re-enter your password','new-password'):''}</div><button class="g w" style="margin-top:16px" onclick="doAuth()">${mode==='signup'?'Create account':'Log in'}</button><p class="mute" style="margin-top:12px">${mode==='signup'?'Already have an account?':'New here?'} <a href="#" onclick="mode='${mode==='signup'?'login':'signup'}';auth();return false" style="color:var(--pri);font-weight:700">${mode==='signup'?'Log in':'Create account'}</a></p><div id="proof"></div></div>`;proofLoad()}
@@ -331,112 +331,6 @@ if(app&&window.MutationObserver)new MutationObserver(()=>{if(q)return;q=1;reques
 setInterval(()=>{if(!document.hidden&&ready())loadB(true)},45000);
 })();
 
-/* ===== seo ===== */
-/* CrownEarn SEO text: shows a short "About" section under the login card (what Google and new visitors read). Load after lucky.js in index.html */
-(function(){
-const HTML=`<section id="seoAbout" class="card" style="margin-top:14px;text-align:left">
-<h1 class="hd" style="font-size:20px;margin:0 0 6px">Earn rewards by completing simple tasks</h1>
-<p class="mute" style="margin:0">CrownEarn is a task-based rewards platform. Complete tasks such as app installs, sign-ups and surveys, earn points, and withdraw your earnings to JazzCash or Easypaisa in PKR.</p>
-<h2 style="font-size:17px;margin:16px 0 4px">How it works</h2>
-<p class="mute" style="margin:2px 0">1. Create a free account.</p>
-<p class="mute" style="margin:2px 0">2. Pick a task, complete it, then upload a screenshot as proof.</p>
-<p class="mute" style="margin:2px 0">3. After review, the points are added to your balance.</p>
-<p class="mute" style="margin:2px 0">4. Withdraw to JazzCash or Easypaisa when you reach the minimum.</p>
-<h2 style="font-size:17px;margin:16px 0 4px">Bonuses and friends</h2>
-<p class="mute" style="margin:0">Claim a daily bonus, join Lucky Draws, check the weekly leaderboard, and invite friends to earn commission on their tasks.</p>
-<h2 style="font-size:17px;margin:16px 0 4px">Questions</h2>
-<h3 style="font-size:15px;margin:8px 0 2px">Is it free to join?</h3><p class="mute" style="margin:0">Yes. Creating an account is free.</p>
-<h3 style="font-size:15px;margin:8px 0 2px">How do I get paid?</h3><p class="mute" style="margin:0">After your proof is approved, withdraw your points to JazzCash or Easypaisa.</p>
-<h3 style="font-size:15px;margin:8px 0 2px">Can I add my own task?</h3><p class="mute" style="margin:0">Yes. Add credit, create your task, and other people complete it for you.</p>
-<h3 style="font-size:15px;margin:8px 0 2px">How are withdrawals paid?</h3><p class="mute" style="margin:0">Withdrawals are reviewed and paid manually to your JazzCash or Easypaisa number during support hours.</p>\n<h3 style="font-size:15px;margin:8px 0 2px">What is the minimum withdrawal?</h3><p class="mute" style="margin:0">It is shown inside the app on the Wallet screen and may change.</p>\n<h3 style="font-size:15px;margin:8px 0 2px">Can I use one number for several accounts?</h3><p class="mute" style="margin:0">No. One JazzCash or Easypaisa number can be paid to one account only.</p>\n<h3 style="font-size:15px;margin:8px 0 2px">How do I contact support?</h3><p class="mute" style="margin:0">After you log in, tap the Customer Service button to chat with us.</p></section>`;
-(function w(){if(!window.LangAdd)return setTimeout(w,60);LangAdd({
-'Earn rewards by completing simple tasks':'آسان ٹاسک مکمل کر کے انعامات کمائیں',
-'CrownEarn is a task-based rewards platform. Complete tasks such as app installs, sign-ups and surveys, earn points, and withdraw your earnings to JazzCash or Easypaisa in PKR.':'کراؤن ارن ٹاسک پر مبنی انعامی پلیٹ فارم ہے۔ ایپ انسٹال، سائن اپ اور سروے جیسے ٹاسک مکمل کریں، پوائنٹس کمائیں اور اپنی کمائی روپوں میں جاز کیش یا ایزی پیسہ میں نکلوائیں۔',
-'How it works':'یہ کیسے کام کرتا ہے',
-'1. Create a free account.':'1. مفت اکاؤنٹ بنائیں۔',
-'2. Pick a task, complete it, then upload a screenshot as proof.':'2. ٹاسک چنیں، مکمل کریں، پھر ثبوت کے طور پر اسکرین شاٹ اپلوڈ کریں۔',
-'3. After review, the points are added to your balance.':'3. جانچ کے بعد پوائنٹس آپ کے بیلنس میں شامل ہو جاتے ہیں۔',
-'4. Withdraw to JazzCash or Easypaisa when you reach the minimum.':'4. کم از کم حد پوری ہونے پر جاز کیش یا ایزی پیسہ میں نکلوائیں۔',
-'Bonuses and friends':'بونس اور دوست',
-'Claim a daily bonus, join Lucky Draws, check the weekly leaderboard, and invite friends to earn commission on their tasks.':'روزانہ بونس لیں، لکی ڈرا میں شامل ہوں، ہفتہ وار لیڈر بورڈ دیکھیں اور دوستوں کو بلا کر ان کے ٹاسک پر کمیشن کمائیں۔',
-'Questions':'سوالات','Is it free to join?':'کیا شامل ہونا مفت ہے؟','Yes. Creating an account is free.':'جی ہاں۔ اکاؤنٹ بنانا مفت ہے۔',
-'How do I get paid?':'ادائیگی کیسے ملے گی؟','After your proof is approved, withdraw your points to JazzCash or Easypaisa.':'ثبوت منظور ہونے کے بعد اپنے پوائنٹس جاز کیش یا ایزی پیسہ میں نکلوائیں۔',
-'Can I add my own task?':'کیا میں اپنا ٹاسک دے سکتا ہوں؟','Yes. Add credit, create your task, and other people complete it for you.':'جی ہاں۔ کریڈٹ ڈالیں، ٹاسک بنائیں اور دوسرے لوگ اسے مکمل کریں گے۔'})})();
-const app=document.getElementById('app');if(!app)return;
-function put(){if(!app.querySelector('#em')||document.getElementById('seoAbout'))return;const c=app.querySelector('.card');if(c)c.insertAdjacentHTML('afterend',HTML)}
-if(window.MutationObserver)new MutationObserver(()=>requestAnimationFrame(put)).observe(app,{childList:true});
-put();
-})();
-
-/* ===== chat ===== */
-/* CrownEarn chat: voice notes, edit, delete, ticks, live updates (shared by app and admin) */
-window.Chat=(()=>{
-const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const $c=id=>document.getElementById(id);
-const ic=(p,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${p}"/></svg>`;
-const MIC=ic('M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z'),SEND=ic('M2 21l21-9L2 3v7l15 2-15 2z'),TRASH=ic('M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z'),PLAY=ic('M8 5v14l11-7z',18),PAUSE=ic('M6 5h4v14H6zm8 0h4v14h-4z',18);
-let me='user',tid=null,ref='',list=[],rec=null,chunks=[],t0=0,tm=null,ch=null,busy=false,ED=null,stream=null,AU=null,pt=null,HRS=null;const cache={};
-const st=document.createElement('style');st.textContent=`.chw{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}#chl{height:46vh;overflow:auto;padding:8px 10px;background:var(--soft,var(--bg))}.chb{max-width:82%;margin:3px 0;padding:6px 10px 4px;border-radius:14px;font-size:15px;line-height:1.4;word-break:break-word;width:fit-content}.chb.me{margin-left:auto;background:var(--pri);color:#fff;border-bottom-right-radius:4px}.chb.th{margin-right:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:4px}.chm{font-size:11px;opacity:.75;text-align:right;margin-top:2px}.chd{text-align:center;margin:10px 0 4px}.chd span{font-size:12px;background:var(--card);color:var(--mute);padding:2px 10px;border-radius:99px}.chbar{display:flex;gap:8px;align-items:center;padding:8px;border-top:1px solid var(--line)}.chbar input{flex:1;border-radius:99px!important;margin:0!important}.chbar button{width:44px;height:44px;padding:0;border-radius:50%;border:0;display:grid;place-items:center;flex:none;background:var(--pri);color:#fff}.chbar button.gh{background:var(--line);color:var(--mute)}.chrec{flex:1;display:flex;align-items:center;gap:8px;font-weight:700}.chdot{width:10px;height:10px;border-radius:50%;background:#e0475b;animation:chp 1s infinite}@keyframes chp{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.chdot{animation:none}}.chhint{font-weight:400;font-size:13px;color:var(--mute)}.chv{display:flex;align-items:center;gap:8px;min-width:200px}.chv button{width:38px;height:38px;border-radius:50%;padding:0;border:0;display:grid;place-items:center;flex:none}.chb.me .chv button{background:#fff;color:var(--pri)}.chb.th .chv button{background:var(--pri);color:#fff}.chbars{display:flex;align-items:center;gap:2px;height:28px;flex:1}.chbars i{width:3px;border-radius:2px;background:currentColor;opacity:.35}.chbars i.on{opacity:1}.chbar button:focus-visible,.chv button:focus-visible{outline:3px solid var(--gold,#ffc83d);outline-offset:2px}.bdg{background:#25d366;color:#fff;border-radius:99px;font-size:11px;font-style:normal;padding:0 6px;margin-left:3px;font-weight:700}.chq{display:flex;gap:6px;overflow-x:auto;padding:8px 8px 2px;border-top:1px solid var(--line);scrollbar-width:none}.chq::-webkit-scrollbar{display:none}.chq button{flex:none;width:auto;height:auto;display:block;font-size:13px;line-height:1.3;padding:6px 12px;border-radius:99px;background:var(--soft,var(--bg));color:var(--pri);border:1.5px solid var(--line);border-bottom-width:1.5px;white-space:nowrap}.chq button:active{transform:none;background:var(--line)}.chk{vertical-align:-1px;margin-inline-start:3px}`;document.head.appendChild(st);
-const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-const clock=d=>new Date(d).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-const day=d=>{const a=new Date(d).toDateString();return a===new Date().toDateString()?'Today':a===new Date(Date.now()-864e5).toDateString()?'Yesterday':new Date(d).toLocaleDateString([],{day:'numeric',month:'short'})};
-const wave=id=>Array.from({length:30},(_,i)=>`<i style="height:${5+((id*37+i*53)%19)}px"></i>`).join('');
-const TK=on=>`<svg class="chk" width="19" height="12" viewBox="0 0 19 12.5" fill="none" stroke="${on?'#4fd1ff':'currentColor'}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${on?'Seen':'Delivered'}"><path d="M1.2 6.8L4.6 10.2L11 2.6"/><path d="M9.2 9.6L9.8 10.2L16.4 2.6"/></svg>`;
-function bubble(m){const mine=m.sender===me;
- const body=m.deleted?'<i style="opacity:.7">🚫 This message was deleted</i>':m.kind==='voice'?`<div class="chv" data-vid="${m.id}"><button aria-label="Play voice message" onclick="event.stopPropagation();Chat.play(${m.id},this)">${PLAY}</button><div class="chbars">${wave(m.id)}</div><span class="chvd" style="font-size:12px;min-width:30px">${fmt(m.dur||0)}</span></div>`:E(m.body);
- const tick=mine&&!m.deleted?' '+TK(m.seen):'';
- return `<div class="chb ${mine?'me':'th'}" ${mine&&!m.deleted?`onclick="Chat.menu(${m.id})"`:''}>${m.ref?`<div style="font-size:11px;opacity:.75">${E(m.ref)}</div>`:''}${body}<div class="chm">${m.edited&&!m.deleted?'edited · ':''}${clock(m.created_at)}${tick}</div></div>`}
-function draw(stick){const l=$c('chl');if(!l)return;const near=stick||l.scrollHeight-l.scrollTop-l.clientHeight<80;let h='<div class="chd"><span>'+(me==='admin'?'Only you can clear this chat':'🔒 Messages are cleared after 24 hours')+'</span></div>',d='';list.forEach(m=>{const k=day(m.created_at);if(k!==d){d=k;h+=`<div class="chd"><span>${k}</span></div>`}h+=bubble(m)});l.innerHTML=h+(list.length?'':'<div class="chd"><span>No messages yet. Say hello 👋</span></div>');if(near)l.scrollTop=l.scrollHeight;
- if(AU){const b=document.querySelector('[data-vid="'+AU.id+'"] button');if(b){AU.btn=b;b.innerHTML=AU.a.paused?PLAY:PAUSE}}}
-async function load(stick){if(!tid)return;let q=sb.from('messages').select('*').eq('user_id',tid);if(me==='user')q=q.gt('created_at',new Date(Math.max(Date.now()-864e5,+new Date((()=>{try{return localStorage.getItem('chatSeenAt')}catch(e){return 0}})()||0))).toISOString());const{data}=await q.order('id');list=data||[];draw(stick);
- if(list.some(m=>m.sender!==me&&!m.seen)&&!document.hidden){await sb.rpc('mark_read',{p_user:tid});if(window.onChatSeen)onChatSeen()}}
-function bar(){const b=$c('chb');if(!b)return;b.innerHTML=`<input id="chi" maxlength="500" placeholder="Message" oninput="Chat.typing()" onkeydown="if(event.key==='Enter')Chat.send()"><button id="cha" aria-label="Record voice message" onclick="Chat.act()">${MIC}</button>`}
-function typing(){const i=$c('chi'),a=$c('cha');if(i&&a&&!rec){const t=!!i.value.trim();a.innerHTML=t?SEND:MIC;a.setAttribute('aria-label',t?'Send message':'Record voice message')}}
-function stopAudio(){if(AU){AU.a.pause();const b=AU.btn;if(b)b.innerHTML=PLAY;mark(0);AU=null}}
-function mark(p){if(!AU)return;const v=AU.btn&&AU.btn.closest('.chv');if(!v)return;const bs=v.querySelectorAll('.chbars i'),n=Math.round(p*bs.length);bs.forEach((x,i)=>x.classList.toggle('on',i<n))}
-function close(){if(ch){sb.removeChannel(ch);ch=null}if(pt){clearInterval(pt);pt=null}if(rec)stop(false);stopAudio();tid=null}
-function open(el,t,who,r){close();me=who;tid=t;ref=r||'';ED=null;
- el.innerHTML='<div class="chw"><div id="chl"></div>'+(who==='user'?'<div class="chq" id="chq"></div><div class="chhint" id="chh" style="padding:4px 12px 0"></div>':'')+'<div class="chbar" id="chb"></div></div>';bar();load(true);if(who==='user')chips();
- ch=sb.channel('chat'+t+Date.now()).on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'user_id=eq.'+t},()=>load()).subscribe();
- pt=setInterval(()=>{if(tid&&!document.hidden&&!rec&&list.some(m=>m.sender===me&&!m.seen))load()},4000)}
-async function send(){const i=$c('chi'),b=i&&i.value.trim();if(!b||busy)return;busy=true;let r;
- if(ED){r=await sb.rpc('edit_message',{p_id:ED,p_body:b});ED=null;i.placeholder='Message'}
- else r=me==='admin'?await sb.rpc('admin_reply',{p_user:tid,p_body:b,p_ref:ref||null}):await sb.rpc('send_message',{p_body:b,p_ref:ref||null});
- busy=false;if(r.error){toast(r.error.message);return}i.value='';typing();await load(true)}
-function act(){const i=$c('chi');if(i&&i.value.trim())send();else start()}
-async function start(){stopAudio();try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('Please allow the microphone to send voice messages');return}
- const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
- rec=new MediaRecorder(stream,mt?{mimeType:mt}:{});chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.start();t0=Date.now();
- $c('chb').innerHTML=`<button class="gh" aria-label="Cancel recording" onclick="Chat.stop(false)">${TRASH}</button><div class="chrec"><i class="chdot"></i><span id="cht">0:00</span><span class="chhint">Recording… tap send when done</span></div><button aria-label="Send voice message" onclick="Chat.stop(true)">${SEND}</button>`;
- tm=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000),t=$c('cht');if(t)t.textContent=fmt(s);if(s>=120)stop(true)},500)}
-function stop(sendIt){if(!rec)return;clearInterval(tm);const r=rec,dur=Math.round((Date.now()-t0)/1000),type=(r.mimeType||'audio/webm').split(';')[0];rec=null;
- r.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());bar();if(!sendIt)return;if(dur<1){toast('Hold on a little longer');return}
-  const path=tid+'/'+Date.now()+'.'+(type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm'),up=await sb.storage.from('voice').upload(path,new Blob(chunks,{type}),{contentType:type});
-  if(up.error){toast(up.error.message);return}
-  const x=me==='admin'?await sb.rpc('admin_voice',{p_user:tid,p_path:path,p_dur:dur,p_ref:ref||null}):await sb.rpc('send_voice',{p_path:path,p_dur:dur,p_ref:ref||null});
-  if(x.error)toast(x.error.message);else load(true)};r.stop()}
-async function play(id,btn){
- if(AU&&AU.id===id){if(AU.a.paused){AU.a.play();btn.innerHTML=PAUSE}else{AU.a.pause();btn.innerHTML=PLAY}return}
- stopAudio();const m=list.find(x=>x.id===id);if(!m)return;let url=cache[id];
- if(!url){const{data,error}=await sb.storage.from('voice').createSignedUrl(m.audio_path,3600);if(error){toast(error.message);return}url=cache[id]=data.signedUrl}
- const a=new Audio(url);AU={id,a,btn};btn.innerHTML=PAUSE;
- a.ontimeupdate=()=>{if(!AU)return;mark(a.duration?a.currentTime/a.duration:0);const v=AU.btn&&AU.btn.closest('.chv'),d=v&&v.querySelector('.chvd');if(d)d.textContent=fmt(Math.round(a.currentTime))};
- a.onended=()=>{if(!AU)return;const v=AU.btn&&AU.btn.closest('.chv'),d=v&&v.querySelector('.chvd');AU.btn.innerHTML=PLAY;mark(0);if(d)d.textContent=fmt(m.dur||0);AU=null};
- a.play().catch(()=>{toast('Could not play this message');stopAudio()})}
-const QS={withdraw:['How do I withdraw?','پیسے کیسے نکلوائیں؟'],deposit:['How do I deposit?','ڈیپازٹ کیسے کریں؟'],rejected:['My proof was rejected','میرا ثبوت رد ہو گیا'],referral:['How does referral work?','ریفرل کیسے کام کرتا ہے؟'],agent:['Talk to an agent','ایجنٹ سے بات کریں']};
-const lg=()=>{try{return localStorage.getItem('lang')==='ur'?1:0}catch(e){return 0}};
-async function chips(){const q=$c('chq');if(!q)return;q.innerHTML=Object.keys(QS).map(k=>`<button onclick="Chat.faq('${k}')">${QS[k][lg()]}</button>`).join('');
- const h=$c('chh');if(!h)return;try{if(HRS===null){const{data}=await sb.from('settings').select('text_value').eq('key','support_hours').maybeSingle();HRS=(data&&data.text_value)||''}}catch(e){HRS=''}
- if(HRS)h.textContent=(lg()?'⏰ سپورٹ کے اوقات: ':'⏰ Support hours: ')+HRS}
-async function faq(k){if(busy||me!=='user')return;busy=true;const r=await sb.rpc('bot_faq',{p_key:k,p_lang:lg()?'ur':'en'});busy=false;if(r.error){toast(r.error.message);return}await load(true)}
-function menu(id){const m=list.find(x=>x.id===id);if(!m)return;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:flex;align-items:flex-end;justify-content:center';o.onclick=e=>{if(e.target===o)o.remove()};
- const can=m.kind==='text'&&Date.now()-new Date(m.created_at)<9e5;
- o.innerHTML=`<div style="background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:16px;display:grid;gap:8px">${can?'<button class="o" id="mE">✏️ Edit (within 15 minutes)</button>':''}<button class="o" id="mD" style="color:#e0475b">🗑 Delete</button><button class="o" id="mC">Cancel</button></div>`;document.body.appendChild(o);
- const e2=$c('mE');if(e2)e2.onclick=()=>{ED=id;o.remove();const i=$c('chi');i.value=m.body;i.placeholder='Editing message…';i.focus();typing()};
- $c('mD').onclick=async()=>{o.remove();const r=await sb.rpc('delete_message',{p_id:id});if(r.error)toast(r.error.message);else load()};
- $c('mC').onclick=()=>o.remove()}
-return{open,close,typing,act,send,stop,menu,play,faq,ref:v=>{ref=v}}})();
-
 /* ===== ui2 ===== */
 /* CrownEarn UI 2: Referral page, floating Help button with chat panel */
 
@@ -456,7 +350,7 @@ function referView(){
 <div class="sec">Your friends (${R.length})</div>${R.map(x=>`<div class="card"><div class="row"><b>${esc(x.name)} <span class="mute">· ID ${esc(x.fid||'')}</span></b><span class="rw">+${x.earned} pts</span></div><div class="mute">Joined ${new Date(x.joined).toLocaleDateString()} · ${x.tasks??0} tasks done${+x.tasks>0?' · active':' · not started yet'}</div></div>`).join('')||'<div class="card mute">No friends yet. Share your link to get started.</div>'}`}
 const AGENT=n=>`<svg width="${n}" height="${n}" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 62c0-12 9-18 20-18s20 6 20 18z" fill="#6a4cf5"/><rect x="28" y="40" width="8" height="8" rx="3" fill="#f2c09a"/><circle cx="32" cy="30" r="15" fill="#ffd9b3"/><path d="M17 29c0-10 6-17 15-17s15 7 15 17c-3-6-8-9-15-9s-12 3-15 9z" fill="#4a3200"/><path d="M15 31v-3c0-11 7-19 17-19s17 8 17 19v3" fill="none" stroke="#2b2b3a" stroke-width="3.5" stroke-linecap="round"/><rect x="10" y="28" width="7" height="12" rx="3.5" fill="#2b2b3a"/><rect x="47" y="28" width="7" height="12" rx="3.5" fill="#2b2b3a"/><path d="M50.5 39c0 7-6 10-13 10" fill="none" stroke="#2b2b3a" stroke-width="2.5" stroke-linecap="round"/><circle cx="36.5" cy="49" r="3" fill="#2b2b3a"/><circle cx="26.5" cy="31" r="2" fill="#4a3200"/><circle cx="37.5" cy="31" r="2" fill="#4a3200"/><ellipse cx="23" cy="36" rx="3" ry="2" fill="#ff9aa2" opacity=".7"/><ellipse cx="41" cy="36" rx="3" ry="2" fill="#ff9aa2" opacity=".7"/><path d="M27 38c2.5 3 7.5 3 10 0" fill="none" stroke="#4a3200" stroke-width="2" stroke-linecap="round"/></svg>`;
 function fabBadge(){const b=$('fbd');if(b){b.style.display=unread?'inline-block':'none';b.textContent=''}}
-function mountFab(){if(!P||$('fab'))return;document.body.insertAdjacentHTML('beforeend',`<button id="fab" aria-label="Customer service" onclick="openHelp()" style="position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom,0px));height:46px;border-radius:23px;border:2px solid var(--gold);background:#fff;color:#241b4b;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:25;display:flex;align-items:center;gap:3px;padding:0 10px 0 3px;font-weight:700;font-size:10px;line-height:1.1">${AGENT(34)}<span style="text-align:left">Customer<br>Service</span><i class="bdg" id="fbd" style="position:absolute;top:-4px;right:-4px;display:none"></i><i class="dot-live" aria-hidden="true"></i></button>`);fabBadge()}
+function mountFab(){if(!P||$('fab'))return;document.body.insertAdjacentHTML('beforeend',`<button id="fab" aria-label="Customer service" onclick="openHelp()" style="position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom,0px));height:52px;border-radius:26px;border:0;background:linear-gradient(135deg,#ffe9ad,#f3c969);color:#4a3200;box-shadow:0 10px 26px rgba(243,201,105,.45),inset 0 1px 0 rgba(255,255,255,.5);z-index:25;display:flex;align-items:center;gap:7px;padding:0 14px 0 10px;font-weight:800;font-size:11px;line-height:1.15"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4a3200" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L4 20l1-4.2A8.5 8.5 0 1 1 21 11.5Z"/><circle cx="9" cy="11.5" r="1" fill="#4a3200" stroke="none"/><circle cx="13" cy="11.5" r="1" fill="#4a3200" stroke="none"/><circle cx="17" cy="11.5" r="1" fill="#4a3200" stroke="none"/></svg><span style="text-align:left">Customer<br>Service</span><i class="bdg" id="fbd" style="position:absolute;top:-4px;right:-4px;display:none"></i><i class="dot-live" aria-hidden="true" style="border-color:#ffe9ad"></i></button>`);fabBadge()}
 function openHelp(){if($('hp')||!window.Chat)return;const d=document.createElement('div');d.id='hp';d.className='ov';d.style.zIndex=40;d.onclick=e=>{if(e.target===d)closeHelp()};
  d.innerHTML=`<div class="sh" style="padding:14px"><div class="row"><div class="hd gr" style="font-size:20px">${AGENT(30)} Customer Service</div><button class="o" style="padding:4px 12px" onclick="closeHelp()" aria-label="Close">✕</button></div>${helpView().replace(/<div class="hd"[^>]*>.*?<\/div>/,'')}</div>`;
  document.body.appendChild(d);Chat.open($('chat'),U.id,'user',helpRef);fetchHours()}
