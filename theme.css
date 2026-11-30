@@ -1,6 +1,7 @@
 /* CrownEarn Aurora Glass theme. Loaded after the page's own CSS. Colours come from variables, so every screen follows it. */
 :root:root:root{--bg:#050a1a;--card:#0d1630;--ink:#eaf0ff;--mute:#8d9abd;--pri:#5b8dff;--pd:#3f66d6;--gold:#f3c969;--gd:#c9962a;--mint:#4ade80;--line:rgba(255,255,255,.11);--soft:rgba(91,141,255,.16);--ok:#22c55e;--od:#15803d;--bad:#ef4444;--bd:#b91c1c;--cy:#9be0ff;--grad:linear-gradient(135deg,#5b8dff,#8a5cff);color-scheme:dark}
 html,body{background:var(--bg);font-family:'Sora','Noto Naskh Arabic',system-ui,sans-serif}
+html,body{-webkit-overflow-scrolling:touch;overscroll-behavior-y:none}
 body{position:relative;min-height:100vh}
 body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(60% 40% at 90% 0,rgba(91,141,255,.32),transparent 70%),radial-gradient(50% 35% at 0 38%,rgba(138,92,255,.2),transparent 70%),radial-gradient(60% 40% at 80% 100%,rgba(155,224,255,.1),transparent 70%)}
 main,.ah{position:relative;z-index:1}
@@ -10,7 +11,7 @@ main,.ah{position:relative;z-index:1}
 .brand i{width:22px;height:22px;border-radius:8px;background:var(--grad);display:grid;place-items:center;color:#fff;box-shadow:0 4px 12px rgba(91,141,255,.4)}
 .brand svg{width:13px;height:13px;fill:currentColor}
 /* cards */
-.card,.stl,.grp{background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:22px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.card,.stl,.grp{background:#151c3d;border:1px solid var(--line);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);contain:content;content-visibility:auto;contain-intrinsic-size:0 120px}
 .grp .card{background:rgba(255,255,255,.04)}
 .hero,.wc{background:radial-gradient(120% 120% at 0 0,#3566ff 0%,#1b3a9c 45%,#0b1440 100%);border:1px solid rgba(255,255,255,.22);border-radius:28px;box-shadow:0 20px 44px rgba(53,102,255,.3),inset 0 1px 0 rgba(255,255,255,.25);position:relative;overflow:hidden}
 .hero:after,.wc:after{content:"";position:absolute;width:200px;height:200px;right:-60px;top:-80px;background:radial-gradient(rgba(155,224,255,.33),transparent 70%);pointer-events:none}
