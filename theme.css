@@ -135,6 +135,7 @@ input::placeholder{opacity:.55}
 *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* VIP badge next to the CrownEarn brand name (visual only) */
-.brand{display:inline-flex;align-items:center;gap:6px}
-.brand::after{content:"VIP";font:800 10px/1 'Sora',system-ui,sans-serif;letter-spacing:.08em;color:#4a3200;background:linear-gradient(135deg,#ffe9ad,#f3c969);border-radius:99px;padding:3px 7px;box-shadow:0 2px 8px rgba(243,201,105,.4)}
+/* Customer service button: compact round icon so it no longer covers cards */
+#fab{width:54px!important;height:54px!important;padding:0!important;gap:0!important;justify-content:center!important;border-radius:50%!important;right:14px!important}
+#fab span{display:none!important}
+#fab svg{width:28px;height:28px}
