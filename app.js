@@ -77,6 +77,72 @@ async function logout(){await sb.auth.signOut();location.reload()}
 /* ---------- auth ---------- */
 const EYE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYE0='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
 const PWF=(id,ph,ac)=>`<div class="pwb"><input id="${id}" type="password" placeholder="${ph}" autocomplete="${ac}"><button type="button" class="eye" aria-label="Show password" onclick="togglePw('${id}',this)">${EYE}</button></div>`;
+async function openChangePw(){
+ if($('cpw'))return;
+ const d=document.createElement('div');d.id='cpw';d.className='ov';d.style.cssText='z-index:45;display:flex;align-items:center;justify-content:center;padding:18px';
+ d.onclick=e=>{if(e.target===d)d.remove()};
+ d.innerHTML=`<div class="sh" style="width:100%;max-width:360px;border-radius:22px;padding:20px"><div class="row"><div class="hd">${L('Change password','پاس ورڈ بدلیں')}</div><button class="o" style="padding:4px 12px" onclick="$('cpw').remove()" aria-label="Close">✕</button></div>
+ <label>${L('Current password','موجودہ پاس ورڈ')}</label>${PWF('opw','Your current password','current-password')}
+ <label>${L('New password','نیا پاس ورڈ')}</label>${PWF('npw','6+ characters','new-password')}
+ <label>${L('Confirm new password','نئے پاس ورڈ کی تصدیق')}</label>${PWF('npw2','Re-enter the new password','new-password')}
+ <button class="g w" style="margin-top:14px" onclick="doChangePw()">${L('Update password','پاس ورڈ اپڈیٹ کریں')}</button></div>`;
+ document.body.appendChild(d);
+}
+async function doChangePw(){
+ const op=$('opw').value,p=$('npw').value,p2=$('npw2').value;
+ if(!op){toast(L('Enter your current password','اپنا موجودہ پاس ورڈ لکھیں'));return}
+ if(p.length<6){toast(L('Password must be at least 6 characters','پاس ورڈ کم از کم 6 حروف کا ہو'));return}
+ if(p!==p2){toast(L('Passwords do not match','دونوں پاس ورڈ ایک جیسے نہیں ہیں'));return}
+ const{error:ve}=await sb.auth.signInWithPassword({email:U.email,password:op});
+ if(ve){toast(L('Current password is incorrect','موجودہ پاس ورڈ غلط ہے'));return}
+ const{error}=await sb.auth.updateUser({password:p});
+ if(error){toast(error.message);return}
+ if($('cpw'))$('cpw').remove();
+ toast(L('Password updated','پاس ورڈ اپڈیٹ ہو گیا'));
+}
+let fpEmail='';
+async function openForgotPw(){
+ if($('fpw'))return;
+ const d=document.createElement('div');d.id='fpw';d.className='ov';d.style.cssText='z-index:45;display:flex;align-items:center;justify-content:center;padding:18px';
+ d.onclick=e=>{if(e.target===d)d.remove()};
+ document.body.appendChild(d);fpStep1(d);
+}
+function fpStep1(d){
+ d.innerHTML=`<div class="sh" style="width:100%;max-width:360px;border-radius:22px;padding:20px"><div class="row"><div class="hd">${L('Reset password','پاس ورڈ ری سیٹ کریں')}</div><button class="o" style="padding:4px 12px" onclick="$('fpw').remove()" aria-label="Close">\u2715</button></div>
+ <div class="mute" style="margin:6px 0 10px">${L('We will email you a 6-digit code.','ہم آپ کو ای میل پر 6 ہندسوں کا کوڈ بھیجیں گے۔')}</div>
+ <label>${L('Email','ای میل')}</label><input id="fpem" type="email" placeholder="you@email.com" value="${esc(($('em')&&$('em').value)||'')}">
+ <button class="g w" style="margin-top:14px" onclick="fpSendOtp()">${L('Send code','کوڈ بھیجیں')}</button></div>`;
+}
+async function fpSendOtp(){
+ const em=($('fpem').value||'').trim();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast(L('Enter a valid email','درست ای میل لکھیں'));return}
+ const{error}=await sb.auth.resetPasswordForEmail(em);
+ if(error){toast(error.message);return}
+ fpEmail=em;const d=$('fpw');if(d)fpStep2(d);
+ toast(L('Code sent. Check your email.','کوڈ بھیج دیا گیا۔ اپنی ای میل دیکھیں۔'));
+}
+function fpStep2(d){
+ d.innerHTML=`<div class="sh" style="width:100%;max-width:360px;border-radius:22px;padding:20px"><div class="row"><div class="hd">${L('Enter the code','کوڈ درج کریں')}</div><button class="o" style="padding:4px 12px" onclick="$('fpw').remove()" aria-label="Close">\u2715</button></div>
+ <div class="mute" style="margin:6px 0 10px">${L('Code sent to','کوڈ بھیجا گیا')} ${esc(fpEmail)}</div>
+ <label>${L('6-digit code','6 ہندسوں کا کوڈ')}</label><input id="fpotp" inputmode="numeric" maxlength="6" placeholder="123456">
+ <label>${L('New password','نیا پاس ورڈ')}</label>${PWF('fppw1','6+ characters','new-password')}
+ <label>${L('Confirm new password','نئے پاس ورڈ کی تصدیق')}</label>${PWF('fppw2','Re-enter the new password','new-password')}
+ <button class="g w" style="margin-top:14px" onclick="fpFinish()">${L('Reset password','پاس ورڈ ری سیٹ کریں')}</button>
+ <div class="mute" style="margin-top:10px;text-align:center"><a onclick="fpSendOtp()">${L('Resend code','کوڈ دوبارہ بھیجیں')}</a></div></div>`;
+}
+async function fpFinish(){
+ const otp=($('fpotp').value||'').trim(),p=$('fppw1').value,p2=$('fppw2').value;
+ if(!/^\d{6}$/.test(otp)){toast(L('Enter the 6-digit code','6 ہندسوں کا کوڈ درج کریں'));return}
+ if(p.length<6){toast(L('Password must be at least 6 characters','پاس ورڈ کم از کم 6 حروف کا ہو'));return}
+ if(p!==p2){toast(L('Passwords do not match','دونوں پاس ورڈ ایک جیسے نہیں ہیں'));return}
+ const{error:ve}=await sb.auth.verifyOtp({email:fpEmail,token:otp,type:'recovery'});
+ if(ve){toast(ve.message);return}
+ const{error}=await sb.auth.updateUser({password:p});
+ if(error){toast(error.message);return}
+ if($('fpw'))$('fpw').remove();
+ toast(L('Password reset. You can log in now.','پاس ورڈ ری سیٹ ہو گیا۔ اب لاگ اِن کریں۔'));
+}
+
 function togglePw(id,b){const i=$(id),s=i.type==='password';i.type=s?'text':'password';b.innerHTML=s?EYE0:EYE;b.setAttribute('aria-label',s?'Hide password':'Show password')}
 function guideHtml(t){const o=[];let ul=[];const fl=()=>{if(ul.length){o.push('<ul>'+ul.map(x=>'<li>'+x+'</li>').join('')+'</ul>');ul=[]}};String(t||'').split(/\r?\n/).forEach(l=>{l=l.trim();if(!l){fl();return}if(l.startsWith('# ')){fl();o.push('<h3>'+esc(l.slice(2))+'</h3>')}else if(l.startsWith('- ')){ul.push(esc(l.slice(2)))}else{fl();o.push('<p>'+esc(l)+'</p>')}});fl();return o.join('')}
 async function guideGet(){if(window.__gd&&Date.now()-window.__gd.t<3e5)return window.__gd;try{const{data}=await sb.from('settings').select('key,text_value').in('key',['help_guide','help_guide_ur','guide_mode','guide_images']);const m=Object.fromEntries((data||[]).map(r=>[r.key,r.text_value||'']));window.__gd={t:Date.now(),en:m.help_guide||'',ur:m.help_guide_ur||'',mode:m.guide_mode||'text',images:(m.guide_images||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}}catch(e){window.__gd={t:Date.now(),en:'',ur:'',mode:'text',images:[]}}return window.__gd}
@@ -120,7 +186,7 @@ async function showOnboarding(){
 async function openGuide(){const t=guideTxt(await guideGet());if(!t){_openHelpChat();return}if($('gdp'))return;const d=document.createElement('div');d.id='gdp';d.className='ov';d.style.cssText='z-index:40;display:flex;align-items:center;justify-content:center;padding:16px';d.onclick=e=>{if(e.target===d)d.remove()};d.innerHTML='<div class="sh" style="width:100%;max-width:420px;max-height:84vh;border-radius:22px;display:flex;flex-direction:column;overflow:hidden"><div class="row" style="padding:14px 14px 0"><div class="hd" style="font-size:20px">How to use CrownEarn</div><button class="o" style="padding:4px 12px" onclick="$(\'gdp\').remove()" aria-label="Close">✕</button></div><div class="gd" style="flex:1;overflow:auto;padding:10px 14px">'+guideHtml(t)+'</div><div style="padding:12px 14px 16px;border-top:1px solid var(--line)"><button class="g w" onclick="$(\'gdp\').remove();_openHelpChat()">💬 Chat with Customer Service</button></div></div>';document.body.appendChild(d)}
 async function proofLoad(){try{const[a,b]=await Promise.all([sb.rpc('public_stats'),sb.rpc('recent_payouts')]);const st=Array.isArray(a.data)?a.data[0]:a.data,list=Array.isArray(b.data)?b.data:[],e=$('proof');if(!e)return;const n=st&&+st.paid_count||0,tot=st&&Math.round(+st.paid_total)||0;if(!n&&!list.length)return;
  e.innerHTML=(n?`<div class="proof"><span class="vseal" title="Verified from our records">✓ Verified</span> <b>${n}</b> <span>withdrawals paid</span> · <span>PKR</span> <b>${tot}</b> <span>sent to members</span></div>`:'')+(list.length?`<div class="mute" style="margin:12px 0 4px;font-weight:700;text-align:left">Recent payouts ✅</div><div class="plist">${list.map(p=>`<div><span>${esc(p.name)}</span><span class="rw">PKR ${p.amt} paid</span></div>`).join('')}</div>`:'')+`<div class="paywith"><span>Withdraw to</span>${PL.JazzCash}${PL.Easypaisa}</div>`}catch(e){}}
-function auth(){$('nav').innerHTML='';$('app').innerHTML=`<div class="card" style="text-align:center;margin-top:30px">${mascot(96)}<div class="hd" style="font-size:30px">CrownEarn</div><div class="mute">Complete tasks. Earn rewards. Withdraw to PKR.</div><div style="text-align:left">${mode==='signup'?`<label>Your name</label><input id="nm" placeholder="Name"><label>Referral code (optional)</label><input id="rf" value="${esc(REF)}" placeholder="Optional">`:''}<label>Email</label><input id="em" type="email" placeholder="you@email.com" autocomplete="email"><label>Password</label>${PWF('pw','6+ characters',mode==='signup'?'new-password':'current-password')}${mode==='signup'?'<label>Confirm password</label>'+PWF('pw2','Re-enter your password','new-password'):''}</div><button class="g w" style="margin-top:16px" onclick="doAuth()">${mode==='signup'?'Create account':'Log in'}</button><p class="mute" style="margin-top:12px">${mode==='signup'?'Already have an account?':'New here?'} <a href="#" onclick="mode='${mode==='signup'?'login':'signup'}';auth();return false" style="color:var(--pri);font-weight:700">${mode==='signup'?'Log in':'Create account'}</a></p><div id="proof"></div></div>`;proofLoad()}
+function auth(){$('nav').innerHTML='';$('app').innerHTML=`<div class="card" style="text-align:center;margin-top:30px">${mascot(96)}<div class="hd" style="font-size:30px">CrownEarn</div><div class="mute">Complete tasks. Earn rewards. Withdraw to PKR.</div><div style="text-align:left">${mode==='signup'?`<label>Your name</label><input id="nm" placeholder="Name"><label>Referral code (optional)</label><input id="rf" value="${esc(REF)}" placeholder="Optional">`:''}<label>Email</label><input id="em" type="email" placeholder="you@email.com" autocomplete="email"><label>Password</label>${PWF('pw','6+ characters',mode==='signup'?'new-password':'current-password')}${mode==='signup'?'<label>Confirm password</label>'+PWF('pw2','Re-enter your password','new-password'):'<div style="text-align:right;margin-top:6px"><a onclick="openForgotPw()" style="font-size:13px;color:var(--pri)">'+L('Forgot password?','پاس ورڈ بھول گئے؟')+'</a></div>'}</div><button class="g w" style="margin-top:16px" onclick="doAuth()">${mode==='signup'?'Create account':'Log in'}</button><p class="mute" style="margin-top:12px">${mode==='signup'?'Already have an account?':'New here?'} <a href="#" onclick="mode='${mode==='signup'?'login':'signup'}';auth();return false" style="color:var(--pri);font-weight:700">${mode==='signup'?'Log in':'Create account'}</a></p><div id="proof"></div></div>`;proofLoad()}
 async function doAuth(){const em=$('em').value.trim(),pw=$('pw').value;
  if(!em||pw.length<6){toast('Enter your email and a password of 6+ characters');return}
  if(mode==='signup'){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Enter a valid email');return}
@@ -182,16 +248,6 @@ const refLink=()=>location.origin+location.pathname+'?ref='+P.ref_code;
 function copyRef(){const l=refLink();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Link copied'),()=>prompt('Copy your link:',l))}
 function inviteCard(){if(!P.ref_code)return '';const earned=D.refs.reduce((a,x)=>a+(+x.earned||0),0),msg='Join CrownEarn: complete simple tasks and earn PKR. '+refLink();
  return `<div class="sec">Invite friends 🤝</div><div class="card"><div>Earn <b>${D.cfg.referral_percent??10}%</b> of every task your friends complete, for as long as they use the app, plus <b>${D.cfg.referral_first_bonus??100} pts</b> when a friend completes ${D.cfg.referral_min_tasks||3} tasks.</div><div class="sum" style="word-break:break-all"><b dir="ltr">${esc(refLink())}</b></div><div class="two"><button class="g" onclick="copyRef()">Copy link</button><a class="bt" style="text-align:center" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer">WhatsApp</a></div><div class="mute" style="margin-top:8px">Your code: <b>${esc(P.ref_code)}</b> · ${D.refs.length} friends · ${earned} pts earned</div>${D.refs.map(x=>`<div class="row mute" style="margin-top:6px"><span>${esc(x.name)} · ${new Date(x.joined).toLocaleDateString()}</span><b>+${x.earned} pts</b></div>`).join('')}</div>`}
-function walletView(){const can=P.points>=MINW(),pct=Math.min(100,P.points/MINW()*100),done=D.subs.filter(s=>s.user_id===U.id&&s.status==='approved').length,today=new Date().toISOString().slice(0,10),yest=new Date(Date.now()-864e5).toISOString().slice(0,10),alive=P.last_claim===today||P.last_claim===yest,st=alive?P.streak:0,lv=1+Math.floor((done*100+st*20)/200);
- const B=[['🌱','First task',done>=1],['🔥','3-day streak',st>=3],['💸','First withdrawal',D.wds.length>=1],['🏆','Gold member',done>=3]];
- return `<div class="card gr" style="margin-top:4px">${mascot(64)}<div style="flex:1"><div class="hd" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${esc(P.name)} <span class="mute" style="font-size:13px;font-weight:600">Level ${lv}</span> ${tierBadge(lv)}</div><div class="mute">${done} tasks done · ${D.wds.length} withdrawals</div></div></div>
-<div class="wc" style="margin-top:14px"><small>My earnings (withdrawable)</small><div class="big"><span style="font-size:20px">PKR </span><span id="cnt">0</span></div><small>${P.points} pts · ${Math.round(1/rate())} pts = PKR 1</small><div class="pb"><i style="width:${pct}%"></i></div><button class="g w" style="margin-top:12px" ${can?'':'disabled'} onclick="openW()">Withdraw</button>${can?'':`<div style="font-size:13px;margin-top:6px;text-align:center">Earn ${MINW()-P.points} more points to withdraw</div>`}</div>
-<div class="mc"><small>Task credit (deposit)</small><div class="big"><span style="font-size:20px">PKR </span>${P.credit_pkr}</div><small>Use it to give tasks to others</small><div class="two" style="margin-top:12px"><button class="g" onclick="openD()">Deposit</button><button class="o" onclick="go('create')">Add task</button></div></div>
-${D.deps.length||D.wds.length?`<div class="sec">My requests</div>${D.deps.map(x=>`<div class="card row"><span>Deposit <b>PKR ${x.amount_pkr}</b> <span class="mute">${esc(x.method)}</span></span>${TAG[x.status]}</div>`).join('')}${D.wds.map(x=>`<div class="card row"><span>Withdraw <b>PKR ${x.amount_pkr}</b> <span class="mute">${esc(x.method)}</span></span>${TAG[x.status]}</div>`).join('')}`:''}
-${inviteCard()}
-<div class="sec">My badges</div><div class="card"><div class="bd">${B.map(b=>`<div class="${b[2]?'on':''}"><span>${b[0]}</span>${b[1]}</div>`).join('')}</div></div>
-<div class="sec">Transactions</div>${D.led.map(x=>`<div class="card row"><span>${KIND[x.kind]||esc(x.kind)}<div class="mute">${esc(x.note||'')}</div></span><b style="color:${(x.points<0||x.pkr<0)?'#e0475b':'var(--mint)'}">${x.points?(x.points>0?'+':'')+x.points+' pts':(x.pkr>0?'+':'')+'PKR '+x.pkr}</b></div>`).join('')||'<div class="card mute">No transactions yet.</div>'}
-${P.is_admin?'<a class="bt" style="display:block;text-align:center;margin-top:14px" href="admin.html">Open Admin Panel</a>':''}<button class="o w" style="margin-top:12px" onclick="logout()">Log out</button>`}
 const tabs=[['home','🏠','Home'],['tasks','📋','Tasks'],['create','➕','Add Task'],['wallet','👤','Profile']];
 function draw(){if(!P)return;$('app').innerHTML={home:homeView,tasks:tasksView,create:createView,wallet:walletView}[tab]();
  const c=$('cnt');if(c)countTo(c,rs(P.points));
@@ -298,11 +354,11 @@ const rsF=p=>{try{return rs(p)}catch(e){return Math.round(p*.01)}};
 const when=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
 const ready=()=>typeof P!=='undefined'&&P&&typeof sb!=='undefined';
 const isOpen=d=>d.status==='open'&&!(d.ends_at&&new Date(d.ends_at)<Date.now());
-const IT=d=>{const p=String((d&&d.title)||'').split('|');if(p.length<2)return null;const im=(p[1]||'').trim();return{n:p[0].trim(),img:/^(https:\/\/[^\s"'<>]+|[\w][\w./-]*)$/.test(im)?im:''}};
+const IT=d=>{const p=String((d&&d.title)||'').split('|');if(p.length<2)return null;const im=(p[1]||'').trim();const ok=/^(https:\/\/[^\s"'<>]+|[\w][\w./-]*)$/.test(im);return{n:p[0].trim(),img:ok?(im.startsWith('http')?im:logoUrl(im)):''}};
 const EM=['🍒','7️⃣','💎','🍀','👑','🎁'];
 const reel=(o,s)=>{const l=[...EM.slice(o),...EM.slice(0,o)];return `<div class="lkr"><div style="animation-duration:${s}s">${[...l,...l].map(e=>`<span>${e}</span>`).join('')}</div></div>`};
 function homeHtml(){const d=((B&&B.draws)||[]).filter(isOpen).sort((a,b)=>b.prize_points-a.prize_points)[0],w=((B&&B.winners)||[])[0];
- const it=d?IT(d):null;const body=d?`${it?`<div class="lkp" style="font-size:24px">🎁 ${esc(it.n)}</div><div class="lkn">${L('Prize item','انعامی چیز')}</div>`:`<div class="lkp">🏆 ${d.prize_points} pts</div><div class="lkn">≈ PKR ${rsF(d.prize_points)}</div><div class="lkd">${esc(d.title)}</div>`}<div class="lkm2"><span>${d.entry_cost>0?'Entry: '+d.entry_cost+' pts':'Free entry'}</span> · <span>${d.entries} joined</span></div>`:'<div class="lkd" style="margin:14px 0 12px">Next draw coming soon ✨</div>';
+ const it=d?IT(d):null;const body=d?`<div class="lkp">🏆 ${d.prize_points} pts</div><div class="lkn">≈ PKR ${rsF(d.prize_points)}</div><div class="lkd">${esc(it?it.n:d.title)}</div><div class="lkm2"><span>${d.entry_cost>0?'Entry: '+d.entry_cost+' pts':'Free entry'}</span> · <span>${d.entries} joined</span></div>`:'<div class="lkd" style="margin:14px 0 12px">Next draw coming soon ✨</div>';
  const act=d?(d.joined?'<span class="lkj">Joined ✔ Good luck 🍀</span>':`<button class="lkb" onclick="LuckyDraw.join(${d.id})">Join now 🍀</button>`):'';
  return `<div class="lk" id="lkHome"><i class="lks" style="top:10px;left:14px">✨</i><i class="lks" style="top:16px;right:16px;animation-delay:.6s">💎</i><i class="lks" style="bottom:56px;left:10px;animation-delay:1.1s">⭐</i><i class="lks" style="bottom:70px;right:12px;animation-delay:1.6s">✨</i>
 <div class="lkt"><span>👑</span><b>Lucky Draw</b><span>👑</span></div>${it&&it.img?`<div class="lkgift" style="height:96px"><img class="lkimg" src="${esc(it.img)}" alt="" onerror="this.style.display='none'"></div>`:'<div class="lkgift"><span class="lkg1">🎟️</span><span class="lkg2">🎁</span><span class="lkg3">🎟️</span></div>'}${body}
@@ -312,7 +368,7 @@ function inject(force){const app=document.getElementById('app');if(!app||!B)retu
 function card(d){const open=isOpen(d),it=IT(d);
  const act=d.joined?'<span class="tag">Joined ✔</span>':open?`<button onclick="LuckyDraw.join(${d.id})">Join</button>`:'<span class="tag">Entries closed</span>';
  return `<div class="card"><div class="gr">${it&&it.img?`<img src="${esc(it.img)}" alt="" onerror="this.style.display='none'" style="width:54px;height:54px;border-radius:14px;object-fit:cover;flex:none;border:2px solid #ffd54a">`:'<span class="ic c1">🎁</span>'}<div><b>${esc(it?it.n:d.title)}</b><div class="mute">${d.entry_cost>0?'Entry: '+d.entry_cost+' pts':'Free entry'}</div></div></div>
-<div class="row" style="margin-top:10px"><span class="rw">${it?'🎁 '+L('Prize item','انعامی چیز'):`🏆 ${d.prize_points} pts · PKR ${rsF(d.prize_points)}`}</span>${act}</div>
+<div class="row" style="margin-top:10px"><span class="rw">🏆 ${d.prize_points} pts · PKR ${rsF(d.prize_points)}</span>${act}</div>
 <div class="mute" style="margin-top:6px">${d.entries} joined</div>${d.ends_at?`<div class="mute">Ends: ${when(d.ends_at)}</div>`:''}${!open&&d.joined?'<div class="mute">Winner coming soon</div>':''}</div>`}
 const wn=w=>`<div class="card row"><div><b>${esc(String(w.title).split('|')[0].trim())}</b><div class="mute">${esc(w.name)}${w.me?' (you)':''}</div></div><span class="rw">${String(w.title).includes('|')?'🎁':'+'+w.prize_points+' pts'}</span></div>`;
 function paint(){const e=document.getElementById('ldb');if(!e||!ready())return;const ds=(B&&B.draws)||[],ws=(B&&B.winners)||[];
@@ -571,7 +627,8 @@ const rcpt=w=>`<div class="card rcp"><b>✅ PKR ${w.amount_pkr} paid via ${esc(w
 const led=x=>`<div class="card row tx ${(x.points<0||x.pkr<0)?'out':'in'}"><span>${KIND[x.kind]||esc(x.kind)}<div class="mute">${esc(x.note||'')}</div></span><b style="color:${(x.points<0||x.pkr<0)?'#e0475b':'var(--mint)'}">${x.points?(x.points>0?'+':'')+x.points+' pts':(x.pkr>0?'+':'')+'PKR '+x.pkr}</b></div>`;
 function panel(k,items,empty,on){
  const ic={wd:'📤',dp:'📥',rc:'✅',tx:'📒'}[k]||'📂';
- return `<div id="tp_${k}" ${on?'':'hidden'}>${items.map((h,i)=>`<div class="${i>=FIRST?'tdh':''}">${h}</div>`).join('')||emptyCard(ic,empty)}${items.length>FIRST?`<button class="o w tdm" onclick="Tidy.more('${k}',this)">Show more (${items.length-FIRST})</button>`:''}</div>`}
+ (window.__tidyData=window.__tidyData||{})[k]=items;(window.__tidyEmpty=window.__tidyEmpty||{})[k]=empty;
+ return `<div id="tp_${k}" ${on?'':'hidden'}>${items.slice(0,FIRST).map(h=>`<div>${h}</div>`).join('')||emptyCard(ic,empty)}${items.length>FIRST?`<button class="o w tdm" onclick="Tidy.viewAll('${k}')">${L('View all','سب دیکھیں')} (${items.length})</button>`:''}</div>`}
 function wallet(){
  const can=P.points>=MINW(),pct=Math.min(100,P.points/MINW()*100),done=D.subs.filter(s=>s.user_id===U.id&&s.status==='approved').length,today=new Date().toISOString().slice(0,10),yest=new Date(Date.now()-864e5).toISOString().slice(0,10),alive=P.last_claim===today||P.last_claim===yest,st=alive?P.streak:0,lv=1+Math.floor((done*100+st*20)/200);
  const wd=D.wds.map(x=>row('Withdraw',x)),dp=D.deps.map(x=>row('Deposit',x)),rc=D.wds.filter(w=>w.status==='paid').map(rcpt),tx=D.led.map(led);
@@ -584,12 +641,18 @@ function wallet(){
 <div class="tp" id="tdtabs">${T.map(t=>`<button class="${t[0]===cur?'on':''}" onclick="Tidy.show('${t[0]}')">${t[1]} ${t[2]}<i>${t[3].length}</i></button>`).join('')}</div>
 ${T.map(t=>panel(t[0],t[3],t[4],t[0]===cur)).join('')}
 ${inviteCard()}
-${P.is_admin?'<a class="bt" style="display:block;text-align:center;margin-top:14px" href="admin.html">Open Admin Panel</a>':''}<button class="o w" style="margin-top:12px" onclick="logout()">Log out</button>`}
+${P.is_admin?'<a class="bt" style="display:block;text-align:center;margin-top:14px" href="admin.html">Open Admin Panel</a>':''}<button class="o w" style="margin-top:12px" onclick="openChangePw()">🔑 Change password</button><button class="o w" style="margin-top:8px" onclick="logout()">Log out</button>`}
 window.walletView=wallet;
 function show(k){window.__wt=k;document.querySelectorAll('[id^="tp_"]').forEach(p=>{p.hidden=p.id!=='tp_'+k});
  const b=document.querySelectorAll('#tdtabs button'),ks=['wd','dp','rc','tx'];b.forEach((x,i)=>x.classList.toggle('on',ks[i]===k))}
-function more(k,btn){const p=document.getElementById('tp_'+k);if(!p)return;const h=[...p.querySelectorAll(':scope>.tdh')];h.slice(0,STEP).forEach(e=>e.classList.remove('tdh'));
- const left=h.length-STEP;if(left>0)btn.textContent='Show more ('+left+')';else btn.remove()}
+const TIDY_T={wd:'Withdrawals',dp:'Deposits',rc:'Receipts',tx:'History'},TIDY_TU={wd:'وڈڈرا',dp:'ڈپازٹ',rc:'رسیدیں',tx:'ہسٹری'};
+function viewAll(k){
+ const items=(window.__tidyData&&window.__tidyData[k])||[],empty=(window.__tidyEmpty&&window.__tidyEmpty[k])||'',ic={wd:'📤',dp:'📥',rc:'✅',tx:'📒'}[k]||'📂';
+ if(document.getElementById('vall'))return;
+ const d=document.createElement('div');d.id='vall';d.style.cssText='position:fixed;inset:0;z-index:40;background:var(--bg,#0a0e1d);display:flex;flex-direction:column';
+ d.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);background:var(--card,#0c1530)"><button onclick="document.getElementById('vall').remove()" aria-label="Back" style="background:none;border:0;color:var(--ink);font-size:20px;padding:4px 8px;cursor:pointer">←</button><b style="font-size:18px;flex:1">${ic} ${L(TIDY_T[k]||'List',TIDY_TU[k]||'فہرست')}</b><span class="mute">${items.length}</span></div><div style="flex:1;overflow:auto;padding:12px 14px 30px">${items.map(h=>`<div>${h}</div>`).join('')||emptyCard(ic,empty)}</div>`;
+ document.body.appendChild(d);
+}
 function moreTasks(){const app=document.getElementById('app'),h=[...app.querySelectorAll(':scope>.card.tdh')];h.slice(0,TASKS).forEach(e=>e.classList.remove('tdh'));
  const b=document.getElementById('tdt'),left=h.length-TASKS;if(!b)return;if(left>0)b.textContent='Show more ('+left+')';else b.remove()}
 function tasksPager(app){const tp=app.querySelector('.tp');if(!tp||tp.dataset.tdp)return;tp.dataset.tdp='1';const cs=[];for(let e=tp.nextElementSibling;e;e=e.nextElementSibling)if(e.classList.contains('card'))cs.push(e);
@@ -604,7 +667,7 @@ window.chkUnread=async function(){if(typeof U==='undefined'||!U)return;
  const n=count||0;if(n!==unread){unread=n;navDraw()}};
 if(window.Chat&&!Chat.__tidy){const op=Chat.open;Chat.open=function(el,t,who,r){const x=op.apply(this,arguments);
  if(who==='user'){try{Promise.resolve(sb.rpc('mark_read',{p_user:t})).then(()=>{if(window.onChatSeen)onChatSeen()})}catch(e){}}return x};Chat.__tidy=1}
-window.Tidy={show,more,moreTasks,hideAnn};
+window.Tidy={show,moreTasks,hideAnn,viewAll};
 let q=0;const app=document.getElementById('app');
 if(app&&window.MutationObserver)new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;if(typeof tab==='undefined')return;if(tab==='tasks')tasksPager(app);if(tab==='home')annDismiss(app)})}).observe(app,{childList:true,subtree:true});
 })();
