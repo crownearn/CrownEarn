@@ -70,5 +70,20 @@ nav button.on{background:var(--pri);color:#fff}
 <script>window.supabase||document.write('<script src="https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script src="admin.js?v=17"></script>
+<script>
+(function(){
+const mask=n=>{const p=String(n||'User').trim().split(/\s+/);return p.length>1?p[0]+' '+p[p.length-1][0]+'.':p[0]};
+window.ppLoad=async function(){const e=document.getElementById('pp');if(!e)return;
+ try{
+  const[w,s]=await Promise.all([sb.from('withdrawals').select('id,user_id,amount_pkr').eq('status','paid').order('created_at',{ascending:false}).limit(30),sb.from('settings').select('text_value').eq('key','proof_list').maybeSingle()]);
+  let sel=[];try{sel=JSON.parse((s.data&&s.data.text_value)||'[]');if(!Array.isArray(sel))sel=[]}catch(x){sel=[]}
+  window.__pp=sel;const on=new Set(sel.map(x=>x.w));
+  e.innerHTML='<div class="mute" style="margin:6px 0">Tap Show to put a paid withdrawal on the login page (max 8). If none are chosen, the automatic list is used.</div>'+((w.data||[]).map(x=>`<div class="row" style="margin-top:8px"><span>${esc(mask(D.name[x.user_id]))} \u00b7 <b>PKR ${x.amount_pkr}</b></span><button class="${on.has(x.id)?'no':'ok'}" onclick="ppToggle(${x.id},${+x.amount_pkr},'${x.user_id}')">${on.has(x.id)?'Remove':'Show'}</button></div>`).join('')||'<div class="mute">No paid withdrawals yet.</div>')
+ }catch(x){e.textContent='Could not load.'}};
+window.ppToggle=async function(id,amt,uid){let l=(window.__pp||[]).slice();const i=l.findIndex(x=>x.w===id);if(i>=0)l.splice(i,1);else{l.unshift({w:id,n:mask(D.name[uid]),a:amt});l=l.slice(0,8)}
+ const{error}=await sb.rpc('set_text_setting',{p_key:'proof_list',p_text:JSON.stringify(l)});if(error){toast(error.message);return}toast('Saved');window.__pp=l;ppLoad()};
+new MutationObserver(()=>{const h=[...document.querySelectorAll('h2')].find(x=>/^Withdrawals \(/.test(x.textContent));if(h&&!document.getElementById('ppbox')){h.insertAdjacentHTML('beforebegin','<details id="ppbox" class="card" style="margin-bottom:10px"><summary><b>\ud83c\udf1f Login page payouts</b></summary><div id="pp">Loading\u2026</div></details>');ppLoad()}}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
