@@ -3,7 +3,8 @@ const SB_URL='https://moumogjmoawzxgdpilyl.supabase.co',SB_KEY='sb_publishable_q
 window.addEventListener('error',e=>{const a=document.getElementById('app');if(a&&a.textContent.trim()==='Loading…')a.innerHTML='<div class="card">Something went wrong.<div class="mute">'+String(e.message).replace(/</g,'&lt;')+'</div></div>'});
 if(typeof supabase==='undefined'){document.getElementById('app').innerHTML='<div class="card"><b>Could not load the app library.</b><div class="mute">Your network blocked a script file. Try Wi-Fi or mobile data, then reload the page.</div></div>';throw new Error('library missing')}
 const sb=supabase.createClient(SB_URL,SB_KEY);
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id)
+const L=(e,u)=>{try{return localStorage.getItem('lang')==='ur'?u:e}catch(x){return e}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TIER=lv=>lv>=10?['Diamond','#bfe9ff','#2a7fb8']:lv>=6?['Platinum','#e8e8f5','#6b6b8a']:lv>=3?['Gold','#ffe9ad','#8a5a00']:['Bronze','#f0c9a0','#7a4a1e'];
 const tierBadge=lv=>{const[nm,bg,fg]=TIER(lv);return `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:2px 9px 2px 6px;border-radius:99px;background:${bg};color:${fg};white-space:nowrap"><svg width="11" height="11" viewBox="0 0 100 100" aria-hidden="true"><path d="M14 72L8 30l24 20 18-30 18 30 24-20-6 42z" fill="${fg}"/></svg>${nm}</span>`};
@@ -616,6 +617,7 @@ new MutationObserver(()=>{document.querySelectorAll('[onclick="openW()"]').forEa
 (function(){
 if(window.Tidy)return;
 const FIRST=5,STEP=10,TASKS=8;
+const L=(e,u)=>{try{return localStorage.getItem('lang')==='ur'?u:e}catch(x){return e}};
 const css=`.tdh{display:none}.tdm{margin:10px 0}.tp button i{font-style:normal;opacity:.8;margin-inline-start:4px;font-size:12px}.tdx{position:absolute;top:2px;right:4px;background:none;border:0;box-shadow:none;color:var(--mute);padding:2px 10px;font-size:18px}`;
 document.head.insertAdjacentHTML('beforeend','<style id="tdcss">'+css+'</style>');
 (function w(){if(!window.LangAdd)return setTimeout(w,60);LangAdd({'My activity':'میری سرگرمی','Withdrawals':'ودڈرا','Deposits':'ڈپازٹ','Receipts':'رسیدیں','History':'ہسٹری',
