@@ -153,3 +153,17 @@ input::placeholder{opacity:.55}
 .vipb.out{border-color:rgba(224,71,91,.45);background:rgba(224,71,91,.08)}.vipb.out span{background:linear-gradient(135deg,#ffb3bd,#e0475b)}.vipb.out em{color:#e0475b}
 #cpw .sh,#fpw .sh,#lhp .sh{border:1px solid rgba(243,201,105,.45);background:linear-gradient(180deg,rgba(243,201,105,.12),transparent 40%),var(--card,#0c1530);box-shadow:0 20px 60px rgba(0,0,0,.55)}
 #vall>div:first-child{border-bottom:1px solid rgba(243,201,105,.35)!important}
+
+/* eye button inside popups (they live outside #app) */
+#cpw .pwb button.eye,#fpw .pwb button.eye{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;min-height:0;padding:0;margin:0;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--mute);display:grid;place-items:center}
+#cpw .pwb button.eye:active,#fpw .pwb button.eye:active{transform:translateY(-50%)}
+/* Change password + Log out: two square cards side by side */
+.acct2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.acb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:100px;padding:14px 8px;border-radius:18px;border:1px solid rgba(243,201,105,.45);background:linear-gradient(135deg,rgba(243,201,105,.16),rgba(91,141,255,.12));color:var(--ink);box-shadow:none;font-size:14px;font-weight:700;text-align:center}
+.acb i{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(135deg,#ffe9ad,#f3c969);color:#5a3b00;font-style:normal}
+.acb.out{border-color:rgba(224,71,91,.45);background:rgba(224,71,91,.08)}
+.acb.out i{background:linear-gradient(135deg,#ffb3bd,#e0475b);color:#fff}
+/* Continue with Google */
+.orsep{display:flex;align-items:center;gap:10px;margin:14px 0 2px;color:var(--mute);font-size:13px}
+.orsep:before,.orsep:after{content:"";flex:1;height:1px;background:var(--line)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:12px;border-radius:14px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;box-shadow:none;font-weight:600;font-size:15px}
