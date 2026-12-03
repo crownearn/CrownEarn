@@ -166,4 +166,6 @@ input::placeholder{opacity:.55}
 /* Continue with Google */
 .orsep{display:flex;align-items:center;gap:10px;margin:14px 0 2px;color:var(--mute);font-size:13px}
 .orsep:before,.orsep:after{content:"";flex:1;height:1px;background:var(--line)}
-.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:12px;border-radius:14px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;box-shadow:none;font-weight:600;font-size:15px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:10px;padding:13px;border-radius:14px;background:linear-gradient(135deg,rgba(91,141,255,.18),rgba(138,92,255,.14));color:var(--ink);border:1px solid rgba(243,201,105,.5);box-shadow:0 0 0 1px rgba(255,255,255,.03) inset;font-weight:600;font-size:15px}
+.gbtn svg{flex:none;background:#fff;border-radius:50%;padding:4px;box-sizing:content-box}
+.gbtn:active{transform:scale(.98)}
