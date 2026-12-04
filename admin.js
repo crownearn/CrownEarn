@@ -308,3 +308,50 @@ async function loadPub(){const e=$('pubp');if(!e)return;const{data,error}=await 
  e.innerHTML=(data||[]).map(w=>`<div class="row" style="margin-top:6px"><span>PKR ${esc(w.amount_pkr)} · ${esc(w.method)} · ${nm(w.user_id)}</span>${B(w.show_public?'ok':'o',w.show_public?'Shown':'Hidden',`setPub(${w.id},${!w.show_public})`)}</div>`).join('')||'No paid withdrawals yet.'}
 async function setPub(id,v){const{error}=await sb.rpc('admin_set_public',{p_id:id,p_show:v});if(error){toast(error.message);return}await loadPub()}
 {const _d2=draw;draw=function(){_d2.apply(this,arguments);setTimeout(loadPub,0)}}
+
+/* ===== CrownEarn v21 admin: Website design (logos, buttons, colours, texts) + Withdrawal options ===== */
+const ceUrl=v=>{v=String(v||'').trim();if(!v)return '';if(/^https:\/\//.test(v))return v;if(v.includes('/'))return sb.storage.from('logos').getPublicUrl(v).data.publicUrl;return /^[\w.-]+\.(png|jpe?g|webp|svg)$/i.test(v)?v:''};
+const ceBi=(en,ur)=>`<b>${en}</b><div class="mute" dir="rtl" style="text-align:right">${ur}</div>`;
+const ceJson=(k,d)=>{try{const v=JSON.parse(sv(k).text_value||'');return v===null||v===undefined?d:v}catch(e){return d}};
+const cePng=async(f,mx)=>{const b=await createImageBitmap(f),s=Math.min(1,mx/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/png'))};
+const CE_SLOTS=[['main','Main logo','مین لوگو','Home screen, profile and pop-ups','ہوم اسکرین، پروفائل اور پاپ اپ'],['login','Login page logo','لاگ اِن صفحے کا لوگو','Shown before sign in','لاگ اِن سے پہلے نظر آتا ہے'],['loading','Loading screen logo','لوڈنگ اسکرین کا لوگو','Shown while the app opens','ایپ کھلتے وقت نظر آتا ہے'],['admin','Admin panel logo','ایڈمن پینل کا لوگو','Top of this admin panel','اس ایڈمن پینل کے اوپر']];
+function ceLogoCard(s){const k=s[0],v=sv('logo_'+k).text_value||'',u=ceUrl(v);
+ return `<div class="card"><div class="lgs">${u?`<img class="pv" src="${esc(u)}" alt="">`:'<div class="none">—</div>'}<div style="flex:1;min-width:150px">${ceBi(s[1]+' / '+s[2],'')}<div class="mute">${s[3]}</div><div class="mute" dir="rtl" style="text-align:right">${s[4]}</div></div></div><input id="lf_${k}" type="file" accept="image/*" style="margin-top:10px"><div class="row" style="margin-top:8px;justify-content:flex-start">${B('ok','Upload / اپ لوڈ',`ceUpLogo('${k}')`)}${B('o','Use app icon / ایپ آئیکن',`ceSetLogo('${k}','icon-192.png')`)}${v?B('no','Remove / ہٹائیں',`ceSetLogo('${k}','')`):''}</div></div>`}
+async function ceSetLogo(k,v){await rpc('set_text_setting',{p_key:'logo_'+k,p_text:v},'Saved / محفوظ ہو گیا')}
+async function ceUpLogo(k){const f=($('lf_'+k)||{}).files&&$('lf_'+k).files[0];if(!f){toast('Choose a picture first / پہلے تصویر چنیں');return}
+ try{const{data:{session}}=await sb.auth.getSession(),path=session.user.id+'/logo_'+k+'_'+Date.now()+'.png',up=await sb.storage.from('logos').upload(path,await cePng(f,512),{contentType:'image/png'});if(up.error){toast(up.error.message);return}await ceSetLogo(k,path)}catch(e){toast(e.message||'Upload failed')}}
+function ceUi(){const u=ceJson('ui_config',{});return u&&typeof u==='object'?u:{}}
+function ceTxRow(f,t){return `<div class="wrow"><input placeholder="Old text / پرانی تحریر" value="${esc(f||'')}" maxlength="80"><input placeholder="New text / نئی تحریر" value="${esc(t||'')}" maxlength="80"><button class="no" onclick="this.parentNode.remove()">✕</button></div>`}
+function ceDesignCard(){const u=ceUi(),sel=(v,o)=>o.map(x=>`<option value="${x[0]}" ${v===x[0]?'selected':''}>${x[1]}</option>`).join(''),cc=!!(u.c1||u.c2||u.c3);
+ return `<div class="card"><label style="margin-top:0">${ceBi('Button size','بٹن کا سائز')}</label><select id="ui_s">${sel(u.s||'m',[['s','Small / چھوٹا'],['m','Medium / درمیانہ'],['l','Large / بڑا']])}</select>
+<label>${ceBi('Button corners (roundness)','بٹن کے کونے (گولائی)')}</label><input id="ui_r" type="range" min="4" max="32" value="${+u.r||14}">
+<label>${ceBi('Button style','بٹن کا انداز')}</label><select id="ui_st">${sel(u.st||'g',[['g','Gradient / رنگوں کا امتزاج'],['s','Solid colour / سادہ رنگ'],['o','Outline / صرف کنارہ']])}</select>
+<label style="display:flex;align-items:center;gap:8px"><input id="ui_cc" type="checkbox" style="width:auto" ${cc?'checked':''}><span>${ceBi('Change colours','رنگ بدلیں')}</span></label>
+<div class="row" style="justify-content:flex-start;gap:14px;margin-top:6px"><label style="margin:0">Main / مین<br><input id="ui_c1" type="color" value="${u.c1||'#5b8dff'}" style="width:64px;padding:2px"></label><label style="margin:0">Second / دوسرا<br><input id="ui_c2" type="color" value="${u.c2||'#8a5cff'}" style="width:64px;padding:2px"></label><label style="margin:0">Gold / سنہری<br><input id="ui_c3" type="color" value="${u.c3||'#f3c969'}" style="width:64px;padding:2px"></label></div>
+<div class="mute" style="margin-top:10px">${'Change any word you see in the app: write the old text exactly, then the new text.'}</div><div class="mute" dir="rtl" style="text-align:right">ایپ میں نظر آنے والا کوئی بھی لفظ بدلیں: پرانی تحریر ہو بہو لکھیں، پھر نئی تحریر۔</div>
+<div id="ui_tx">${(Array.isArray(u.tx)?u.tx:[]).map(x=>ceTxRow(x.f,x.t)).join('')}</div>
+<div class="row" style="justify-content:flex-start;margin-top:10px">${B('o','+ Add text / تحریر بڑھائیں','ceAddTx()')}${B('ok','Save design / محفوظ کریں','ceSaveUi()')}${B('no','Reset / ری سیٹ','ceResetUi()')}</div></div>`}
+function ceAddTx(){$('ui_tx').insertAdjacentHTML('beforeend',ceTxRow('',''))}
+function ceCollectUi(){const u={s:$('ui_s').value,r:+$('ui_r').value,st:$('ui_st').value};if($('ui_cc').checked){u.c1=$('ui_c1').value;u.c2=$('ui_c2').value;u.c3=$('ui_c3').value}
+ const tx=[...document.querySelectorAll('#ui_tx .wrow')].map(r=>({f:r.children[0].value.trim(),t:r.children[1].value.trim()})).filter(x=>x.f&&x.t);if(tx.length)u.tx=tx;return u}
+async function ceSaveUi(){const j=JSON.stringify(ceCollectUi());if(j.length>3900){toast('Too long, remove some texts / بہت لمبا ہے');return}await rpc('set_text_setting',{p_key:'ui_config',p_text:j},'Saved / محفوظ ہو گیا. Users see it after refresh')}
+async function ceResetUi(){if(!await uiConfirm('Reset design? / ڈیزائن ری سیٹ کریں؟','Buttons, colours and texts return to the original. Logos stay.','Reset',true))return;await rpc('set_text_setting',{p_key:'ui_config',p_text:'{}'},'Reset / ری سیٹ ہو گیا')}
+/* withdrawal options */
+function ceWdRow(a,f){return `<div class="wrow"><input inputmode="decimal" placeholder="Amount PKR / رقم" value="${esc(a??'')}"><input inputmode="decimal" placeholder="Fee PKR / فیس" value="${esc(f??'')}"><button class="no" onclick="this.parentNode.remove()">✕</button></div>`}
+function ceTiersCard(){let t=ceJson('wd_tiers',[]);if(!Array.isArray(t))t=[];
+ return `<div class="card"><div>The user picks one box. They <b>receive the Amount</b>; <b>Amount + Fee</b> is taken from their earnings. Example: 50 with fee 10 → user gets PKR 50 and PKR 60 leaves their balance. Fee 0 = no fee.</div><div class="mute" dir="rtl" style="text-align:right;margin-top:6px">صارف ایک خانہ چنتا ہے۔ اسے <b>رقم</b> ملتی ہے اور اس کی کمائی سے <b>رقم + فیس</b> کٹتی ہے۔ مثال: 50 پر فیس 10 ہو تو صارف کو 50 روپے ملیں گے اور اس کے بیلنس سے 60 کٹیں گے۔ فیس 0 یعنی کوئی فیس نہیں۔</div>
+<div class="row" style="margin-top:10px"><span class="mute">Amount PKR / رقم</span><span class="mute">Fee PKR / فیس</span></div><div id="wd_rows">${t.map(x=>ceWdRow(x.a,x.f||0)).join('')}</div>
+<div class="row" style="justify-content:flex-start;margin-top:10px">${B('o','+ Add box / خانہ بڑھائیں','ceAddWd()')}${B('ok','Save / محفوظ کریں','ceSaveWd()')}</div>
+<div class="mute" style="margin-top:8px">If there are no boxes, users withdraw all their points, with the minimum from the Wallet settings. / اگر کوئی خانہ نہ ہو تو صارف اپنے سارے پوائنٹس نکلوائے گا۔</div></div>`}
+function ceAddWd(){$('wd_rows').insertAdjacentHTML('beforeend',ceWdRow('',0))}
+async function ceSaveWd(){const rows=[...document.querySelectorAll('#wd_rows .wrow')].map(r=>({a:+r.children[0].value,f:+r.children[1].value||0})).filter(x=>x.a>0);
+ if(rows.some(x=>x.f<0)){toast('Fee cannot be negative / فیس منفی نہیں ہو سکتی');return}
+ const seen={},list=rows.filter(x=>seen[x.a]?false:(seen[x.a]=1)).sort((a,b)=>a.a-b.a);
+ if(!list.length&&!await uiConfirm('No boxes? / کوئی خانہ نہیں؟','Users will withdraw all their points again, without a fee.','Save',true))return;
+ await rpc('set_text_setting',{p_key:'wd_tiers',p_text:JSON.stringify(list)},'Saved / محفوظ ہو گیا')}
+const _sv5=settingsV;
+settingsV=function(){const g=grp('design','🎨','c1','Website design / ویب سائٹ ڈیزائن','Logos, buttons, colours, texts / لوگو، بٹن، رنگ، تحریر',CE_SLOTS.map(ceLogoCard).join('')+ceDesignCard())
+ +grp('wdopt','💸','c0','Withdrawal options / ودڈرا کے خانے','Amounts and fees users can pick / صارف کے لیے رقم اور فیس',ceTiersCard());
+ const m='<div class="card"><button class="o" onclick="sb.auth.signOut()',h=_sv5();return h.includes(m)?h.replace(m,g+m):h+g};
+function ceAdminLogo(){try{const u=ceUrl(sv('logo_admin').text_value||''),i=document.querySelector('.ah img');if(i){if(u){i.style.display='';i.src=u}}}catch(e){}}
+{const _d6=draw;draw=function(){_d6.apply(this,arguments);ceAdminLogo()}}

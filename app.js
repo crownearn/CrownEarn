@@ -38,10 +38,11 @@ function uiConfirm(title,msg,okTxt,danger){
 const REF=(new URLSearchParams(location.search).get('ref')||(()=>{try{return localStorage.getItem('ref')}catch(e){return ''}})()||'').slice(0,12);
 try{if(REF)localStorage.setItem('ref',REF)}catch(e){}
 let U=null,P=null,D={cfg:{},refs:[]},tab='home',M='JazzCash',T='App install',mode=REF?'signup':'login',shown=0;
-const rate=()=>+(D.cfg.pkr_per_point??0.01),rs=p=>Math.round(p*rate()),MINW=()=>D.cfg.min_withdraw_points||1000;
+const rate=()=>+(D.cfg.pkr_per_point??0.01),rs=p=>Math.round(p*rate()),MINW=()=>{const t=window.CE&&CE.tiers&&CE.tiers.length?CE.tiers.filter(x=>+x.a>0):[];return t.length?Math.min(...t.map(x=>Math.ceil(((+x.a||0)+(+x.f||0))/rate()))):(D.cfg.min_withdraw_points||1000)};
 const ICON={'App install':'📲','Sign up':'📝','Survey':'📋','Other':'⭐'};
 const KIND={daily_bonus:'Daily bonus',task_reward:'Task reward',deposit:'Deposit',withdraw_request:'Withdrawal',withdraw_refund:'Withdrawal refund',task_created:'Task created',task_refund:'Task refund',referral:'Friend commission',referral_bonus:'Friend bonus'};
-const mascot=s=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" class="mas" aria-hidden="true"><path d="M14 72L8 30l24 20 18-30 18 30 24-20-6 42z" fill="#f3c969" stroke="#c9962a" stroke-width="4" stroke-linejoin="round"/><rect x="14" y="76" width="72" height="12" rx="5" fill="#e3a93a" stroke="#c9962a" stroke-width="4"/><circle cx="8" cy="30" r="6" fill="#9be0ff"/><circle cx="50" cy="20" r="7" fill="#5b8dff"/><circle cx="92" cy="30" r="6" fill="#9be0ff"/><circle cx="50" cy="58" r="7" fill="#8a5cff"/><circle cx="30" cy="62" r="4" fill="#5b8dff"/><circle cx="70" cy="62" r="4" fill="#5b8dff"/></svg>`;
+const mascotSvg=s=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" class="mas" aria-hidden="true"><path d="M14 72L8 30l24 20 18-30 18 30 24-20-6 42z" fill="#f3c969" stroke="#c9962a" stroke-width="4" stroke-linejoin="round"/><rect x="14" y="76" width="72" height="12" rx="5" fill="#e3a93a" stroke="#c9962a" stroke-width="4"/><circle cx="8" cy="30" r="6" fill="#9be0ff"/><circle cx="50" cy="20" r="7" fill="#5b8dff"/><circle cx="92" cy="30" r="6" fill="#9be0ff"/><circle cx="50" cy="58" r="7" fill="#8a5cff"/><circle cx="30" cy="62" r="4" fill="#5b8dff"/><circle cx="70" cy="62" r="4" fill="#5b8dff"/></svg>`;
+const mascot=(s,k)=>{const u=window.CE&&CE.logo?CE.logo(k||'main'):'';return u?`<img src="${esc(u)}" width="${s}" height="${s}" class="mas" alt="" style="object-fit:contain;border-radius:22%">`:mascotSvg(s)};
 function toast(m){
  const bad=/error|not enough|invalid|cannot|can't|fail|reject|already|wrong|must|blocked|please enter|enter a|do not match/i.test(m);
  const ic=bad?'✕':'✓';
@@ -193,7 +194,7 @@ function payToast(list){if(ptTimer){clearInterval(ptTimer);ptTimer=0}const old=d
  setTimeout(show,1500);ptTimer=setInterval(show,5200)}
 async function proofLoad(){try{const[a,b,c]=await Promise.all([sb.rpc('public_stats'),sb.rpc('recent_payouts'),sb.from('settings').select('text_value').eq('key','proof_list').maybeSingle()]);let pk=[];try{pk=JSON.parse((c&&c.data&&c.data.text_value)||'[]')}catch(x){}const st=Array.isArray(a.data)?a.data[0]:a.data,list=(Array.isArray(pk)&&pk.length)?pk.map(x=>({name:x.n,amt:x.a})):(Array.isArray(b.data)?b.data:[]),e=$('proof');if(!e)return;const n=st&&+st.paid_count||0,tot=st&&Math.round(+st.paid_total)||0;if(!n&&!list.length)return;
  e.innerHTML=(n?`<div class="proof"><span class="vseal" title="${L('Verified from our records','ہمارے ریکارڈ سے تصدیق شدہ')}">✓ ${L('Verified','تصدیق شدہ')}</span> ${L(`<b>${n}</b> withdrawals paid · PKR <b>${tot}</b> sent to members`,`<b>${n}</b> ودڈرا ادا ہوئے، کل <b>${tot}</b> روپے ممبرز کو بھیجے گئے`)}</div>`:'')+`<div class="paywith"><span>Withdraw to</span>${PL.JazzCash}${PL.Easypaisa}</div>`;payToast(list)}catch(e){}}
-function auth(){$('nav').innerHTML='';$('app').innerHTML=`<div class="card" style="text-align:center;margin-top:30px">${mascot(96)}<div class="hd" style="font-size:30px">CrownEarn</div><div class="mute">Complete tasks. Earn rewards. Withdraw to PKR.</div><div style="text-align:start">${mode==='signup'?`<label>Your name</label><input id="nm" placeholder="Name"><label>Referral code (optional)</label><input id="rf" value="${esc(REF)}" placeholder="Optional">`:''}<label>Email</label><input id="em" type="email" placeholder="you@email.com" autocomplete="email"><label>Password</label>${PWF('pw','6+ characters',mode==='signup'?'new-password':'current-password')}${mode==='signup'?'<label>Confirm password</label>'+PWF('pw2','Re-enter your password','new-password'):'<div style="text-align:end;margin-top:6px"><a onclick="openForgotPw()" style="font-size:13px;color:var(--pri)">'+L('Forgot password?','پاس ورڈ بھول گئے؟')+'</a></div>'}</div><button class="g w" style="margin-top:16px" onclick="doAuth()">${mode==='signup'?'Create account':'Log in'}</button><p class="mute" style="margin-top:12px">${mode==='signup'?'Already have an account?':'New here?'} <a href="#" onclick="mode='${mode==='signup'?'login':'signup'}';auth();return false" style="color:var(--pri);font-weight:700">${mode==='signup'?'Log in':'Create account'}</a></p><div id="proof"></div></div>`;proofLoad();googleBtn()}
+function auth(){$('nav').innerHTML='';$('app').innerHTML=`<div class="card" style="text-align:center;margin-top:30px">${mascot(96,'login')}<div class="hd" style="font-size:30px">CrownEarn</div><div class="mute">Complete tasks. Earn rewards. Withdraw to PKR.</div><div style="text-align:start">${mode==='signup'?`<label>Your name</label><input id="nm" placeholder="Name"><label>Referral code (optional)</label><input id="rf" value="${esc(REF)}" placeholder="Optional">`:''}<label>Email</label><input id="em" type="email" placeholder="you@email.com" autocomplete="email"><label>Password</label>${PWF('pw','6+ characters',mode==='signup'?'new-password':'current-password')}${mode==='signup'?'<label>Confirm password</label>'+PWF('pw2','Re-enter your password','new-password'):'<div style="text-align:end;margin-top:6px"><a onclick="openForgotPw()" style="font-size:13px;color:var(--pri)">'+L('Forgot password?','پاس ورڈ بھول گئے؟')+'</a></div>'}</div><button class="g w" style="margin-top:16px" onclick="doAuth()">${mode==='signup'?'Create account':'Log in'}</button><p class="mute" style="margin-top:12px">${mode==='signup'?'Already have an account?':'New here?'} <a href="#" onclick="mode='${mode==='signup'?'login':'signup'}';auth();return false" style="color:var(--pri);font-weight:700">${mode==='signup'?'Log in':'Create account'}</a></p><div id="proof"></div></div>`;proofLoad();googleBtn()}
 const GSVG='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 async function googleBtn(){try{const{data}=await sb.from('settings').select('value').eq('key','google_login').maybeSingle();if(!data||+data.value!==1)return;const b=document.querySelector('#app button.g.w');if(!b||document.getElementById('gb'))return;b.insertAdjacentHTML('afterend','<div id="gb"><div class="orsep"><span>'+L('or','یا')+'</span></div><button type="button" class="gbtn" onclick="googleLogin()">'+GSVG+'<span>'+L('Continue with Google','گوگل کے ساتھ جاری رکھیں')+'</span></button></div>')}catch(e){}}
 async function googleLogin(){try{if(mode==='signup'&&REF)localStorage.setItem('ce_ref',REF)}catch(e){}const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast(error.message)}
@@ -614,8 +615,19 @@ let ACC={};
 function showAcct(){const k=M==='Easypaisa'?'easy':'jazz',num=ACC['pay_'+k+'_number'],nm=ACC['pay_'+k+'_name'],e=$('acct');if(e)e.innerHTML=num?`Send money to this account:<br>Number: <b dir="ltr">${esc(num)}</b><br>Account name: <b>${esc(nm||'-')}</b>`:'Not set yet. Please contact Customer Service.'}
 async function openD2(){M='JazzCash';ACC={};try{const{data}=await sb.from('settings').select('key,text_value').in('key',['pay_jazz_number','pay_jazz_name','pay_easy_number','pay_easy_name']);(data||[]).forEach(r=>{ACC[r.key]=r.text_value||''})}catch(e){}
  sheet('Make a deposit','Send the money, enter the transaction ID, and your credit is added after review.',MSF('showAcct()')+`<div class="sum" id="acct"></div><label>Amount (PKR)</label><input id="da" inputmode="numeric" placeholder="500"><label>Transaction ID</label><input id="dt" placeholder="1234567890">`,'Send request','reqD()');showAcct()}
-const openW2=()=>{M='JazzCash';const L=acctMem();sheet('Withdraw',`You will receive: <b>PKR ${rs(P.points)}</b>`,MS+`<label>Account name (the name on your account)</label><input id="wn" maxlength="60" placeholder="Name" value="${esc(L.name||'')}"><label>Account number</label><input id="ph" inputmode="numeric" maxlength="11" placeholder="03XXXXXXXXX" value="${esc(L.num||'')}"><div class="mute" style="margin-top:6px">Double-check your name and number before sending.</div>`,'Send request','confirmW()')};
-async function confirmW(){const n=$('ph').value.trim(),nm=$('wn').value.trim();
+let WSEL=null;
+const wdOpts=()=>((window.CE&&CE.tiers)||[]).filter(x=>+x.a>0);
+const wdPts=x=>Math.ceil(((+x.a||0)+(+x.f||0))/rate());
+function wdPick(i){WSEL=i;const o=wdOpts()[i];document.querySelectorAll('#wdt button').forEach((b,j)=>b.classList.toggle('on',j===i));
+ const e=$('wsum');if(e&&o){const f=+o.f||0;e.innerHTML=L('You receive','آپ کو ملے گا')+': <b>PKR '+o.a+'</b>'+(f>0?'<br>'+L('Fee','فیس')+': PKR '+f+'<br>'+L('Taken from your earnings','آپ کی کمائی سے کٹے گا')+': <b>PKR '+(+o.a+f)+'</b>':'<br>'+L('No fee','کوئی فیس نہیں'))}}
+const openW2=()=>{M='JazzCash';const m=acctMem(),o=wdOpts();WSEL=null;
+ const grid=o.length?`<label>${L('Choose an amount','رقم منتخب کریں')}</label><div class="wdt" id="wdt">${o.map((x,i)=>{const ok=P.points>=wdPts(x),f=+x.f||0;return `<button ${ok?'':'disabled'} onclick="wdPick(${i})"><b>PKR ${esc(x.a)}</b><small>${f>0?L('Fee','فیس')+' '+f:L('No fee','کوئی فیس نہیں')}</small></button>`}).join('')}</div><div class="sum" id="wsum">${L('Pick an amount above','اوپر سے رقم منتخب کریں')}</div>`:'';
+ sheet('Withdraw',o.length?`Your balance: <b>PKR ${rs(P.points)}</b>`:`You will receive: <b>PKR ${rs(P.points)}</b>`,grid+MS+`<label>Account name (the name on your account)</label><input id="wn" maxlength="60" placeholder="Name" value="${esc(m.name||'')}"><label>Account number</label><input id="ph" inputmode="numeric" maxlength="11" placeholder="03XXXXXXXXX" value="${esc(m.num||'')}"><div class="mute" style="margin-top:6px">Double-check your name and number before sending.</div>`,'Send request','confirmW()')};
+async function confirmW(){const n=$('ph').value.trim(),nm=$('wn').value.trim(),o=wdOpts();
+ if(o.length){const x=o[WSEL];if(!x){toast(L('Cannot continue: choose an amount first','آگے نہیں بڑھ سکتے: پہلے رقم منتخب کریں'));return}
+  if(P.points<wdPts(x)){toast('Not enough points');return}
+  if(nm.length<3){toast('Enter your account name');return}if(!/^03\d{9}$/.test(n)){toast('Enter a valid number, like 03001234567');return}
+  if(await rpc('request_withdraw_tier',{p_method:M,p_account:n,p_name:nm,p_amount:+x.a})){acctSave({name:nm,num:n});closeW();win('Request sent ✅','After review, PKR '+x.a+' will reach your '+M)}return}
  if(P.points<MINW()){toast('Minimum withdrawal is '+MINW()+' points');return}
  if(nm.length<3){toast('Enter your account name');return}if(!/^03\d{9}$/.test(n)){toast('Enter a valid number, like 03001234567');return}
  const v=P.points;if(await rpc('request_withdraw',{p_method:M,p_account:n,p_points:v,p_name:nm})){acctSave({name:nm,num:n});closeW();win('Request sent ✅','After review, PKR '+rs(v)+' will reach your '+M)}}
@@ -641,6 +653,7 @@ function panel(k,items,empty,on){
  const ic={wd:'📤',dp:'📥',rc:'✅',tx:'📒'}[k]||'📂';
  (window.__tidyData=window.__tidyData||{})[k]=items;(window.__tidyEmpty=window.__tidyEmpty||{})[k]=empty;
  return `<div id="tp_${k}" ${on?'':'hidden'}>${items.slice(0,FIRST).map(h=>`<div>${h}</div>`).join('')||emptyCard(ic,empty)}${items.length>FIRST?`<button class="o w tdm" onclick="Tidy.viewAll('${k}')">${L('View all','سب دیکھیں')} (${items.length})</button>`:''}</div>`}
+const ACCT_BTNS=()=>`<button class="actt acc" onclick="openChangePw()"><span class="acti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><b>${L('Change password','پاس ورڈ بدلیں')}</b></button><button class="actt acc out" onclick="logout()"><span class="acti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span><b>${L('Log out','لاگ آؤٹ')}</b></button>`;
 function wallet(){
  const can=P.points>=MINW(),pct=Math.min(100,P.points/MINW()*100),done=D.subs.filter(s=>s.user_id===U.id&&s.status==='approved').length,today=new Date().toISOString().slice(0,10),yest=new Date(Date.now()-864e5).toISOString().slice(0,10),alive=P.last_claim===today||P.last_claim===yest,st=alive?P.streak:0,lv=1+Math.floor((done*100+st*20)/200);
  const wd=D.wds.map(x=>row('Withdraw',x)),dp=D.deps.map(x=>row('Deposit',x)),rc=D.wds.filter(w=>w.status==='paid').map(rcpt),tx=D.led.map(led);
@@ -650,9 +663,9 @@ function wallet(){
 <div class="wc" style="margin-top:14px"><small>My earnings (withdrawable)</small><div class="big"><span style="font-size:20px">PKR </span><span id="cnt">0</span></div><small>${P.points} pts · ${Math.round(1/rate())} pts = PKR 1</small><div class="pb"><i style="width:${pct}%"></i></div><button class="g w" style="margin-top:12px" ${can?'':'disabled'} onclick="openW()">Withdraw</button>${can?'':`<div style="font-size:13px;margin-top:6px;text-align:center">Earn ${MINW()-P.points} more points to withdraw</div>`}</div>
 <div class="mc"><small>Task credit (deposit)</small><div class="big"><span style="font-size:20px">PKR </span>${P.credit_pkr}</div><small>Use it to give tasks to others</small><div class="two" style="margin-top:12px"><button class="g" onclick="openD()">Deposit</button><button class="o" onclick="go('create')">Add task</button></div></div>
 <div class="sec">My activity</div>
-<div class="actg">${T.map(t=>{(window.__tidyData=window.__tidyData||{})[t[0]]=t[3];(window.__tidyEmpty=window.__tidyEmpty||{})[t[0]]=t[4];return `<button class="actt" onclick="Tidy.viewAll('${t[0]}')"><span class="acti">${t[1]}</span><b>${L(t[2],TIDY_TU[t[0]])}</b><small>${t[3].length}</small><em>›</em></button>`}).join('')}</div>
+<div class="actg">${T.map(t=>{(window.__tidyData=window.__tidyData||{})[t[0]]=t[3];(window.__tidyEmpty=window.__tidyEmpty||{})[t[0]]=t[4];return `<button class="actt" onclick="Tidy.viewAll('${t[0]}')"><span class="acti">${t[1]}</span><b>${L(t[2],TIDY_TU[t[0]])}</b><small>${t[3].length}</small></button>`}).join('')}${ACCT_BTNS()}</div>
 ${inviteCard()}
-${P.is_admin?'<a class="bt" style="display:block;text-align:center;margin-top:14px" href="admin.html">Open Admin Panel</a>':''}<div class="acct2"><button class="acb" onclick="openChangePw()"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><b>${L('Change password','پاس ورڈ بدلیں')}</b></button><button class="acb out" onclick="logout()"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></i><b>${L('Log out','لاگ آؤٹ')}</b></button></div>`}
+${P.is_admin?'<a class="bt" style="display:block;text-align:center;margin-top:14px" href="admin.html">Open Admin Panel</a>':''}`}
 window.walletView=wallet;
 function show(k){window.__wt=k;document.querySelectorAll('[id^="tp_"]').forEach(p=>{p.hidden=p.id!=='tp_'+k});
  const b=document.querySelectorAll('#tdtabs button'),ks=['wd','dp','rc','tx'];b.forEach((x,i)=>x.classList.toggle('on',ks[i]===k))}
@@ -698,3 +711,49 @@ const _openHelpChat=openHelp;
 openHelp=function(){if(arguments.length||$('hp')||$('gdp'))return _openHelpChat.apply(this,arguments);openGuide()};
 (function w(){if(!window.LangAdd)return setTimeout(w,60);LangAdd({'How to use CrownEarn':'کراؤن ارن کیسے استعمال کریں','Chat with Customer Service':'کسٹمر سروس سے چیٹ کریں'})})();
 (function w2(){if(!window.LangAdd)return setTimeout(w2,60);LangAdd({'6+ characters':'کم از کم 6 حروف','Proof':'ثبوت','Close':'بند کریں','Skip':'چھوڑیں','Verified':'تصدیق شدہ','Verified from our records':'ہمارے ریکارڈ سے تصدیق شدہ','Customer service':'کسٹمر سروس','Language':'زبان','Notifications':'نوٹیفکیشن','Hide':'چھپائیں','Help and support':'مدد اور سپورٹ','Invite friends':'دوستوں کو بلائیں','Join now':'ابھی شامل ہوں','Something went wrong.':'کچھ غلط ہو گیا۔','Could not load your account.':'آپ کا اکاؤنٹ لوڈ نہیں ہو سکا۔','Cannot reach the database.':'ڈیٹا بیس سے رابطہ نہیں ہو سکا۔','Forgot password?':'پاس ورڈ بھول گئے؟','withdrawals paid':'ودڈرا ادا ہو چکے','sent to members':'ممبرز کو بھیجے گئے','Withdraw to':'ادائیگی یہاں ملے گی'})})();
+
+/* ===== CrownEarn v21: admin-controlled logos, design, texts and withdrawal options ===== */
+(function(){
+ if(window.CE)return;
+ const KEYS=['wd_tiers','ui_config','logo_main','logo_login','logo_loading','logo_admin'];
+ const CE=window.CE={tiers:[],ui:{},l:{},sig:''};
+ const toUrl=v=>{v=String(v||'').trim();if(!v)return '';if(/^https:\/\//.test(v))return v;
+  if(v.includes('/'))return sb.storage.from('logos').getPublicUrl(v).data.publicUrl;
+  return /^[\w.-]+\.(png|jpe?g|webp|svg)$/i.test(v)?v:''};
+ CE.logo=k=>CE.l[k]||'';
+ try{const c=JSON.parse(localStorage.getItem('ce_ui')||'{}');CE.l=c.l||{};CE.tiers=Array.isArray(c.t)?c.t:[];CE.ui=c.u||{}}catch(e){}
+ const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'';
+ CE.css=()=>{const u=CE.ui||{},r=Math.max(4,Math.min(32,+u.r||0)),c1=hex(u.c1),c2=hex(u.c2),c3=hex(u.c3);let o='';
+  if(c1||c2||c3){o+=':root:root:root:root{'+(c1?'--pri:'+c1+';':'')+((c1||c2)?'--grad:linear-gradient(135deg,'+(c1||'#5b8dff')+','+(c2||c1||'#8a5cff')+');':'')+(c3?'--gold:'+c3+';':'')+'}'}
+  const B='#app button.g,#app button.o,#app button.w,#sheet button.g,#sheet button.w,#sheet button.o,#app a.bt,.mc .two button';
+  if(r)o+=B+',.actt,.wdt button{border-radius:'+r+'px}';
+  if(u.s==='s')o+=B+'{padding:6px 12px;font-size:13px}';
+  if(u.s==='l')o+=B+'{padding:14px 22px;font-size:17px}';
+  if(u.st==='s')o+='#app button.g,#app button.w,#sheet button.g,#sheet button.w,.mc .two button.g{background:var(--pri);box-shadow:none}';
+  if(u.st==='o')o+='#app button.g,#app button.w,#sheet button.g,#sheet button.w,.mc .two button.g{background:transparent;color:var(--pri);border:2px solid var(--pri);box-shadow:none}';
+  return o};
+ const styleEl=()=>{let e=document.getElementById('ce-ui');if(!e){e=document.createElement('style');e.id='ce-ui';document.head.appendChild(e)}return e};
+ CE.applyCss=()=>{try{styleEl().textContent=CE.css()}catch(e){}};
+ CE.texts=()=>(CE.ui&&Array.isArray(CE.ui.tx)?CE.ui.tx:[]).filter(x=>x&&x.f&&String(x.t??'')!==''&&!String(x.t).includes(x.f));
+ let busy=0;
+ CE.applyTexts=root=>{const T=CE.texts();if(!T.length||busy)return;busy=1;
+  try{for(const r of (root?[root]:[document.getElementById('app'),document.getElementById('nav'),document.getElementById('sheet')]))if(r){const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentNode&&n.parentNode.nodeName;if(p==='SCRIPT'||p==='STYLE'||p==='TEXTAREA')continue;let v=n.nodeValue,ch=0;for(const x of T){if(v.includes(x.f)){v=v.split(x.f).join(x.t);ch=1}}if(ch)n.nodeValue=v}}}catch(e){}
+  busy=0};
+ CE.applyLogos=()=>{try{const u=CE.logo('main');document.querySelectorAll('.brand i').forEach(i=>{if(u){if(!i.dataset.ce){i.dataset.ce=i.innerHTML;}i.innerHTML='<img src="'+esc(u)+'" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:8px">';i.style.background='none';i.style.boxShadow='none'}else if(i.dataset.ce){i.innerHTML=i.dataset.ce;i.style.background='';i.style.boxShadow=''}})}catch(e){}};
+ CE.refresh=async()=>{try{const{data,error}=await sb.from('settings').select('key,text_value').in('key',KEYS);if(error||!data)return;
+  const g=Object.fromEntries(data.map(r=>[r.key,r.text_value||'']));let ch=0;
+  if('wd_tiers' in g){let t=[];try{t=JSON.parse(g.wd_tiers||'[]');if(!Array.isArray(t))t=[]}catch(e){t=[]}t=t.filter(x=>x&&+x.a>0).map(x=>({a:+x.a,f:Math.max(0,+x.f||0)})).sort((a,b)=>a.a-b.a);if(JSON.stringify(t)!==JSON.stringify(CE.tiers)){CE.tiers=t;ch=1}}
+  if('ui_config' in g){let u={};try{u=JSON.parse(g.ui_config||'{}')||{}}catch(e){u={}}if(JSON.stringify(u)!==JSON.stringify(CE.ui)){CE.ui=u;ch=1}}
+  for(const [k,n] of [['logo_main','main'],['logo_login','login'],['logo_loading','loading'],['logo_admin','admin']])if(k in g){const v=toUrl(g[k]);if(v!==(CE.l[n]||'')){CE.l[n]=v;ch=1}}
+  try{localStorage.setItem('ce_ui',JSON.stringify({l:CE.l,t:CE.tiers,u:CE.ui,css:CE.css()}))}catch(e){}
+  CE.applyCss();
+  if(ch){if(typeof P!=='undefined'&&P&&typeof draw==='function')draw();else if(typeof U!=='undefined'&&!U&&typeof auth==='function'&&document.querySelector('#app .card input#em')&&!document.getElementById('em').value&&!(document.getElementById('pw')||{}).value)auth();CE.applyTexts();CE.applyLogos()}
+ }catch(e){}};
+ CE.applyCss();
+ /* after every screen draw: swap logos, apply texts, and refresh the admin settings now and then */
+ const _d=draw;let last=0;
+ draw=function(){_d.apply(this,arguments);CE.applyLogos();CE.applyTexts();if(Date.now()-last>60000){last=Date.now();setTimeout(CE.refresh,0)}};
+ /* popups and other late changes */
+ if(window.MutationObserver){let q=0;new MutationObserver(()=>{if(q||!CE.texts().length)return;q=1;requestAnimationFrame(()=>{q=0;CE.applyTexts()})}).observe(document.body,{childList:true,subtree:true,characterData:false})}
+ CE.refresh();
+})();

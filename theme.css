@@ -186,3 +186,35 @@ html[dir=rtl] .pwb input{padding-left:52px!important;padding-right:14px!importan
 html[dir=ltr] .pwb input{padding-right:52px!important;padding-left:14px!important}
 html[dir=rtl] .pwb input:placeholder-shown{direction:rtl;text-align:right}
 .ptoast .pt{white-space:nowrap}
+
+/* ===== CrownEarn v21: compact VIP buttons (Profile screen) ===== */
+/* 6 buttons = 3 per row, 2 rows: Withdrawals, Deposits, Receipts, History, Change password, Log out */
+.actg{grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}
+.actt{align-items:center;justify-content:center;text-align:center;gap:3px;padding:10px 4px 9px;min-height:86px;border-radius:16px;font-weight:600;background:linear-gradient(160deg,rgba(255,233,173,.10),rgba(91,141,255,.10));border:1px solid rgba(243,201,105,.32);box-shadow:none}
+.actt:active{transform:scale(.97)}
+.acti{width:34px;height:34px;border-radius:11px;font-size:17px;box-shadow:0 4px 10px rgba(243,201,105,.25);color:#5a3b00}
+.actt b{font-size:12.5px;margin-top:3px;line-height:1.25;font-weight:700}
+.actt small{position:absolute;top:6px;inset-inline-end:7px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#5a3b00;background:rgba(243,201,105,.9)}
+.actt.acc.out{border-color:rgba(224,71,91,.45);background:rgba(224,71,91,.08)}
+.actt.acc.out .acti{background:linear-gradient(135deg,#ffb3bd,#e0475b);color:#fff;box-shadow:0 4px 10px rgba(224,71,91,.3)}
+/* Deposit / Add task buttons in the credit card: smaller and neater */
+.mc .two{gap:8px}
+.mc .two button{padding:9px 10px;font-size:14px;border-radius:13px}
+.mc .two button.g{background:linear-gradient(135deg,#f7d57f,#e3a93a);color:#2a1d00}
+/* Withdraw button inside the earnings card */
+.wc button.g.w{padding:10px;font-size:15px;border-radius:13px}
+
+/* Withdrawal option boxes (amounts the admin chose) */
+.wdt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
+.wdt button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.wdt button b{font-size:15px}
+.wdt button small{font-size:11px;color:var(--mute)}
+.wdt button.on{background:rgba(91,141,255,.22);border-color:var(--pri);color:#fff}
+.wdt button:disabled{opacity:.4}
+/* Admin: logo slots, option rows */
+.lgs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lgs img.pv{width:64px;height:64px;object-fit:contain;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.lgs .none{width:64px;height:64px;border-radius:16px;border:1px dashed var(--line);display:grid;place-items:center;color:var(--mute);font-size:12px}
+.wrow{display:flex;gap:8px;align-items:center;margin-top:8px}
+.wrow input{flex:1;min-width:0}
+.wrow button{flex:none;padding:8px 12px}
