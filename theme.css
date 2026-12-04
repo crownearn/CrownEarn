@@ -87,7 +87,7 @@ html .lkb:active{transform:translateY(3px);box-shadow:0 3px 0 #a8741a}
 html .lko{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);box-shadow:none}
 html .lkj{background:rgba(74,222,128,.2);color:var(--mint);border:1px solid rgba(74,222,128,.4)}
 /* loading screen */
-.ld0b i{background:linear-gradient(90deg,#5b8dff,#f3c969)}.ld0c img{border-color:rgba(243,201,105,.7);box-shadow:0 0 0 6px rgba(91,141,255,.15),0 14px 34px rgba(91,141,255,.45)}
+.ld0b i{background:linear-gradient(90deg,#5b8dff,#f3c969)}.ld0c img{box-shadow:0 10px 30px rgba(91,141,255,.45)}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 /* payment method buttons with logos */
 .ms button{display:flex;align-items:center;justify-content:center;gap:8px}.ms button .pl{flex:none}.ms button.on{background:rgba(91,141,255,.22)}
@@ -169,3 +169,20 @@ input::placeholder{opacity:.55}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:10px;padding:13px;border-radius:14px;background:linear-gradient(135deg,rgba(91,141,255,.18),rgba(138,92,255,.14));color:var(--ink);border:1px solid rgba(243,201,105,.5);box-shadow:0 0 0 1px rgba(255,255,255,.03) inset;font-weight:600;font-size:15px}
 .gbtn svg{flex:none;background:#fff;border-radius:50%;padding:4px;box-sizing:content-box}
 .gbtn:active{transform:scale(.98)}
+
+/* password boxes: text and eye follow the language direction */
+.pwb input{text-align:start;padding-inline:14px 52px!important}
+html[dir=rtl] .pwb input:not(:placeholder-shown){direction:ltr;text-align:left}
+.pwb input::placeholder{direction:inherit}
+#app .pwb button.eye,#cpw .pwb button.eye,#fpw .pwb button.eye{inset-inline-end:8px}
+/* animated "withdrew" pop-ups on the login page */
+.ptoast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,26px) scale(.96);opacity:0;display:flex;align-items:center;gap:10px;max-width:92vw;padding:9px 16px 9px 10px;border-radius:99px;background:rgba(16,20,56,.94);border:1px solid rgba(243,201,105,.55);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 20px rgba(91,141,255,.28);color:var(--ink);font-size:13.5px;z-index:60;pointer-events:none;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.9,.3,1.2)}
+.ptoast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.ptoast .pa{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffe9ad,#f3c969);color:#5a3b00;font-weight:800;font-size:14px}
+.ptoast b{color:#ffd54a}
+@media (prefers-reduced-motion:reduce){.ptoast{transition:opacity .2s}}
+/* password box: use physical sides so the eye never covers the text */
+html[dir=rtl] .pwb input{padding-left:52px!important;padding-right:14px!important}
+html[dir=ltr] .pwb input{padding-right:52px!important;padding-left:14px!important}
+html[dir=rtl] .pwb input:placeholder-shown{direction:rtl;text-align:right}
+.ptoast .pt{white-space:nowrap}

@@ -13,20 +13,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://moumogjmoawzxgdpilyl.supabase.co" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=6">
+<link rel="icon" type="image/png" sizes="96x96" href="icon-96.png?v=9">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CrownEarn">
 <meta property="og:title" content="CrownEarn - Complete Tasks, Earn Rewards, Withdraw to PKR">
 <meta property="og:description" content="Complete simple tasks, earn points and withdraw to JazzCash or Easypaisa.">
 <meta property="og:url" content="https://crownearn.github.io/CrownEarn/">
-<meta property="og:image" content="https://crownearn.github.io/CrownEarn/icon-512.png?v=6">
+<meta property="og:image" content="https://crownearn.github.io/CrownEarn/icon-512.png?v=9">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"CrownEarn","url":"https://crownearn.github.io/CrownEarn/","inLanguage":["en","ur"]},{"@type":"WebApplication","name":"CrownEarn","url":"https://crownearn.github.io/CrownEarn/","description":"Task-based rewards platform: complete tasks, earn points and withdraw to JazzCash or Easypaisa in PKR.","applicationCategory":"LifestyleApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript"}]}</script>
 <link rel="manifest" href="manifest.json?v=4">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CrownEarn">
-<link rel="apple-touch-icon" href="icon-192.png?v=6">
+<link rel="apple-touch-icon" href="icon-192.png?v=9">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <style>
@@ -109,16 +109,21 @@ nav button{font-size:13px}
 a.bt{display:inline-block;text-decoration:none;font-weight:700;border-radius:14px;padding:6px 14px;background:var(--soft);color:var(--pri);font-size:14px}
 .sh{max-height:90vh;overflow:auto}
 .ld0{min-height:72vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
-.ld0c{width:104px;height:104px;display:grid;place-items:center;font-size:60px;animation:ld0f 2.4s ease-in-out infinite;position:relative}
-.ld0c img{width:104px;height:104px;border-radius:28px;border:3px solid #ffd54a;box-shadow:0 0 0 6px rgba(255,213,74,.2),0 14px 34px rgba(106,76,245,.45),0 0 30px rgba(255,213,74,.4)}
-.ld0t{font:800 32px/1.1 'Sora',system-ui,sans-serif;background:linear-gradient(90deg,#c98a00,#ffd54a,#c98a00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ld0r{position:relative;width:84px;height:84px;margin-bottom:4px}
+.ld0r i{position:absolute;inset:0;border-radius:50%;border:4px solid transparent;animation:ld0r 1.15s linear infinite}
+.ld0r i:nth-child(1){border-top-color:#ffd54a;border-right-color:rgba(255,213,74,.35);filter:drop-shadow(0 0 8px rgba(255,213,74,.6))}
+.ld0r i:nth-child(2){inset:12px;border-bottom-color:#5b8dff;border-left-color:rgba(91,141,255,.35);animation-duration:1.7s;animation-direction:reverse;filter:drop-shadow(0 0 8px rgba(91,141,255,.6))}
+.ld0r i:nth-child(3){inset:26px;border-top-color:#8a5cff;border-right-color:rgba(138,92,255,.35);animation-duration:.95s}
+@keyframes ld0r{to{transform:rotate(360deg)}}
+.ld0t{font:800 34px/1.1 'Sora',system-ui,sans-serif;letter-spacing:.5px;background:linear-gradient(90deg,#c98a00,#ffe27a,#c98a00,#ffe27a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ld0t 2.6s linear infinite}
+@keyframes ld0t{to{background-position:-200% 0}}
 .ld0b{width:190px;height:9px;border-radius:99px;background:rgba(106,76,245,.18);overflow:hidden}
 .ld0b i{display:block;width:45%;height:100%;border-radius:99px;background:linear-gradient(90deg,#6a4cf5,#ffc83d);animation:ld0b 1.3s ease-in-out infinite}
-.ld0s{font-size:14px;color:var(--mute,#6f6a8f)}
+.ld0s{font-size:14px;color:var(--mute,#8b93b8);animation:ld0p 1.6s ease-in-out infinite}@keyframes ld0p{50%{opacity:.45}}
 @keyframes ld0f{50%{transform:translateY(-8px)}}@keyframes ld0s{60%,100%{transform:translateX(120%)}}@keyframes ld0b{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
-@media(prefers-reduced-motion:reduce){.ld0c,.ld0c:after,.ld0b i{animation:none}}
+@media(prefers-reduced-motion:reduce){.ld0r i,.ld0t,.ld0s,.ld0b i{animation:none}}
 </style>
-<link rel="stylesheet" href="theme.css?v=19">
+<link rel="stylesheet" href="theme.css?v=20">
 </head>
 <body>
 <script>
@@ -131,7 +136,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;try{if(local
 addEventListener('appinstalled',()=>{const b=document.getElementById('ib');if(b)b.remove()});
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
 </script>
-<main id="app"><div class="ld0" role="status" aria-live="polite"><div class="ld0c"><img src="icon-192.png?v=6" width="84" height="84" alt="" onerror="this.replaceWith(document.createTextNode('👑'))"></div><div class="ld0t">CrownEarn</div><div class="ld0b"><i></i></div><div class="ld0s">Loading…</div></div></main>
+<main id="app"><div class="ld0" role="status" aria-live="polite"><div class="ld0r"><i></i><i></i><i></i></div><div class="ld0t">CrownEarn</div><div class="ld0b"><i></i></div><div class="ld0s">Loading…</div></div></main>
 <noscript><div class="card"><h1>CrownEarn</h1><p>CrownEarn is a task-based rewards platform. Complete tasks, earn points and withdraw to JazzCash or Easypaisa in PKR. Please turn on JavaScript to use the app.</p></div></noscript>
 <div id="sheet"></div>
 <nav id="nav"></nav>
@@ -139,6 +144,6 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
 <script>window.supabase||document.write('<script src="https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script src="chat.js?v=1"></script>
-<script src="app.js?v=33"></script>
+<script src="app.js?v=36"></script>
 </body>
 </html>
