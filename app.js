@@ -749,20 +749,76 @@ openHelp=function(){if(arguments.length||$('hp')||$('gdp'))return _openHelpChat.
  const sigOf=el=>{if(el.dataset.ceS)return el.dataset.ceS;const oc=(el.getAttribute('onclick')||'').replace(/\s+/g,' ').trim();
   const t=el.id?'#'+el.id:oc?oc.slice(0,70):(el.getAttribute('aria-label')||(el.textContent||'').trim().replace(/\s+/g,' ').slice(0,30));el.dataset.ceS=t;return t};
  CE.labelNode=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const pe=n.parentNode;if(pe&&pe.closest&&pe.closest('small,em'))continue;if(/\p{L}/u.test(n.nodeValue))return n}return null};
- CE.hasLay=()=>{const l=CE.lay||{};return !!(Object.keys(l.r||{}).length||Object.keys(l.o||{}).length)};
- CE.applyLayout=()=>{try{const L=CE.lay||{},R=L.r||{},O=L.o||{},cnt={},pc={},par=new Map(),els=CE.editables();
-  els.forEach(el=>{const c=ctx(el),kk=c+':'+sigOf(el);cnt[kk]=(cnt[kk]||0)+1;const k=kk+'#'+cnt[kk];el.dataset.ceK=k;
-   const r=R[k]||{},n=CE.labelNode(el);
-   if(n){if(el.dataset.ceO===undefined)el.dataset.ceO=n.nodeValue;if(r.n&&n.nodeValue!==r.n)n.nodeValue=r.n}
-   el.classList.toggle('ce-hid',!!r.h);
-   const p=el.parentNode;if(!par.has(p)){const cl=(typeof p.className==='string'?p.className:'').split(' ')[0],b=p.id?'#'+p.id:(cl||p.tagName),bk=c+':'+b;pc[bk]=(pc[bk]||0)+1;par.set(p,bk+'#'+pc[bk])}
-   el.dataset.cePk=par.get(p)});
+
+ CE.hasLay=()=>{const l=CE.lay||{};return !!(Object.keys(l.r||{}).length||Object.keys(l.o||{}).length||(l.m||[]).length||(l.c||[]).length)};
+ /* ---- buttons made in the editor ---- */
+ const SAFE_OC=/^[A-Za-z_$][\w$.]*\((?:[\w'"$.,\s-]*)\)$/;
+ CE.safeOc=x=>SAFE_OC.test(String(x||'').trim());
+ const clean=h=>String(h||'').replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,'');
+ CE.designs=[['main','Main / مین'],['outline','Outline / کنارہ'],['green','Green / سبز'],['red','Red / سرخ'],['gold','Gold / سنہری'],['glass','Glass / شیشہ'],['wide','Big / بڑا'],['tile','Tile / ٹائل'],['pill','Pill / گولی'],['icon','Round icon / گول آئیکن'],['link','Text link / لکھائی']];
+ CE.btnHtml=(c,pv)=>{const oc=pv?'':' onclick="CE.run(\''+esc(c.id)+'\')"',id=pv?'':' data-ce-c="'+esc(c.id)+'"',Lb=esc(c.l||''),I=esc(c.i||''),T=(I?I+' ':'')+Lb,G='grid-column:1/-1;margin-top:8px;width:100%;';
+  if(c.kind==='clone'){const o=CE.safeOc(c.oc)?' onclick="'+esc(c.oc)+'"':'';return '<button class="'+esc(c.cls||'')+'"'+o+id+'>'+clean(c.html)+'</button>'}
+  switch(c.d){
+   case 'outline':return '<button class="o w"'+oc+id+' style="'+G+'">'+T+'</button>';
+   case 'green':return '<button class="ok w"'+oc+id+' style="'+G+'">'+T+'</button>';
+   case 'red':return '<button class="no w"'+oc+id+' style="'+G+'">'+T+'</button>';
+   case 'gold':return '<button class="g w"'+oc+id+' style="'+G+'background:linear-gradient(135deg,#ffe9ad,#f3c969);color:#2a1d00">'+T+'</button>';
+   case 'glass':return '<button class="o w"'+oc+id+' style="'+G+'background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)">'+T+'</button>';
+   case 'wide':return '<button class="g w"'+oc+id+' style="'+G+'padding:16px;font-size:17px;border-radius:18px">'+T+'</button>';
+   case 'tile':return '<button class="actt"'+oc+id+'><span class="acti">'+(I||'⭐')+'</span><b>'+Lb+'</b></button>';
+   case 'pill':return '<button class="o"'+oc+id+' style="border-radius:99px;padding:7px 16px;font-size:13px;margin-top:8px">'+T+'</button>';
+   case 'icon':return '<button class="g"'+oc+id+' aria-label="'+Lb+'" style="width:48px;height:48px;border-radius:50%;padding:0;font-size:22px;margin-top:8px">'+(I||'⭐')+'</button>';
+   case 'link':return '<button class="o"'+oc+id+' style="background:none;border:0;box-shadow:none;text-decoration:underline;padding:6px 8px;margin-top:8px">'+T+'</button>';
+   default:return '<button class="g w"'+oc+id+' style="'+G+'">'+T+'</button>'}};
+ CE.run=id=>{if(window.CE_EDITING)return;const c=((CE.lay||{}).c||[]).find(x=>x.id===id);if(!c)return;const a=c.a||{},v=String(a.v||''),w=String(a.w||'');
+  try{switch(a.t){
+   case 'go':if(['home','tasks','refer','wallet','create'].includes(v))go(v);break;
+   case 'deposit':typeof openD2==='function'?openD2():openD();break;
+   case 'withdraw':openW2();break;
+   case 'help':openHelp();break;
+   case 'invite':copyRef();break;
+   case 'draw':LuckyDraw.open();break;
+   case 'notify':Notify.open();break;
+   case 'changepw':openChangePw();break;
+   case 'lang':Lang.toggle();break;
+   case 'logout':logout();break;
+   case 'admin':location.href='admin.html';break;
+   case 'link':if(/^https:\/\/[^\s]+$/i.test(v))window.open(v,'_blank','noopener');break;
+   case 'wa':{const n=v.replace(/\D/g,'');if(n.length>=8)window.open('https://wa.me/'+n,'_blank','noopener')}break;
+   case 'tel':{const n=v.replace(/[^\d+]/g,'');if(n)location.href='tel:'+n}break;
+   case 'msg':win(esc(v),esc(w));break;
+   case 'copy':(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Copied')).catch(()=>{});break}
+  }catch(e){}};
+ CE.applyLayout=()=>{try{const L=CE.lay||{},R=L.r||{},O=L.o||{},M=L.m||[],C=L.c||[],app=document.getElementById('app'),curTab=typeof tab!=='undefined'?String(tab):'app';
+  const compute=()=>{const cnt={},pc={},par=new Map(),K=new Map();
+   CE.editables().forEach(el=>{const c=ctx(el),kk=c+':'+sigOf(el);cnt[kk]=(cnt[kk]||0)+1;const k=kk+'#'+cnt[kk];el.dataset.ceK=k;K.set(k,el);
+    const r=R[k]||{},n=CE.labelNode(el);
+    if(n){if(el.dataset.ceO===undefined)el.dataset.ceO=n.nodeValue;if(r.n&&n.nodeValue!==r.n)n.nodeValue=r.n}
+    el.classList.toggle('ce-hid',!!r.h);
+    const p=el.parentNode;if(!par.has(p)){const cl=(typeof p.className==='string'?p.className:'').split(' ')[0],b=p.id?'#'+p.id:(cl||p.tagName),bk=c+':'+b;pc[bk]=(pc[bk]||0)+1;par.set(p,bk+'#'+pc[bk])}
+    el.dataset.cePk=par.get(p)});
+   return{K,par}};
+  let{K,par}=compute(),moved=0;
+  /* custom buttons: remove stale ones, create / place the rest */
+  document.querySelectorAll('[data-ce-c]').forEach(e=>{const c=C.find(z=>z.id===e.dataset.ceC);if(!c||!c.w||c.x!==curTab)e.remove()});
+  if(app)C.forEach(c=>{if(!c.w||c.x!==curTab)return;let el=document.querySelector('[data-ce-c="'+c.id+'"]');
+   if(!el){const t=document.createElement('div');t.innerHTML=CE.btnHtml(c);el=t.firstElementChild;if(!el)return;app.appendChild(el);moved=1}
+   const a=c.w.t==='@end'?null:K.get(c.w.t);
+   if(a&&a!==el&&app.contains(a)){if(c.w.s==='b'){if(a.previousElementSibling!==el){a.before(el);moved=1}}else if(a.nextElementSibling!==el){a.after(el);moved=1}}
+   else if(!a&&app.lastElementChild!==el){app.appendChild(el);moved=1}});
+  if(moved){const r=compute();K=r.K;par=r.par}
+  /* order inside a group (earlier / later) */
   for(const [p,pk] of par){const list=O[pk];if(!list)continue;const ch=[...p.children],mine=ch.filter(c=>c.dataset&&c.dataset.ceK&&list.includes(c.dataset.ceK));if(mine.length<2)continue;
    const tgt=list.map(k=>mine.find(c=>c.dataset.ceK===k)).filter(Boolean);mine.forEach(c=>{if(!tgt.includes(c))tgt.push(c)});
    if(tgt.every((c,i)=>c===mine[i]))continue;
    const slots=mine.map(c=>ch.indexOf(c)),nc=ch.slice();slots.forEach((pos,i)=>{nc[pos]=tgt[i]});nc.forEach(c=>p.appendChild(c))}
+  /* moves to another place on the same screen */
+  if(app&&M.length){let any=0;M.forEach(m=>{const el=K.get(m.k);if(!el||!app.contains(el))return;const a=m.t==='@end'?null:K.get(m.t);
+   if(a&&a!==el&&app.contains(a)){if(m.s==='b'){if(a.previousElementSibling!==el){a.before(el);any=1}}else if(a.nextElementSibling!==el){a.after(el);any=1}}
+   else if(!a&&m.t==='@end'&&app.lastElementChild!==el){app.appendChild(el);any=1}});
+   if(any)compute()}
  }catch(e){}};
- CE.maybeEditor=()=>{if(window.__ceEd||!/[?&]edit=1/.test(location.search))return;if(typeof P==='undefined'||!P||!P.is_admin)return;window.__ceEd=1;const s=document.createElement('script');s.src='editor.js?v=1';document.body.appendChild(s)};
+ CE.maybeEditor=()=>{if(window.__ceEd||!/[?&]edit=1/.test(location.search))return;if(typeof P==='undefined'||!P||!P.is_admin)return;window.__ceEd=1;const s=document.createElement('script');s.src='editor.js?v=2';document.body.appendChild(s)};
  CE.refresh=async()=>{try{const{data,error}=await sb.from('settings').select('key,text_value').in('key',KEYS);if(error||!data)return;
   const g=Object.fromEntries(data.map(r=>[r.key,r.text_value||'']));let ch=0;
   if('wd_tiers' in g){let t=[];try{t=JSON.parse(g.wd_tiers||'[]');if(!Array.isArray(t))t=[]}catch(e){t=[]}t=t.filter(x=>x&&+x.a>0).map(x=>({a:+x.a,f:Math.max(0,+x.f||0)})).sort((a,b)=>a.a-b.a);if(JSON.stringify(t)!==JSON.stringify(CE.tiers)){CE.tiers=t;ch=1}}
