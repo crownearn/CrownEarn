@@ -1,6 +1,6 @@
 /* CrownEarn service worker: network-first for the app's own files, with an offline fallback.
    Supabase and other sites are never cached, so balances and chat are always live. */
-const V='crownearn-v8',SHELL=['./','index.html','theme.css','themes.js','manifest.json','icon-192.png'];
+const V='crownearn-v9',SHELL=['./','index.html','theme.css','themes.js','manifest.json','icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
