@@ -32,10 +32,10 @@
 
 
  /* Theme 1: the original look */
- add({id:'aurora',n:1,en:'Aurora Glass',ur:'اورورا گلاس',de:'Floating glass menu, round glowing cards (the original design)',du:'تیرتا شیشے کا مینو، گول چمکدار کارڈ (اصل ڈیزائن)',sw:['#5b8dff','#8a5cff','#050a1a'],css:''});
+ add({id:'aurora',tc:'#050a1a',n:1,en:'Aurora Glass',ur:'اورورا گلاس',de:'Floating glass menu, round glowing cards (the original design)',du:'تیرتا شیشے کا مینو، گول چمکدار کارڈ (اصل ڈیزائن)',sw:['#5b8dff','#8a5cff','#050a1a'],css:''});
 
  /* Theme 2: gold on black, like a private bank card */
- add({id:'royal',n:2,en:'Royal Gold',ur:'شاہی سنہری',de:'Luxury bank-card look: gold foil card, flat menu bar, serif headings, shining gold buttons',du:'بینک کارڈ جیسا شاہی انداز: سنہری کارڈ، سیدھی مینو پٹی، خوبصورت عنوان، چمکتے سنہری بٹن',sw:['#f3c969','#e3a93a','#0a0805'],
+ add({id:'royal',tc:'#b8862a',n:2,en:'Royal Gold',ur:'شاہی سنہری',de:'Luxury bank-card look: gold foil card, flat menu bar, serif headings, shining gold buttons',du:'بینک کارڈ جیسا شاہی انداز: سنہری کارڈ، سیدھی مینو پٹی، خوبصورت عنوان، چمکتے سنہری بٹن',sw:['#f3c969','#e3a93a','#0a0805'],
   imp:'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&display=swap',
   bg:'#0a0805',card:'#1a150b',card2:'#17120a',ink:'#fff6df',mute:'#b3a37a',pri:'#f3c969',pd:'#c9962a',sec:'#e3a93a',gold:'#ffd978',cy:'#ffe9ad',line:'rgba(255,230,160,.14)',cb:'rgba(243,201,105,.38)',
   g:'243,201,105',g2:'227,169,58',g3:'255,233,173',hero:['#c99a35','#5a3b0a','#1a1206'],nav:'#0c0905',grad2:'linear-gradient(135deg,#ffe9ad,#f3c969)',bt:'#2a1d00',
@@ -65,7 +65,7 @@
   `});
 
  /* Theme 3: gaming HUD with neon glow */
- add({id:'neon',n:3,en:'Neon Arcade',ur:'نیون آرکیڈ',de:'Game-style: cut-corner panels, slanted buttons, hexagon logo, glowing grid background',du:'گیم جیسا انداز: کٹے کونوں والے پینل، ترچھے بٹن، چھے کونوں والا لوگو، چمکتا جال',sw:['#00e5ff','#ff2bd6','#04030c'],
+ add({id:'neon',tc:'#2a0a52',n:3,en:'Neon Arcade',ur:'نیون آرکیڈ',de:'Game-style: cut-corner panels, slanted buttons, hexagon logo, glowing grid background',du:'گیم جیسا انداز: کٹے کونوں والے پینل، ترچھے بٹن، چھے کونوں والا لوگو، چمکتا جال',sw:['#00e5ff','#ff2bd6','#04030c'],
   imp:'https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap',
   bg:'#04030c',card:'#0e0b22',card2:'#100c26',ink:'#f2f0ff',mute:'#9a94c4',pri:'#00e5ff',pd:'#00a9c0',sec:'#ff2bd6',gold:'#ffd84d',cy:'#7df9ff',line:'rgba(125,249,255,.16)',cb:'rgba(0,229,255,.5)',
   g:'0,229,255',g2:'255,43,214',g3:'125,249,255',hero:['#7a1fff','#2a0f6b','#0a0620'],nav:'#06041a',grad2:'linear-gradient(135deg,#7df9ff,#ff7be9)',bt:'#04121a',
@@ -95,7 +95,7 @@
   `});
 
  /* Theme 4: modern banking app, menu on top, list-style shortcuts */
- add({id:'emerald',n:4,topnav:true,en:'Emerald Bank',ur:'زمرد بینک',de:'Fintech app: menu tabs on TOP, shortcuts as full-width rows, flat clean cards',du:'بینکنگ ایپ جیسا: مینو اوپر، شارٹ کٹ لمبی پٹیوں میں، سادہ صاف کارڈ',sw:['#34d399','#059669','#03120d'],
+ add({id:'emerald',tc:'#047857',n:4,topnav:true,en:'Emerald Bank',ur:'زمرد بینک',de:'Fintech app: menu tabs on TOP, shortcuts as full-width rows, flat clean cards',du:'بینکنگ ایپ جیسا: مینو اوپر، شارٹ کٹ لمبی پٹیوں میں، سادہ صاف کارڈ',sw:['#34d399','#059669','#03120d'],
   imp:'https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap',
   bg:'#03120d',card:'#0b2a1f',card2:'#0c2c21',ink:'#e8fff5',mute:'#8fb8a8',pri:'#34d399',pd:'#059669',sec:'#10b981',gold:'#f3c969',cy:'#a7f3d0',line:'rgba(167,243,208,.14)',
   g:'52,211,153',g2:'5,150,105',g3:'167,243,208',hero:['#10b981','#065f46','#022c22'],nav:'rgba(3,18,13,.94)',grad2:'linear-gradient(135deg,#a7f3d0,#34d399)',bt:'#03221a',
@@ -128,7 +128,7 @@
   `});
 
  /* Theme 5: soft, round and playful, icon dock */
- add({id:'rose',n:5,en:'Rose Sunset',ur:'گلابی شام',de:'Very round and soft: pill buttons, big rounded cards, round icon-only dock menu',du:'بہت گول اور نرم: گولی جیسے بٹن، بڑے گول کارڈ، صرف آئیکن والا گول مینو',sw:['#ff6b9a','#ff9a5c','#14060f'],
+ add({id:'rose',tc:'#c2255c',n:5,en:'Rose Sunset',ur:'گلابی شام',de:'Very round and soft: pill buttons, big rounded cards, round icon-only dock menu',du:'بہت گول اور نرم: گولی جیسے بٹن، بڑے گول کارڈ، صرف آئیکن والا گول مینو',sw:['#ff6b9a','#ff9a5c','#14060f'],
   imp:'https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap',
   bg:'#14060f',card:'#2a0f22',card2:'#2d1125',ink:'#fff0f5',mute:'#c9a0b4',pri:'#ff6b9a',pd:'#d93d72',sec:'#ff9a5c',gold:'#ffd27a',cy:'#ffc2d9',line:'rgba(255,194,217,.15)',
   g:'255,107,154',g2:'255,154,92',g3:'255,194,217',hero:['#ff5f8f','#a62a5c','#2a0a1e'],nav:'rgba(40,12,32,.86)',grad2:'linear-gradient(135deg,#ffc2d9,#ff8fb3)',bt:'#3a0a20',
@@ -157,7 +157,176 @@
   html #fab{border-radius:50%!important;width:56px;height:56px;padding:0!important;justify-content:center;font-size:0!important}
   `});
 
+
+ /* Theme 6: bright and clean, white cards */
+ add({id:'pearl',tc:'#ffffff',n:6,en:'Pearl White',ur:'موتی سفید',de:'Light mode: white cards, soft shadows, blue buttons, white floating menu',du:'روشن انداز: سفید کارڈ، نرم سایہ، نیلے بٹن، سفید تیرتا مینو',sw:['#2563eb','#06b6d4','#f3f6fb'],
+  imp:'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap',
+  bg:'#f3f6fb',card:'#ffffff',card2:'#ffffff',ink:'#0f1b33',mute:'#6b7a99',pri:'#2563eb',pd:'#1d4ed8',sec:'#06b6d4',gold:'#d99a00',cy:'#1d4ed8',line:'rgba(15,27,51,.10)',cb:'rgba(15,27,51,.08)',
+  g:'37,99,235',g2:'6,182,212',g3:'147,197,253',hero:['#3b82f6','#1d4ed8','#0b2a8a'],nav:'#ffffff',grad2:'linear-gradient(135deg,#dbeafe,#bfdbfe)',bt:'#ffffff',
+  fab:['linear-gradient(135deg,#2563eb,#06b6d4)','#ffffff','37,99,235'],
+  x:`
+  html{color-scheme:light}
+  html,html body{color:#0f1b33;font-family:'Plus Jakarta Sans','Sora',system-ui,sans-serif}
+  body:before{background:radial-gradient(60% 30% at 90% 0,rgba(37,99,235,.14),transparent 70%),radial-gradient(50% 30% at 0 60%,rgba(6,182,212,.1),transparent 70%)}
+  html .card,html .stl,html .grp{background:#fff;border:1px solid rgba(15,27,51,.08);border-radius:20px;box-shadow:0 8px 24px rgba(15,27,51,.08)}
+  html .grp .card{background:#f6f8fc}
+  html .hero,html .wc{border:0;border-radius:24px;box-shadow:0 16px 32px rgba(37,99,235,.3)}
+  html .mc{background:#fff;border-color:rgba(15,27,51,.1)}
+  html .mute,html small{color:#6b7a99}
+  html .hero .mute,html .wc .mute,html .hero small,html .wc small{color:rgba(255,255,255,.85)}
+  html button.o,html a.bt{background:#fff;color:#1d4ed8;border:1px solid rgba(37,99,235,.35);box-shadow:none}
+  html .hero button.g,html .wc button.g{background:#fff;color:#1d4ed8}
+  html #app .hero button.g,html #app .wc button.g{background:#fff;color:#1d4ed8;box-shadow:none}
+  html .mc,html .mc *:not(button){color:#0f1b33}html .mc .mute{color:#6b7a99}
+  html button.g,html button.w,html button.ok{box-shadow:0 8px 18px rgba(37,99,235,.28)}
+  html .qa button{background:#fff;border:1px solid rgba(15,27,51,.08);box-shadow:0 6px 16px rgba(15,27,51,.06);color:#0f1b33;border-radius:18px}
+  html .qa .ib,html .acti{background:#e8f0ff;color:#2563eb}
+  html .chip{background:#fff;color:#1d4ed8;border:1px solid rgba(15,27,51,.12)}
+  html .actt{background:#fff;border:1px solid rgba(15,27,51,.1);color:#0f1b33}
+  html .actt small{background:#2563eb;color:#fff}
+  html input,html select,html textarea{background:#fff;color:#0f1b33;border:1px solid rgba(15,27,51,.18)}
+  html .sh,html .win{background:#fff;color:#0f1b33}
+  html .days b{background:#eef2fa;color:#6b7a99}
+  html .brand{color:#1d4ed8}html .brand i{background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;box-shadow:none}
+  html body:not(.adm) nav div{background:#fff;border:1px solid rgba(15,27,51,.08);box-shadow:0 10px 30px rgba(15,27,51,.16)}
+  html body:not(.adm) nav button{color:#6b7a99}
+  html body:not(.adm) nav button.on{background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;box-shadow:0 6px 14px rgba(37,99,235,.4)}
+  `});
+
+ /* Theme 7: bold pop-art, thick black outlines, hard shadows */
+ add({id:'pop',tc:'#ffd23f',n:7,en:'Neo Pop',ur:'نیو پاپ',de:'Playful pop-art: cream paper, thick black outlines, hard shadows, bright yellow and pink',du:'کھلنڈرا پاپ آرٹ: کریم کاغذ، موٹی کالی لکیریں، ٹھوس سایہ، پیلا اور گلابی',sw:['#ffd23f','#ff5d8f','#fff4d1'],
+  imp:'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap',
+  bg:'#fff4d1',card:'#ffffff',card2:'#ffffff',ink:'#111111',mute:'#5b5640',pri:'#ff5d8f',pd:'#e03e72',sec:'#ff9f1c',gold:'#ff9f1c',cy:'#3a86ff',line:'#111111',cb:'#111111',
+  g:'255,93,143',g2:'255,210,63',g3:'58,134,255',hero:['#ffd23f','#ffd23f','#ffd23f'],nav:'#ffd23f',grad2:'#3a86ff',bt:'#111111',
+  fab:['#ff5d8f','#111111','255,93,143'],
+  x:`
+  html{color-scheme:light}
+  html,html body{color:#111;font-family:'Space Grotesk','Sora',system-ui,sans-serif}
+  body:before{background:radial-gradient(circle,#111 1.2px,transparent 1.7px) 0 0/18px 18px;opacity:.08}
+  html .card,html .stl,html .grp{background:#fff;border:3px solid #111;border-radius:14px;box-shadow:5px 5px 0 #111}
+  html .grp .card{background:#fff8e1;box-shadow:none}
+  html .hero,html .wc{background:#ffd23f;color:#111;border:3px solid #111;border-radius:18px;box-shadow:6px 6px 0 #111}
+  html .hero:after,html .wc:after{background:radial-gradient(circle at 92% 8%,#ff5d8f 0 11%,transparent 12%),radial-gradient(circle at 78% 98%,#3a86ff 0 9%,transparent 10%)}
+  html .hero *,html .wc *{color:#111}
+  html .hero .big,html .wc .big{text-shadow:none}
+  html .hero .bub,html .wc .bub{background:#fff;border:2px solid #111}
+  html .pb{height:12px;border-radius:99px;background:#fff;border:2px solid #111}html .pb i{border-radius:99px;background:#ff5d8f}
+  html .mute,html small{color:#5b5640}
+  html button.g,html button.w,html button.ok,html button.no{background:#ff5d8f;color:#111;border:3px solid #111;border-radius:12px;box-shadow:4px 4px 0 #111;font-weight:800}
+  html button.ok{background:#3ddc97}html button.no{background:#ff8c8c}
+  html button.g:active,html button.w:active,html button.o:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #111}
+  html button.o,html a.bt{background:#fff;color:#111;border:3px solid #111;border-radius:12px;box-shadow:3px 3px 0 #111}
+  html .hero button.g,html .wc button.g{background:#111;color:#fff;box-shadow:3px 3px 0 #ff5d8f}
+  html #app .hero button.g,html #app .wc button.g{background:#111;color:#fff;box-shadow:3px 3px 0 #ff5d8f}
+  html .mc{background:#fff8e1;border:3px solid #111;border-radius:14px;box-shadow:5px 5px 0 #111}html .mc,html .mc *:not(button){color:#111}
+  html #app .mc button.g{color:#111}
+  html .qa button{background:#fff;border:3px solid #111;border-radius:14px;box-shadow:4px 4px 0 #111;color:#111}
+  html .qa .ib,html .acti{background:#3a86ff;color:#fff;border:2px solid #111;border-radius:10px}
+  html .actt{background:#fff;border:3px solid #111;border-radius:14px;box-shadow:3px 3px 0 #111;color:#111}
+  html .actt small{background:#ff5d8f;color:#111;border:2px solid #111}
+  html .chip,html .tag,html .rw{background:#fff;color:#111;border:2px solid #111;border-radius:8px}
+  html input,html select,html textarea{background:#fff;color:#111;border:3px solid #111;border-radius:10px}
+  html .sh,html .win{background:#fff;color:#111;border:3px solid #111}
+  html .days b{background:#fff;border:2px solid #111;color:#111}
+  html .brand{color:#111;font-weight:800}html .brand i{background:#ff5d8f;color:#111;border:2px solid #111;border-radius:8px;box-shadow:none}
+  html body:not(.adm) nav{padding:0}
+  html body:not(.adm) nav div{max-width:none;width:100%;border-radius:0;border:0;border-top:3px solid #111;background:#ffd23f;padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:none}
+  html body:not(.adm) nav button{color:#111;border-radius:10px;font-weight:700}
+  html body:not(.adm) nav button.on{background:#111;color:#ffd23f;box-shadow:none}
+  html #fab{border:3px solid #111!important;border-radius:14px!important;box-shadow:4px 4px 0 #111!important}
+  `});
+
+ /* Theme 8: deep violet with gradient outlines, expanding menu */
+ add({id:'cosmos',tc:'#4c1d95',n:8,en:'Violet Cosmos',ur:'بنفشی کائنات',de:'Space look: gradient-outline cards, star sky, menu where only the active tab shows its name',du:'خلائی انداز: رنگین کنارے والے کارڈ، ستاروں بھرا آسمان، مینو میں صرف چالو ٹیب کا نام',sw:['#8b5cf6','#ec4899','#0b0618'],
+  imp:'https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&display=swap',
+  bg:'#0b0618',card:'#171030',card2:'#171030',ink:'#f5f0ff',mute:'#a99bd1',pri:'#8b5cf6',pd:'#6d28d9',sec:'#ec4899',gold:'#fbbf24',cy:'#c4b5fd',line:'rgba(196,181,253,.16)',
+  g:'139,92,246',g2:'236,72,153',g3:'196,181,253',hero:['#8b5cf6','#4c1d95','#1e0b4d'],nav:'#120a26',grad2:'linear-gradient(135deg,#c4b5fd,#f9a8d4)',bt:'#ffffff',
+  fab:['linear-gradient(135deg,#8b5cf6,#ec4899)','#ffffff','139,92,246'],
+  x:`
+  html,html body{font-family:'Outfit','Sora',system-ui,sans-serif}
+  body:before{background:radial-gradient(circle at 18% 22%,#fff 0 1px,transparent 1.6px) 0 0/110px 110px,radial-gradient(circle at 70% 60%,rgba(255,255,255,.8) 0 1px,transparent 1.6px) 0 0/140px 140px,radial-gradient(55% 35% at 90% 0,rgba(236,72,153,.3),transparent 70%),radial-gradient(55% 40% at 0 55%,rgba(139,92,246,.3),transparent 70%)}
+  html .card,html .stl,html .grp{border:1px solid transparent;border-radius:22px;background:linear-gradient(#171030,#171030) padding-box,linear-gradient(135deg,#8b5cf6,#ec4899) border-box;box-shadow:0 10px 30px rgba(139,92,246,.18)}
+  html .hero,html .wc{border:0;border-radius:32px;background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:0 20px 44px rgba(139,92,246,.4)}
+  html .hero:after,html .wc:after{background:radial-gradient(closest-side,rgba(255,255,255,.35),transparent)}
+  html button.g,html button.w,html button.ok,html button.no{border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;box-shadow:0 10px 22px rgba(139,92,246,.4)}
+  html button.o,html a.bt{border-radius:14px;background:rgba(139,92,246,.14);border:1px solid rgba(196,181,253,.35);color:#e9ddff}
+  html .hero button.g,html .wc button.g{background:#fff;color:#6d28d9}
+  html #app .hero button.g,html #app .wc button.g{background:#fff;color:#6d28d9;box-shadow:none}
+  html .qa button{border-radius:20px;border:1px solid transparent;background:linear-gradient(#171030,#171030) padding-box,linear-gradient(135deg,#8b5cf6,#ec4899) border-box;box-shadow:none}
+  html .qa .ib,html .acti{border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff}
+  html .actt{border-radius:20px}
+  html .brand i{border-radius:12px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;box-shadow:none}
+  html body:not(.adm) nav div{max-width:330px;border-radius:99px;background:rgba(18,10,38,.92);border:1px solid rgba(196,181,253,.28);box-shadow:0 14px 34px rgba(139,92,246,.35)}
+  html body:not(.adm) nav button{display:grid;place-items:center;font-size:0;flex:1;border-radius:99px}
+  html body:not(.adm) nav button.on{display:flex;flex-direction:row;gap:8px;justify-content:center;align-items:center;flex:2.4;font-size:12px;font-weight:700;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;box-shadow:0 8px 18px rgba(139,92,246,.5)}
+  html #fab{border-radius:18px!important}
+  `});
+
+ /* Theme 9: deep sea, side-stripe cards, round shortcuts */
+ add({id:'ocean',tc:'#0e7490',n:9,en:'Deep Ocean',ur:'گہرا سمندر',de:'Calm sea blue: cards with a bright side stripe, waves on the main card, round shortcut icons, rounded bottom sheet menu',du:'پرسکون سمندری نیلا: کنارے پر رنگین پٹی والے کارڈ، مرکزی کارڈ پر لہریں، گول شارٹ کٹ، گول کونوں والا نچلا مینو',sw:['#22d3ee','#3b82f6','#031a24'],
+  imp:'https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap',
+  bg:'#031a24',card:'#06303f',card2:'#06303f',ink:'#e6fbff',mute:'#86b4c2',pri:'#22d3ee',pd:'#0891b2',sec:'#3b82f6',gold:'#fcd34d',cy:'#a5f3fc',line:'rgba(165,243,252,.14)',
+  g:'34,211,238',g2:'59,130,246',g3:'165,243,252',hero:['#0ea5e9','#075985','#03253a'],nav:'#052434',grad2:'linear-gradient(135deg,#a5f3fc,#22d3ee)',bt:'#02222d',
+  fab:['linear-gradient(135deg,#22d3ee,#3b82f6)','#02222d','34,211,238'],
+  x:`
+  html,html body{font-family:'Manrope','Sora',system-ui,sans-serif}
+  body:before{background:linear-gradient(180deg,rgba(34,211,238,.14),transparent 40%),radial-gradient(70% 30% at 100% 100%,rgba(59,130,246,.2),transparent 70%)}
+  html .card,html .stl,html .grp{border-radius:10px;background:#06303f;border:0;border-left:5px solid #22d3ee;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+  html .hero,html .wc{border:0;border-radius:22px;background:linear-gradient(160deg,#0ea5e9,#075985 60%,#03253a);box-shadow:0 16px 36px rgba(14,165,233,.3)}
+  html .hero:after,html .wc:after{background:radial-gradient(120% 60% at 50% 125%,rgba(255,255,255,.2) 0 42%,transparent 43%),radial-gradient(100% 50% at 0 115%,rgba(255,255,255,.12) 0 46%,transparent 47%)}
+  html button.g,html button.w,html button.ok,html button.no{border-radius:10px;background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#02222d;font-weight:800;box-shadow:0 8px 18px rgba(34,211,238,.28)}
+  html button.o,html a.bt{border-radius:10px;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.35);color:#a5f3fc}
+  html .hero button.g,html .wc button.g{background:#fff;color:#075985}
+  html .qa button{background:none;border:0;box-shadow:none;padding:6px 2px}
+  html .qa .ib{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#02222d}
+  html .acti{border-radius:50%;background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#02222d}
+  html .actt{border-radius:10px;border:0;border-left:4px solid #22d3ee;background:#06303f}
+  html .mc{border-radius:12px}
+  html .chip,html .tag,html .rw{border-radius:6px}
+  html .brand i{border-radius:50%;background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#02222d;box-shadow:none}
+  html body:not(.adm) nav{padding:0}
+  html body:not(.adm) nav div{max-width:none;width:100%;border-radius:26px 26px 0 0;border:0;border-top:1px solid rgba(34,211,238,.35);background:#052434;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 30px rgba(0,0,0,.4)}
+  html body:not(.adm) nav button.on{background:rgba(34,211,238,.18);color:#22d3ee;box-shadow:none;border-radius:16px}
+  html #fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+  `});
+
+ /* Theme 10: minimal black and white */
+ add({id:'mono',tc:'#0d0d0d',n:10,en:'Mono Slate',ur:'سادہ کالا سفید',de:'Minimal and serious: thin lines, sharp corners, white buttons, text-only menu',du:'سادہ اور سنجیدہ: باریک لکیریں، تیز کونے، سفید بٹن، صرف لکھائی والا مینو',sw:['#ffffff','#8a8a8a','#0d0d0d'],
+  imp:'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap',
+  bg:'#0d0d0d',card:'#151515',card2:'#151515',ink:'#f5f5f5',mute:'#8a8a8a',pri:'#ffffff',pd:'#d4d4d4',sec:'#bdbdbd',gold:'#e5c07b',cy:'#ffffff',line:'rgba(255,255,255,.12)',
+  g:'255,255,255',g2:'200,200,200',g3:'255,255,255',hero:['#222222','#161616','#0b0b0b'],nav:'#0d0d0d',grad2:'#ffffff',bt:'#0d0d0d',
+  fab:['#ffffff','#0d0d0d','255,255,255'],
+  x:`
+  html,html body{font-family:'DM Sans','Sora',system-ui,sans-serif}
+  body:before{background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/100% 36px}
+  html .card,html .stl,html .grp{border-radius:4px;background:#151515;border:1px solid rgba(255,255,255,.14);box-shadow:none}
+  html .hero,html .wc{border-radius:4px;border:1px solid rgba(255,255,255,.3);background:linear-gradient(135deg,#222,#111);box-shadow:none}
+  html .hero:after,html .wc:after{background:radial-gradient(closest-side,rgba(255,255,255,.07),transparent)}html .mc{border-radius:4px;border:1px solid rgba(255,255,255,.14)}
+  html .big{font-weight:300;letter-spacing:-.02em}
+  html .sec,html .hd{letter-spacing:.02em}
+  html .pb{height:2px;border-radius:0;background:rgba(255,255,255,.2)}html .pb i{border-radius:0;background:#fff}
+  html button.g,html button.w,html button.ok,html button.no{border-radius:2px;background:#fff;color:#0d0d0d;box-shadow:none;border:0;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12.5px}
+  html button.o,html a.bt{border-radius:2px;background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;box-shadow:none}
+  html .hero button.g,html .wc button.g{background:#fff;color:#0d0d0d}
+  html .qa{grid-template-columns:repeat(3,1fr);gap:0;border:1px solid rgba(255,255,255,.14);border-radius:4px}
+  html .qa button{border:0;border-radius:0;background:none;box-shadow:none;border-right:1px solid rgba(255,255,255,.14);text-transform:uppercase;letter-spacing:.08em;font-size:10.5px}
+  html .qa button:last-child{border-right:0}
+  html .qa .ib{background:none;color:#fff;border-radius:0}
+  html .acti{background:none;box-shadow:none;border-radius:0}
+  html .actt{border-radius:2px;background:#151515;border:1px solid rgba(255,255,255,.14)}
+  html .actt small{background:#fff;color:#0d0d0d;border-radius:2px}
+  html .chip,html .tag,html .rw,html .ic{border-radius:2px}
+  html .brand{letter-spacing:.2em;text-transform:uppercase;font-size:11px}html .brand i{border-radius:2px;background:#fff;color:#0d0d0d;box-shadow:none}
+  html body:not(.adm) nav{padding:0}
+  html body:not(.adm) nav div{max-width:none;width:100%;border-radius:0;border:0;border-top:1px solid rgba(255,255,255,.2);background:#0d0d0d;padding:4px 10px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:none}
+  html body:not(.adm) nav span{display:none}
+  html body:not(.adm) nav button{border-radius:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:14px 2px}
+  html body:not(.adm) nav button.on{background:none;color:#fff;box-shadow:inset 0 -2px 0 #fff}
+  html #fab{border-radius:2px!important}
+  `});
+
  window.CE_THEMES=T;
  window.CE_THEME_CSS=id=>{const t=T.find(x=>x.id===id);if(!t)return '';return t.css!==undefined?t.css:build(t)};
  window.CE_THEME_BG=id=>{const t=T.find(x=>x.id===id);return t&&t.bg?t.bg:'#050a1a'};
+ window.CE_THEME_TC=id=>{const t=T.find(x=>x.id===id);return t?(t.tc||t.bg||'#050a1a'):'#050a1a'};
 })();
