@@ -332,10 +332,10 @@ function ceDesignCard(){const u=ceUi(),sel=(v,o)=>o.map(x=>`<option value="${x[0
 <div id="ui_tx">${(Array.isArray(u.tx)?u.tx:[]).map(x=>ceTxRow(x.f,x.t)).join('')}</div>
 <div class="row" style="justify-content:flex-start;margin-top:10px">${B('o','+ Add text / تحریر بڑھائیں','ceAddTx()')}${B('ok','Save design / محفوظ کریں','ceSaveUi()')}${B('no','Reset / ری سیٹ','ceResetUi()')}</div></div>`}
 function ceAddTx(){$('ui_tx').insertAdjacentHTML('beforeend',ceTxRow('',''))}
-function ceCollectUi(){const u={s:$('ui_s').value,r:+$('ui_r').value,st:$('ui_st').value};if($('ui_cc').checked){u.c1=$('ui_c1').value;u.c2=$('ui_c2').value;u.c3=$('ui_c3').value}
+function ceCollectUi(){const u={s:$('ui_s').value,r:+$('ui_r').value,st:$('ui_st').value};if(ceUi().th)u.th=ceUi().th;if($('ui_cc').checked){u.c1=$('ui_c1').value;u.c2=$('ui_c2').value;u.c3=$('ui_c3').value}
  const tx=[...document.querySelectorAll('#ui_tx .wrow')].map(r=>({f:r.children[0].value.trim(),t:r.children[1].value.trim()})).filter(x=>x.f&&x.t);if(tx.length)u.tx=tx;return u}
 async function ceSaveUi(){const j=JSON.stringify(ceCollectUi());if(j.length>3900){toast('Too long, remove some texts / بہت لمبا ہے');return}await rpc('set_text_setting',{p_key:'ui_config',p_text:j},'Saved / محفوظ ہو گیا. Users see it after refresh')}
-async function ceResetUi(){if(!await uiConfirm('Reset design? / ڈیزائن ری سیٹ کریں؟','Buttons, colours and texts return to the original. Logos stay.','Reset',true))return;await rpc('set_text_setting',{p_key:'ui_config',p_text:'{}'},'Reset / ری سیٹ ہو گیا')}
+async function ceResetUi(){if(!await uiConfirm('Reset design? / ڈیزائن ری سیٹ کریں؟','Buttons, colours and texts return to the chosen theme look. Logos and the chosen theme stay.','Reset',true))return;await rpc('set_text_setting',{p_key:'ui_config',p_text:JSON.stringify(ceUi().th?{th:ceUi().th}:{})},'Reset / ری سیٹ ہو گیا')}
 /* withdrawal options */
 function ceWdRow(a,f){return `<div class="wrow"><input inputmode="decimal" placeholder="Amount PKR / رقم" value="${esc(a??'')}"><input inputmode="decimal" placeholder="Fee PKR / فیس" value="${esc(f??'')}"><button class="no" onclick="this.parentNode.remove()">✕</button></div>`}
 function ceTiersCard(){let t=ceJson('wd_tiers',[]);if(!Array.isArray(t))t=[];
@@ -349,9 +349,16 @@ async function ceSaveWd(){const rows=[...document.querySelectorAll('#wd_rows .wr
  const seen={},list=rows.filter(x=>seen[x.a]?false:(seen[x.a]=1)).sort((a,b)=>a.a-b.a);
  if(!list.length&&!await uiConfirm('No boxes? / کوئی خانہ نہیں؟','Users will withdraw all their points again, without a fee.','Save',true))return;
  await rpc('set_text_setting',{p_key:'wd_tiers',p_text:JSON.stringify(list)},'Saved / محفوظ ہو گیا')}
+/* website themes: tap a theme and the whole site changes */
+function ceThemeCard(){const cur=ceUi().th||'aurora',T=window.CE_THEMES||[];
+ if(!T.length)return '<div class="card mute">themes.js not loaded / تھیمز کی فائل نہیں ملی</div>';
+ return `<div class="card"><div>Tap a theme. The whole website (colours, buttons, cards, menu, support button) changes to it at once. Your old settings below stay as they are.</div><div class="mute" dir="rtl" style="text-align:right;margin-top:6px">کوئی تھیم دبائیں۔ پوری ویب سائٹ (رنگ، بٹن، کارڈ، مینو، سپورٹ بٹن) فوراً اسی کے مطابق ہو جائے گی۔ نیچے والی پرانی سیٹنگز ویسے ہی رہیں گی۔</div></div>`
+ +T.map(t=>{const on=t.id===cur;return `<div class="card" onclick="ceSetTheme('${t.id}')" style="cursor:pointer;padding:12px;border:2px solid ${on?'var(--gold)':'var(--line)'}"><div class="row" style="flex-wrap:nowrap;gap:12px;align-items:center"><div style="flex:none;width:76px;height:52px;border-radius:14px;background:linear-gradient(135deg,${t.sw[0]},${t.sw[1]});border:3px solid ${t.sw[2]};box-shadow:0 0 0 1px rgba(255,255,255,.2)"></div><div style="flex:1;min-width:0"><b>${esc(t.en)} / ${esc(t.ur)}</b><div class="mute">${esc(t.de)}</div><div class="mute" dir="rtl" style="text-align:right">${esc(t.du)}</div></div><div style="flex:none;font-weight:800;color:var(--gold)">${on?'✓ Active / چالو':''}</div></div></div>`}).join('')}
+async function ceSetTheme(id){const u=ceUi();u.th=id;await rpc('set_text_setting',{p_key:'ui_config',p_text:JSON.stringify(u)},'Theme saved / تھیم لگ گئی. Users see it after refresh')}
+function ceAdminTheme(){try{let e=document.getElementById('ce-theme-adm');if(!e){e=document.createElement('style');e.id='ce-theme-adm';document.head.appendChild(e)}e.textContent=window.CE_THEME_CSS?CE_THEME_CSS(ceUi().th):'';const m=document.querySelector('meta[name=theme-color]');if(m&&window.CE_THEME_BG)m.setAttribute('content',CE_THEME_BG(ceUi().th))}catch(x){}}
 const _sv5=settingsV;
-settingsV=function(){const g=grp('design','🎨','c1','Website design / ویب سائٹ ڈیزائن','Logos, buttons, colours, texts / لوگو، بٹن، رنگ، تحریر',CE_SLOTS.map(ceLogoCard).join('')+ceDesignCard())
+settingsV=function(){const g=grp('theme','🖌️','c2','Website theme / ویب سائٹ تھیم','Pick a full look for the whole site / پوری ویب سائٹ کا ڈیزائن چنیں',ceThemeCard())+grp('design','🎨','c1','Website design / ویب سائٹ ڈیزائن','Logos, buttons, colours, texts / لوگو، بٹن، رنگ، تحریر',CE_SLOTS.map(ceLogoCard).join('')+ceDesignCard())
  +grp('wdopt','💸','c0','Withdrawal options / ودڈرا کے خانے','Amounts and fees users can pick / صارف کے لیے رقم اور فیس',ceTiersCard());
  const m='<div class="card"><button class="o" onclick="sb.auth.signOut()',h=_sv5();return h.includes(m)?h.replace(m,g+m):h+g};
 function ceAdminLogo(){try{const u=ceUrl(sv('logo_admin').text_value||''),i=document.querySelector('.ah img');if(i){if(u){i.style.display='';i.src=u}}}catch(e){}}
-{const _d6=draw;draw=function(){_d6.apply(this,arguments);ceAdminLogo()}}
+{const _d6=draw;draw=function(){_d6.apply(this,arguments);ceAdminLogo();ceAdminTheme()}}
