@@ -218,3 +218,7 @@ html[dir=rtl] .pwb input:placeholder-shown{direction:rtl;text-align:right}
 .wrow{display:flex;gap:8px;align-items:center;margin-top:8px}
 .wrow input{flex:1;min-width:0}
 .wrow button{flex:none;padding:8px 12px}
+
+/* Page editor: hidden buttons */
+.ce-hid{display:none!important}
+body.ce-edit .ce-hid{display:revert!important;opacity:.4;outline:2px dashed #ef4444!important}

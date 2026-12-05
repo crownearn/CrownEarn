@@ -715,13 +715,13 @@ openHelp=function(){if(arguments.length||$('hp')||$('gdp'))return _openHelpChat.
 /* ===== CrownEarn v21: admin-controlled logos, design, texts and withdrawal options ===== */
 (function(){
  if(window.CE)return;
- const KEYS=['wd_tiers','ui_config','logo_main','logo_login','logo_loading','logo_admin'];
- const CE=window.CE={tiers:[],ui:{},l:{},sig:''};
+ const KEYS=['wd_tiers','ui_config','ui_layout','logo_main','logo_login','logo_loading','logo_admin'];
+ const CE=window.CE={tiers:[],ui:{},l:{},lay:{},sig:''};
  const toUrl=v=>{v=String(v||'').trim();if(!v)return '';if(/^https:\/\//.test(v))return v;
   if(v.includes('/'))return sb.storage.from('logos').getPublicUrl(v).data.publicUrl;
   return /^[\w.-]+\.(png|jpe?g|webp|svg)$/i.test(v)?v:''};
  CE.logo=k=>CE.l[k]||'';
- try{const c=JSON.parse(localStorage.getItem('ce_ui')||'{}');CE.l=c.l||{};CE.tiers=Array.isArray(c.t)?c.t:[];CE.ui=c.u||{}}catch(e){}
+ try{const c=JSON.parse(localStorage.getItem('ce_ui')||'{}');CE.l=c.l||{};CE.tiers=Array.isArray(c.t)?c.t:[];CE.ui=c.u||{};CE.lay=c.y||{}}catch(e){}
  const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'';
  CE.css=()=>{const u=CE.ui||{},r=Math.max(4,Math.min(32,+u.r||0)),c1=hex(u.c1),c2=hex(u.c2),c3=hex(u.c3);let o=(window.CE_THEME_CSS&&u.th)?CE_THEME_CSS(u.th):'';
   if(c1||c2||c3){o+=':root:root:root:root{'+(c1?'--pri:'+c1+';':'')+((c1||c2)?'--grad:linear-gradient(135deg,'+(c1||'#5b8dff')+','+(c2||c1||'#8a5cff')+');':'')+(c3?'--gold:'+c3+';':'')+'}'}
@@ -740,20 +740,44 @@ openHelp=function(){if(arguments.length||$('hp')||$('gdp'))return _openHelpChat.
   try{for(const r of (root?[root]:[document.getElementById('app'),document.getElementById('nav'),document.getElementById('sheet')]))if(r){const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentNode&&n.parentNode.nodeName;if(p==='SCRIPT'||p==='STYLE'||p==='TEXTAREA')continue;let v=n.nodeValue,ch=0;for(const x of T){if(v.includes(x.f)){v=v.split(x.f).join(x.t);ch=1}}if(ch)n.nodeValue=v}}}catch(e){}
   busy=0};
  CE.applyLogos=()=>{try{const u=CE.logo('main');document.querySelectorAll('.brand i').forEach(i=>{if(u){if(!i.dataset.ce){i.dataset.ce=i.innerHTML;}i.innerHTML='<img src="'+esc(u)+'" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:8px">';i.style.background='none';i.style.boxShadow='none'}else if(i.dataset.ce){i.innerHTML=i.dataset.ce;i.style.background='';i.style.boxShadow=''}})}catch(e){}};
+
+ /* ---- page editor rules: rename / hide / move buttons (set by the admin in editor mode) ---- */
+ CE.SEL='button,a.bt,a.b,[role=button]';
+ const roots=()=>['app','nav','sheet','fab'].map(i=>document.getElementById(i)).filter(Boolean);
+ CE.editables=()=>{const o=[];roots().forEach(r=>{if(r.matches(CE.SEL))o.push(r);r.querySelectorAll(CE.SEL).forEach(e=>{if(!e.closest('#ce-bar,#ce-ep'))o.push(e)})});return o};
+ const ctx=el=>{const r=el.closest('#nav,#sheet,#fab');if(r)return r.id;return typeof tab!=='undefined'?String(tab):'app'};
+ const sigOf=el=>{if(el.dataset.ceS)return el.dataset.ceS;const oc=(el.getAttribute('onclick')||'').replace(/\s+/g,' ').trim();
+  const t=el.id?'#'+el.id:oc?oc.slice(0,70):(el.getAttribute('aria-label')||(el.textContent||'').trim().replace(/\s+/g,' ').slice(0,30));el.dataset.ceS=t;return t};
+ CE.labelNode=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const pe=n.parentNode;if(pe&&pe.closest&&pe.closest('small,em'))continue;if(/\p{L}/u.test(n.nodeValue))return n}return null};
+ CE.hasLay=()=>{const l=CE.lay||{};return !!(Object.keys(l.r||{}).length||Object.keys(l.o||{}).length)};
+ CE.applyLayout=()=>{try{const L=CE.lay||{},R=L.r||{},O=L.o||{},cnt={},pc={},par=new Map(),els=CE.editables();
+  els.forEach(el=>{const c=ctx(el),kk=c+':'+sigOf(el);cnt[kk]=(cnt[kk]||0)+1;const k=kk+'#'+cnt[kk];el.dataset.ceK=k;
+   const r=R[k]||{},n=CE.labelNode(el);
+   if(n){if(el.dataset.ceO===undefined)el.dataset.ceO=n.nodeValue;if(r.n&&n.nodeValue!==r.n)n.nodeValue=r.n}
+   el.classList.toggle('ce-hid',!!r.h);
+   const p=el.parentNode;if(!par.has(p)){const cl=(typeof p.className==='string'?p.className:'').split(' ')[0],b=p.id?'#'+p.id:(cl||p.tagName),bk=c+':'+b;pc[bk]=(pc[bk]||0)+1;par.set(p,bk+'#'+pc[bk])}
+   el.dataset.cePk=par.get(p)});
+  for(const [p,pk] of par){const list=O[pk];if(!list)continue;const ch=[...p.children],mine=ch.filter(c=>c.dataset&&c.dataset.ceK&&list.includes(c.dataset.ceK));if(mine.length<2)continue;
+   const tgt=list.map(k=>mine.find(c=>c.dataset.ceK===k)).filter(Boolean);mine.forEach(c=>{if(!tgt.includes(c))tgt.push(c)});
+   if(tgt.every((c,i)=>c===mine[i]))continue;
+   const slots=mine.map(c=>ch.indexOf(c)),nc=ch.slice();slots.forEach((pos,i)=>{nc[pos]=tgt[i]});nc.forEach(c=>p.appendChild(c))}
+ }catch(e){}};
+ CE.maybeEditor=()=>{if(window.__ceEd||!/[?&]edit=1/.test(location.search))return;if(typeof P==='undefined'||!P||!P.is_admin)return;window.__ceEd=1;const s=document.createElement('script');s.src='editor.js?v=1';document.body.appendChild(s)};
  CE.refresh=async()=>{try{const{data,error}=await sb.from('settings').select('key,text_value').in('key',KEYS);if(error||!data)return;
   const g=Object.fromEntries(data.map(r=>[r.key,r.text_value||'']));let ch=0;
   if('wd_tiers' in g){let t=[];try{t=JSON.parse(g.wd_tiers||'[]');if(!Array.isArray(t))t=[]}catch(e){t=[]}t=t.filter(x=>x&&+x.a>0).map(x=>({a:+x.a,f:Math.max(0,+x.f||0)})).sort((a,b)=>a.a-b.a);if(JSON.stringify(t)!==JSON.stringify(CE.tiers)){CE.tiers=t;ch=1}}
   if('ui_config' in g){let u={};try{u=JSON.parse(g.ui_config||'{}')||{}}catch(e){u={}}if(JSON.stringify(u)!==JSON.stringify(CE.ui)){CE.ui=u;ch=1}}
+  if('ui_layout' in g&&!window.CE_EDITING){let y={};try{y=JSON.parse(g.ui_layout||'{}')||{}}catch(e){y={}}if(JSON.stringify(y)!==JSON.stringify(CE.lay)){CE.lay=y;ch=1}}
   for(const [k,n] of [['logo_main','main'],['logo_login','login'],['logo_loading','loading'],['logo_admin','admin']])if(k in g){const v=toUrl(g[k]);if(v!==(CE.l[n]||'')){CE.l[n]=v;ch=1}}
-  try{localStorage.setItem('ce_ui',JSON.stringify({l:CE.l,t:CE.tiers,u:CE.ui,css:CE.css()}))}catch(e){}
+  try{if(!window.CE_EDITING)localStorage.setItem('ce_ui',JSON.stringify({l:CE.l,t:CE.tiers,u:CE.ui,y:CE.lay,css:CE.css()}))}catch(e){}
   CE.applyCss();
-  if(ch){if(typeof P!=='undefined'&&P&&typeof draw==='function')draw();else if(typeof U!=='undefined'&&!U&&typeof auth==='function'&&document.querySelector('#app .card input#em')&&!document.getElementById('em').value&&!(document.getElementById('pw')||{}).value)auth();CE.applyTexts();CE.applyLogos()}
+  if(ch){if(typeof P!=='undefined'&&P&&typeof draw==='function')draw();else if(typeof U!=='undefined'&&!U&&typeof auth==='function'&&document.querySelector('#app .card input#em')&&!document.getElementById('em').value&&!(document.getElementById('pw')||{}).value)auth();CE.applyLayout();CE.applyTexts();CE.applyLogos()}
  }catch(e){}};
  CE.applyCss();
  /* after every screen draw: swap logos, apply texts, and refresh the admin settings now and then */
  const _d=draw;let last=0;
- draw=function(){_d.apply(this,arguments);CE.applyLogos();CE.applyTexts();if(Date.now()-last>60000){last=Date.now();setTimeout(CE.refresh,0)}};
+ draw=function(){_d.apply(this,arguments);CE.applyLogos();CE.applyLayout();CE.applyTexts();CE.maybeEditor();if(Date.now()-last>60000){last=Date.now();setTimeout(CE.refresh,0)}};
  /* popups and other late changes */
- if(window.MutationObserver){let q=0;new MutationObserver(()=>{if(q||!CE.texts().length)return;q=1;requestAnimationFrame(()=>{q=0;CE.applyTexts()})}).observe(document.body,{childList:true,subtree:true,characterData:false})}
+ if(window.MutationObserver){let q=0;new MutationObserver(()=>{if(q||(!CE.texts().length&&!CE.hasLay()&&!window.CE_EDITING))return;q=1;requestAnimationFrame(()=>{q=0;CE.applyLayout();CE.applyTexts()})}).observe(document.body,{childList:true,subtree:true,characterData:false})}
  CE.refresh();
 })();
