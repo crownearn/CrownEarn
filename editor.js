@@ -21,7 +21,7 @@
  #ce-bar .rw:first-child{margin-top:0}
  #ce-bar b{flex:1;font-size:13px;color:#f3c969}
  #ce-bar button,#ce-ep button{padding:7px 10px;font-size:12.5px;border-radius:11px;white-space:nowrap}
- #ce-bar .rw2 button{flex:1}
+ #ce-bar .rw2 button{flex:1;white-space:normal;padding:6px 4px;font-size:11.5px;line-height:1.2}
  #ce-h2{font-size:11.5px;color:#9fb0d8;line-height:1.4}
  #ce-ep{position:fixed;left:0;right:0;bottom:0;z-index:9999;max-height:78vh;overflow:auto;background:#0d1630;color:#eaf0ff;border-top:1px solid rgba(243,201,105,.6);border-radius:22px 22px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -14px 40px rgba(0,0,0,.55)}
  #ce-ep input,#ce-ep select,#ce-ep textarea{width:100%;margin:6px 0 10px}
@@ -43,7 +43,7 @@
   +'<div class="rw rw2"><button class="o" id="ce-m"></button><button class="o" id="ce-n1">➕ نیا بٹن / New</button><button class="o" id="ce-rs">↺ ری سیٹ / Reset</button></div>'
   +'<div class="rw"><div id="ce-h2" style="flex:1"></div><button class="o" id="ce-pe" style="display:none">صفحے کے آخر میں / End</button><button class="no" id="ce-pc" style="display:none">منسوخ / Cancel</button></div>';
  document.body.appendChild(bar);
- const pad=()=>{document.body.style.paddingTop=bar.offsetHeight+'px'};
+ const pad=()=>{document.body.style.paddingTop=bar.offsetHeight+'px';const n=$('nav'),th=(window.CE_THEMES||[]).find(t=>t.id===(CE.ui||{}).th);if(n)n.style.top=(th&&th.topnav)?bar.offsetHeight+'px':''};
  const hint=()=>{$('ce-m').textContent=on?'ایڈٹ چالو ✓ / Editing':'براؤز / Browsing';
   $('ce-h2').innerHTML=pending?'جس بٹن کے پاس رکھنا ہے اسے دبائیں۔ دوسرے صفحے پر جانا ہو تو "براؤز" دبائیں۔<br>Tap the button next to where you want it. To go to another page, press Browsing.':(on?'بٹن دبائیں / Tap a button to edit it':'ایپ عام چل رہی ہے / App works normally');
   $('ce-pe').style.display=$('ce-pc').style.display=pending?'':'none';document.body.classList.toggle('ce-pend',!!pending);pad()};

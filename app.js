@@ -818,7 +818,7 @@ openHelp=function(){if(arguments.length||$('hp')||$('gdp'))return _openHelpChat.
    else if(!a&&m.t==='@end'&&app.lastElementChild!==el){app.appendChild(el);any=1}});
    if(any)compute()}
  }catch(e){}};
- CE.maybeEditor=()=>{if(window.__ceEd||!/[?&]edit=1/.test(location.search))return;if(typeof P==='undefined'||!P||!P.is_admin)return;window.__ceEd=1;const s=document.createElement('script');s.src='editor.js?v=2';document.body.appendChild(s)};
+ CE.maybeEditor=()=>{if(window.__ceEd||!/[?&]edit=1/.test(location.search))return;if(typeof P==='undefined'||!P||!P.is_admin)return;window.__ceEd=1;const s=document.createElement('script');s.src='editor.js?v=4';document.body.appendChild(s)};
  CE.refresh=async()=>{try{const{data,error}=await sb.from('settings').select('key,text_value').in('key',KEYS);if(error||!data)return;
   const g=Object.fromEntries(data.map(r=>[r.key,r.text_value||'']));let ch=0;
   if('wd_tiers' in g){let t=[];try{t=JSON.parse(g.wd_tiers||'[]');if(!Array.isArray(t))t=[]}catch(e){t=[]}t=t.filter(x=>x&&+x.a>0).map(x=>({a:+x.a,f:Math.max(0,+x.f||0)})).sort((a,b)=>a.a-b.a);if(JSON.stringify(t)!==JSON.stringify(CE.tiers)){CE.tiers=t;ch=1}}
