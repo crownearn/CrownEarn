@@ -646,7 +646,7 @@ document.head.insertAdjacentHTML('beforeend','<style id="tdcss">'+css+'</style>'
 'No withdrawals yet.':'ابھی کوئی ودڈرا نہیں۔','No deposits yet.':'ابھی کوئی ڈپازٹ نہیں۔','No receipts yet.':'ابھی کوئی رسید نہیں۔','No transactions yet.':'ابھی کوئی لین دین نہیں۔'},
 [[/^Show more \((\d+)\)$/,n=>`مزید دکھائیں (${n})`]])})();
 const dt=d=>new Date(d).toLocaleDateString([],{day:'numeric',month:'short'});
-const row=(w,x)=>`<div class="card row tx ${w==='Withdraw'?'out':'in'}"><span>${w} <b>PKR ${x.amount_pkr}</b> <span class="mute">${esc(x.method)}</span><div class="mute" style="font-size:12px">${dt(x.created_at)}</div></span>${TAG[x.status]}</div>`;
+const row=(w,x)=>`<div class="card row tx ${w==='Withdraw'?'out':'in'}"><span>${w} <b>PKR ${x.amount_pkr}</b> <span class="mute">${esc(x.method)}</span><div class="mute" style="font-size:12px">${dt(x.created_at)}${w==='Withdraw'&&x.status==='paid'&&x.note?' · ID: '+esc(x.note):''}</div></span>${TAG[x.status]}</div>`;
 const rcpt=w=>`<div class="card rcp"><b>✅ PKR ${w.amount_pkr} paid via ${esc(w.method)}</b><div class="mute">${w.note?'Transaction ID: '+esc(w.note):'Payment sent'} · ${new Date(w.created_at).toLocaleDateString()}</div></div>`;
 const led=x=>`<div class="card row tx ${(x.points<0||x.pkr<0)?'out':'in'}"><span>${KIND[x.kind]||esc(x.kind)}<div class="mute">${esc(x.note||'')}</div></span><b style="color:${(x.points<0||x.pkr<0)?'#e0475b':'var(--mint)'}">${x.points?(x.points>0?'+':'')+x.points+' pts':(x.pkr>0?'+':'')+'PKR '+x.pkr}</b></div>`;
 function panel(k,items,empty,on){
@@ -662,13 +662,15 @@ function wallet(){
  return `<div class="card gr" style="margin-top:4px">${mascot(64)}<div style="flex:1"><div class="hd" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${esc(P.name)} <span class="mute" style="font-size:13px;font-weight:600">Level ${lv}</span> ${tierBadge(lv)}</div><div class="mute">${done} tasks done · ${D.wds.length} withdrawals</div></div></div>
 <div class="wc" style="margin-top:14px"><small>My earnings (withdrawable)</small><div class="big"><span style="font-size:20px">PKR </span><span id="cnt">0</span></div><small>${P.points} pts · ${Math.round(1/rate())} pts = PKR 1</small><div class="pb"><i style="width:${pct}%"></i></div><button class="g w" style="margin-top:12px" ${can?'':'disabled'} onclick="openW()">Withdraw</button>${can?'':`<div style="font-size:13px;margin-top:6px;text-align:center">Earn ${MINW()-P.points} more points to withdraw</div>`}</div>
 <div class="mc"><small>Task credit (deposit)</small><div class="big"><span style="font-size:20px">PKR </span>${P.credit_pkr}</div><small>Use it to give tasks to others</small><div class="two" style="margin-top:12px"><button class="g" onclick="openD()">Deposit</button><button class="o" onclick="go('create')">Add task</button></div></div>
-<div class="sec">My activity</div>
-<div class="actg">${T.map(t=>{(window.__tidyData=window.__tidyData||{})[t[0]]=t[3];(window.__tidyEmpty=window.__tidyEmpty||{})[t[0]]=t[4];return `<button class="actt" onclick="Tidy.viewAll('${t[0]}')"><span class="acti">${t[1]}</span><b>${L(t[2],TIDY_TU[t[0]])}</b><small>${t[3].length}</small></button>`}).join('')}${ACCT_BTNS()}</div>
+<div class="sec">${L('Revenue details','آمدنی کی تفصیل')}</div>
+${(window.__tidyData=window.__tidyData||{},window.__tidyEmpty=window.__tidyEmpty||{},window.__tidyData.tx=tx,window.__tidyEmpty.tx='No transactions yet.','')}<div id="rvd">${tx.slice(0,6).map(h=>`<div>${h}</div>`).join('')||emptyCard('📒','No transactions yet.')}${tx.length>6?`<button class="o w tdm" onclick="Tidy.viewAll('tx')">${L('View all','سب دیکھیں')} (${tx.length})</button>`:''}</div>
+<div class="sec">${L('Withdrawals & deposits','رقم نکلوانا اور ڈپازٹ')}</div>
+${(()=>{const c2=window.__wt==='dp'?'dp':window.__wt==='wd'?'wd':((wd.length||!dp.length)?'wd':'dp');return `<div class="tp tdtabs" id="tdtabs"><button class="${c2==='wd'?'on':''}" onclick="Tidy.show('wd')">${L('Withdrawals','رقم نکلوانا')} <i>${wd.length}</i></button><button class="${c2==='dp'?'on':''}" onclick="Tidy.show('dp')">${L('Deposits','ڈپازٹ')} <i>${dp.length}</i></button></div>${panel('wd',wd,'No withdrawals yet.',c2==='wd')}${panel('dp',dp,'No deposits yet.',c2==='dp')}`})()}
 ${inviteCard()}
 ${P.is_admin?'<a class="bt" style="display:block;text-align:center;margin-top:14px" href="admin.html">Open Admin Panel</a>':''}`}
 window.walletView=wallet;
 function show(k){window.__wt=k;document.querySelectorAll('[id^="tp_"]').forEach(p=>{p.hidden=p.id!=='tp_'+k});
- const b=document.querySelectorAll('#tdtabs button'),ks=['wd','dp','rc','tx'];b.forEach((x,i)=>x.classList.toggle('on',ks[i]===k))}
+ const b=document.querySelectorAll('#tdtabs button'),ks=['wd','dp'];b.forEach((x,i)=>x.classList.toggle('on',ks[i]===k))}
 const TIDY_T={wd:'Withdrawals',dp:'Deposits',rc:'Receipts',tx:'History'},TIDY_TU={wd:'رقم نکلوانا',dp:'ڈپازٹ',rc:'رسیدیں',tx:'ہسٹری'};
 function viewAll(k){
  const items=(window.__tidyData&&window.__tidyData[k])||[],empty=(window.__tidyEmpty&&window.__tidyEmpty[k])||'',ic={wd:'📤',dp:'📥',rc:'✅',tx:'📒'}[k]||'📂';
@@ -741,6 +743,11 @@ openHelp=function(){if(arguments.length||$('hp')||$('gdp'))return _openHelpChat.
   busy=0};
  CE.applyLogos=()=>{try{const u=CE.logo('main');document.querySelectorAll('.brand i').forEach(i=>{if(u){if(!i.dataset.ce){i.dataset.ce=i.innerHTML;}i.innerHTML='<img src="'+esc(u)+'" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:8px">';i.style.background='none';i.style.boxShadow='none'}else if(i.dataset.ce){i.innerHTML=i.dataset.ce;i.style.background='';i.style.boxShadow=''}})}catch(e){}};
 
+ /* ---- account menu: change password and log out ---- */
+ window.openAcct=()=>{const u=(()=>{try{return localStorage.getItem('lang')==='ur'}catch(e){return false}})();
+  sheet(u?'اکاؤنٹ':'Account',esc((typeof P!=='undefined'&&P&&P.name)||'')+((typeof U!=='undefined'&&U&&U.email)?' · '+esc(U.email):''),
+   `<button class="o w" style="margin-top:12px;width:100%" onclick="closeW();openChangePw()">🔒 ${u?'پاس ورڈ بدلیں':'Change password'}</button><button class="o w" style="margin-top:8px;width:100%;color:#ff8c8c" onclick="closeW();logout()">🚪 ${u?'لاگ آؤٹ':'Log out'}</button>`,u?'بند کریں':'Close','closeW()')};
+ CE.mountAcct=()=>{try{const lt=document.getElementById('lt');if(!lt||typeof P==='undefined'||!P||document.getElementById('acctb'))return;lt.insertAdjacentHTML('beforeend','<button id="acctb" class="o" aria-label="Account" onclick="openAcct()" style="padding:2px 10px;font-size:15px;border-bottom-width:2px">⚙️</button>');lt.style.gap='6px'}catch(e){}};
  /* ---- page editor rules: rename / hide / move buttons (set by the admin in editor mode) ---- */
  CE.SEL='button,a.bt,a.b,[role=button]';
  const roots=()=>['app','nav','sheet','fab'].map(i=>document.getElementById(i)).filter(Boolean);
@@ -832,7 +839,7 @@ openHelp=function(){if(arguments.length||$('hp')||$('gdp'))return _openHelpChat.
  CE.applyCss();
  /* after every screen draw: swap logos, apply texts, and refresh the admin settings now and then */
  const _d=draw;let last=0;
- draw=function(){_d.apply(this,arguments);CE.applyLogos();CE.applyLayout();CE.applyTexts();CE.maybeEditor();if(Date.now()-last>60000){last=Date.now();setTimeout(CE.refresh,0)}};
+ draw=function(){_d.apply(this,arguments);CE.mountAcct();setTimeout(CE.mountAcct,400);CE.applyLogos();CE.applyLayout();CE.applyTexts();CE.maybeEditor();if(Date.now()-last>60000){last=Date.now();setTimeout(CE.refresh,0)}};
  /* popups and other late changes */
  if(window.MutationObserver){let q=0;new MutationObserver(()=>{if(q||(!CE.texts().length&&!CE.hasLay()&&!window.CE_EDITING))return;q=1;requestAnimationFrame(()=>{q=0;CE.applyLayout();CE.applyTexts()})}).observe(document.body,{childList:true,subtree:true,characterData:false})}
  CE.refresh();

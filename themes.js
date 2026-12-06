@@ -7,7 +7,7 @@
  /* Builds the full CSS of one theme from its colours */
  const build=p=>{
   const G=p.g,G2=p.g2,G3=p.g3,H=p.hero;
-  let o=(p.imp?'@import url("'+p.imp+'");':'')+':root:root:root:root{--bg:'+p.bg+';--card:'+p.card+';--ink:'+p.ink+';--mute:'+p.mute+';--pri:'+p.pri+';--pd:'+p.pd+';--gold:'+p.gold+';--gd:'+(p.gd||p.pd)+';--cy:'+p.cy+';--line:'+p.line+';--soft:'+A(G,.16)+';--grad:linear-gradient(135deg,'+p.pri+','+p.sec+')}'
+  let o=(p.imp?'@import url("'+p.imp+'");':'')+':root:root:root:root{--bg:'+p.bg+';--card:'+p.card+';--ink:'+p.ink+';--mute:'+p.mute+';--pri:'+p.pri+';--pd:'+p.pd+';--gold:'+p.gold+';--gd:'+(p.gd||p.pd)+';--cy:'+p.cy+';--line:'+p.line+';--soft:'+A(G,.16)+';--on:'+(p.bt||'#fff')+';--grad:linear-gradient(135deg,'+p.pri+','+p.sec+')}'
   +'html,body{background:'+p.bg+'}'
   +'body:before{background:radial-gradient(60% 40% at 90% 0,'+A(G,.32)+',transparent 70%),radial-gradient(50% 35% at 0 38%,'+A(G2,.2)+',transparent 70%),radial-gradient(60% 40% at 80% 100%,'+A(G3,.1)+',transparent 70%)}'
   +'.card,.stl,.grp{background:'+p.card2+';border-color:'+(p.cb||p.line)+'}'

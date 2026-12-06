@@ -381,3 +381,61 @@ settingsV=function(){const g=grp('editor','✏️','c1','Website editor / ویب
  const m='<div class="card"><button class="o" onclick="sb.auth.signOut()',h=_sv5();return h.includes(m)?h.replace(m,g+m):h+g};
 function ceAdminLogo(){try{const u=ceUrl(sv('logo_admin').text_value||''),i=document.querySelector('.ah img');if(i){if(u){i.style.display='';i.src=u}}}catch(e){}}
 {const _d6=draw;draw=function(){_d6.apply(this,arguments);ceAdminLogo();ceAdminTheme()}}
+
+/* ===== Help switch: shows how to use every button, in Urdu, under the button ===== */
+const CE_HELP={
+ 'refresh':'تازہ ترین ڈیٹا دوبارہ لوڈ کرتا ہے۔',
+ 'message':'اس صارف کے ساتھ چیٹ کھولتا ہے۔',
+ 'approve':'ثبوت یا ڈپازٹ درست ہو تو منظور کریں۔ صارف کو اس کے پوائنٹس یا رقم مل جاتی ہے۔',
+ 'reject and refund':'ودڈرا کی درخواست مسترد کریں۔ صارف کے پوائنٹس اسے واپس مل جاتے ہیں۔',
+ 'reject':'ثبوت یا ڈپازٹ غلط ہو تو مسترد کریں۔ وجہ لکھ سکتے ہیں۔',
+ 'mark paid':'رقم صارف کو بھیجنے کے بعد اس کو "ادا شدہ" کریں۔ ٹرانزیکشن آئی ڈی لکھ سکتے ہیں۔',
+ 'publish task':'ٹاسک منظور کر کے صارفین کو دکھانا شروع کریں۔',
+ 'close task':'ٹاسک بند کریں تاکہ مزید لوگ اسے نہ کر سکیں۔',
+ 'save mode':'چنا ہوا موڈ محفوظ کریں۔',
+ 'save pictures':'چنی ہوئی تصویریں محفوظ کریں۔',
+ 'save design':'بٹن کا سائز، گولائی، رنگ اور الفاظ سب کے لیے محفوظ کریں۔',
+ 'save':'اوپر کے خانوں میں جو تبدیلی کی ہے اسے محفوظ کریں۔',
+ 'clear all chats':'سب صارفین کی ساری چیٹ اور فائلیں مٹا دیتا ہے۔ واپس نہیں آتیں۔',
+ 'clear chat':'اس صارف کی ساری چیٹ اور تصویریں/ویڈیوز مٹا دیتا ہے۔',
+ 'clear':'تلاش کا خانہ خالی کریں۔',
+ 'back':'پچھلی فہرست پر واپس جائیں۔',
+ 'unblock':'صارف کا بلاک ہٹائیں۔ وہ دوبارہ ٹاسک، ڈپازٹ اور ودڈرا کر سکے گا۔',
+ 'block':'صارف کو بلاک کریں۔ وہ ٹاسک، ڈپازٹ اور ودڈرا نہیں کر سکے گا۔',
+ 'apply':'لکھی ہوئی رقم یا پوائنٹس صارف کے اکاؤنٹ میں جمع یا کم کریں۔',
+ 'search':'نام یا ای میل سے صارف ڈھونڈیں۔',
+ 'winner':'لکی ڈرا کا فاتح چنیں۔',
+ 'create draw':'نیا لکی ڈرا شروع کریں۔',
+ 'close entries':'ڈرا میں مزید شرکت بند کریں۔',
+ 'cancel':'اس ڈرا کو منسوخ کریں۔',
+ 'draw':'ڈرا کی تفصیل اور شرکاء دیکھیں۔',
+ 'clean now':'پرانا غیر ضروری ڈیٹا ابھی صاف کریں۔',
+ 'upload':'اپنے فون سے تصویر چن کر لوگو لگائیں۔',
+ 'use app icon':'ایپ کا اصل آئیکن بطور لوگو لگائیں۔',
+ 'remove':'یہ لوگو ہٹائیں۔ اصل ڈیزائن واپس آ جائے گا۔',
+ '+ add text':'الفاظ بدلنے کی نئی قطار جوڑیں۔',
+ '+ add box':'ودڈرا کا نیا خانہ جوڑیں۔ رقم اور فیس لکھیں۔',
+ 'reset all edits':'ایڈیٹر کی ساری ترمیمیں ختم کر کے بٹن اصل حالت میں لائیں۔',
+ 'reset':'ڈیزائن کی تبدیلیاں ختم کر کے تھیم کا اصل انداز لائیں۔',
+ 'open editor':'اصل ایپ کھلتی ہے۔ بٹن دبا کر نام بدلیں، ہٹائیں، جگہ بدلیں یا نیا بٹن بنائیں۔',
+ 'view screenshot':'صارف کا بھیجا ہوا ثبوت بڑا کر کے دیکھیں۔',
+ 'log out':'ایڈمن پینل سے باہر نکلیں۔',
+ 'edit':'پیغام کا متن بدلیں۔ بھیجنے کے 15 منٹ تک ممکن ہے۔',
+ 'delete':'یہ پیغام مٹا دیں۔',
+ 'attach picture or video':'چیٹ میں تصویر یا ویڈیو بھیجیں۔',
+ 'record voice message':'آواز ریکارڈ کر کے بھیجیں۔'
+};
+const CE_HELP_KEYS=Object.keys(CE_HELP).sort((a,b)=>b.length-a.length);
+function ceHelpFor(b){const raw=(b.getAttribute('aria-label')||b.textContent||'').split(' / ')[0].replace(/^[^A-Za-z+]+/,'').replace(/\s+/g,' ').trim().toLowerCase();if(!raw)return '';
+ for(const k of CE_HELP_KEYS)if(raw===k||raw.startsWith(k+' ')||raw.startsWith(k+'('))return CE_HELP[k];return ''}
+function ceHelp(){try{const on=localStorage.getItem('adm_help')==='1';
+ if(!on){document.querySelectorAll('.uh').forEach(e=>e.remove());return}
+ document.querySelectorAll('#app button, #app a.b, #app a.bt').forEach(b=>{if(b.closest('.uh')||(b.nextElementSibling&&b.nextElementSibling.classList.contains('uh')))return;const h=ceHelpFor(b);if(!h)return;
+  const d=document.createElement('div');d.className='uh';d.dir='rtl';d.textContent=h;b.insertAdjacentElement('afterend',d)})}catch(e){}}
+function ceToggleHelp(){const on=localStorage.getItem('adm_help')==='1';try{localStorage.setItem('adm_help',on?'0':'1')}catch(e){}ceHelpBtn();ceHelp()}
+function ceHelpBtn(){const b=document.getElementById('uhb');if(b){const on=localStorage.getItem('adm_help')==='1';b.textContent=on?'ℹ️ استعمال ✓':'ℹ️ استعمال';b.className=on?'ok':'o'}}
+{const st=document.createElement('style');st.textContent=".uh{font:500 13px/1.7 'Noto Naskh Arabic',serif;color:var(--mute);margin:3px 2px 10px;text-align:right}#uhb{padding:6px 12px;font-size:13px;margin-inline-start:auto;white-space:nowrap}";document.head.appendChild(st);
+ const h=document.querySelector('.ah');if(h&&!document.getElementById('uhb')){h.insertAdjacentHTML('beforeend','<button id="uhb" class="o" onclick="ceToggleHelp()" aria-label="Help"></button>');ceHelpBtn()}
+ const _d7=draw;draw=function(){_d7.apply(this,arguments);ceHelp()};
+ if(window.MutationObserver){let q=0;new MutationObserver(()=>{if(q||localStorage.getItem('adm_help')!=='1')return;q=1;requestAnimationFrame(()=>{q=0;ceHelp()})}).observe(document.body,{childList:true,subtree:true})}
+ ceHelp()}
