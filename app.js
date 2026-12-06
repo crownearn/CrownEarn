@@ -212,7 +212,7 @@ async function doAuth(){const em=$('em').value.trim(),pw=$('pw').value;
 const avail=()=>D.tasks.filter(t=>t.status==='live'&&t.owner!==U.id&&t.done_count<t.slots);
 function taskCard(t,k){const s=D.subs.find(x=>x.task_id===t.id&&x.user_id===U.id);
  const b=!s?`<button onclick="openS(${t.id})">Submit proof</button>`:s.status==='pending'?'<span class="tag">Under review</span>':s.status==='approved'?'<span class="tag">Done ✔</span>':'<span class="tag" style="background:#ffe0e6;color:#c0392b">Rejected</span>';
- return `<div class="card"><div class="gr"><span class="ic c${k%4}">${ICON[t.kind]||'⭐'}</span><div>${esc(t.title)}</div></div><div class="row" style="margin-top:10px"><span class="rw">+${t.reward_points} pts · PKR ${rs(t.reward_points)}</span><span class="gr" style="gap:8px">${t.link?`<a class="bt" href="${esc(t.link)}" target="_blank" rel="noopener noreferrer">Open</a>`:''}${b}</span></div></div>`}
+ return `<div class="card"><div class="gr"><span class="ic c${k%4}">${ICON[t.kind]||'⭐'}</span><div>${esc(t.title)}</div></div><div class="row" style="margin-top:10px"><span class="rw">+${t.reward_points} pts · PKR ${rs(t.reward_points)}</span><span class="gr" style="gap:8px">${t.link?`<a class="bt" href="${esc(t.link)}" target="_blank" rel="noopener noreferrer">Open</a>`:''}${b}</span></div>${HOW(t)}</div>`}
 const openS=id=>sheet('Submit proof','Do the task first, then paste a screenshot link or your username on that site.','<label>Proof</label><input id="pf" placeholder="Link or username">','Send proof',`sendS(${id})`);
 async function sendS(id){const v=$('pf').value.trim();if(v.length<3){toast('Enter your proof');return}
  if(await rpc('submit_task',{p_task:id,p_proof:v})){closeW();toast('Proof sent. Points arrive after review.')}}
@@ -232,7 +232,7 @@ function tasksView(){const av=avail();return `<div class="hd" style="margin:4px 
 function calc(){const p=+$('pr').value||0,n=+$('nw').value||0;$('sm').innerHTML=`Total cost: <b>PKR ${p*n}</b>`}
 async function mk(){const t=$('tt').value.trim(),l=$('lk').value.trim(),p=+$('pr').value,n=+$('nw').value;
  if(t.length<5){toast('Enter a task title');return}if(!/^https?:\/\/.{4,}/.test(l)){toast('Enter a valid link starting with https://');return}
- if(!(p>=2)||!(n>=5)){toast('Minimum is PKR 2 per task and 5 people');return}
+ const mp=D.cfg.min_task_price||2,mn=D.cfg.min_task_slots||5;if(!(p>=mp)||!(n>=mn)){toast('Minimum is PKR '+mp+' per task and '+mn+' people');return}
  if(p*n>P.credit_pkr){toast('Not enough credit. Please deposit first.');openD();return}
  if(await rpc('create_task',{p_title:t,p_kind:T,p_link:l,p_price:p,p_slots:n}))win('Task submitted 📣','It goes live after the admin reviews it')}
 const ST={review:'Under review',live:'Live ✅',closed:'Completed',rejected:'Rejected'};
@@ -283,8 +283,9 @@ async function viewP(f){const{data,error}=await sb.storage.from('proofs').create
 function taskCard(t,k){const s=D.subs.find(x=>x.task_id===t.id&&x.user_id===U.id);
  const b=!s?`<button onclick="openS2(${t.id})">Submit proof</button>`:s.status==='pending'?'<span class="tag">Under review</span>':s.status==='approved'?'<span class="tag">Done ✔</span>':`<span style="text-align:right"><span class="tag" style="background:#ffe0e6;color:#c0392b">Rejected</span>${s.reason?`<div class="mute" style="font-size:12px;max-width:140px">${esc(s.reason)}</div>`:''}${(s.tries||1)<3?`<div style="margin-top:4px"><button onclick="openS2(${t.id})" style="padding:4px 12px;font-size:13px">Try again</button></div>`:''}</span>`;
  const ic=t.logo?`<img class="ic" alt="" src="${esc(logoUrl(t.logo))}" style="object-fit:cover;padding:0">`:`<span class="ic c${k%4}">${ICON[t.kind]||'⭐'}</span>`;
- return `<div class="card"><div class="gr">${ic}<div>${esc(t.title)}</div></div><div class="row" style="margin-top:10px"><span class="rw">+${t.reward_points} pts · PKR ${rs(t.reward_points)}</span><span class="gr" style="gap:8px">${t.link?`<a class="bt" href="${esc(t.link)}" target="_blank" rel="noopener noreferrer">Open</a>`:''}${b}</span></div></div>`}
-const openS2=id=>sheet('Submit proof','Do the task first, then upload a screenshot that shows it is done.','<label>Screenshot</label><input id="pf" type="file" accept="image/*"><label>Note (optional)</label><input id="pn" maxlength="80" placeholder="Username or comment">','Send proof',`sendS2(${id})`);
+ return `<div class="card"><div class="gr">${ic}<div>${esc(t.title)}</div></div><div class="row" style="margin-top:10px"><span class="rw">+${t.reward_points} pts · PKR ${rs(t.reward_points)}</span><span class="gr" style="gap:8px">${t.link?`<a class="bt" href="${esc(t.link)}" target="_blank" rel="noopener noreferrer">Open</a>`:''}${b}</span></div>${HOW(t)}</div>`}
+const HOW=t=>(t&&(t.steps||t.example))?`<details class="how"><summary>📋 ${L('How to do it','کیسے کرنا ہے')}</summary>${t.steps?`<div class="hw">${esc(t.steps)}</div>`:''}${t.example?`<img class="hx" alt="" src="${esc(logoUrl(t.example))}" onclick="Chat.view(this.src)">`:''}</details>`:'';
+const openS2=id=>sheet('Submit proof','Do the task first, then upload a screenshot that shows it is done.',(()=>{const t=D.tasks.find(x=>x.id===id);return t?HOW(t).replace('<details class="how">','<details class="how" open>'):''})()+'<label>Screenshot</label><input id="pf" type="file" accept="image/*"><label>Note (optional)</label><input id="pn" maxlength="80" placeholder="Username or comment">','Send proof',`sendS2(${id})`);
 async function sendS2(id){const f=$('pf').files[0];if(!f){toast('Choose a screenshot first');return}
  const btn=document.querySelector('.sh .g'),reset=()=>{btn.disabled=false;btn.textContent='Send proof'};btn.disabled=true;btn.textContent='Uploading…';
  try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join(''),blob=await shrink(f),path=U.id+'/'+Date.now()+'.jpg',up=await sb.storage.from('proofs').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;
@@ -296,7 +297,10 @@ async function mk(){const t=$('tt').value.trim(),l=$('lk').value.trim(),p=+$('pr
  if(!(p>=2)||!(n>=5)){toast('Minimum is PKR 2 per task and 5 people');return}
  if(p*n>P.credit_pkr){toast('Not enough credit. Please deposit first.');openD2();return}
  let logo=null;if(f){const path=U.id+'/'+Date.now()+'.jpg',up=await sb.storage.from('logos').upload(path,await shrink(f,320,.8),{contentType:'image/jpeg'});if(up.error){toast(up.error.message);return}logo=path}
- if(await rpc('create_task',{p_title:t,p_kind:T,p_link:l,p_price:p,p_slots:n,p_logo:logo}))win('Task submitted 📣','It goes live after the admin reviews it')}
+ const st=($('st')&&$('st').value.trim())||'',ex=$('ex')&&$('ex').files[0];let exPath=null;if(ex){const path=U.id+'/ex_'+Date.now()+'.jpg',up=await sb.storage.from('logos').upload(path,await shrink(ex,900,.82),{contentType:'image/jpeg'});if(up.error){toast(up.error.message);return}exPath=path}
+  const{data:tid,error:ce}=await sb.rpc('create_task',{p_title:t,p_kind:T,p_link:l,p_price:p,p_slots:n,p_logo:logo});if(ce){toast(ce.message);return}
+  if(st||exPath){const r2=await sb.rpc('set_task_info',{p_id:tid,p_steps:st,p_example:exPath});if(r2.error)toast(r2.error.message)}
+  await load();win('Task submitted 📣','It goes live after the admin reviews it')}
 async function openD2(){M='JazzCash';let n='';try{const{data}=await sb.from('settings').select('text_value').eq('key','pay_number').single();n=(data&&data.text_value)||''}catch(e){}
  sheet('Make a deposit','Send the money, enter the transaction ID, and your credit is added after review.',MS+`<div class="sum">Send money to this number:<br><b dir="ltr">${esc(n||'03XX-XXXXXXX')}</b></div><label>Amount (PKR)</label><input id="da" inputmode="numeric" placeholder="500"><label>Transaction ID</label><input id="dt" placeholder="1234567890">`,'Send request','reqD()')}
 function tasksView(){const all=avail(),av=flt==='All'?all:all.filter(t=>t.kind===flt);return `<div class="hd" style="margin:4px 2px">Tasks 📋</div><div class="mute" style="margin:0 2px">${all.length} available · every proof is reviewed</div><div class="tp">${['All',...Object.keys(ICON)].map(x=>`<button class="${flt===x?'on':''}" onclick="flt='${x}';draw()">${x}</button>`).join('')}</div>${av.map(taskCard).join('')||emptyCard('📭','No tasks in this category right now.')}`}
@@ -310,7 +314,7 @@ function patch(){if(P.is_blocked)$('app').insertAdjacentHTML('afterbegin','<div 
  document.querySelectorAll('[onclick="openD()"]').forEach(b=>b.setAttribute('onclick','openD2()'));
  document.querySelectorAll('#app .mute').forEach(e=>{const t=e.textContent;if(t.startsWith('Proof: file:'))e.innerHTML='Proof: '+proofHtml(t.slice(7))});
  const paid=D.wds.filter(w=>w.status==='paid');if(tab==='wallet'){if(paid.length){const bd=[...document.querySelectorAll('#app .sec')].find(e=>e.textContent==='My badges');if(bd)bd.insertAdjacentHTML('beforebegin','<div class="sec">Payment receipts</div>'+paid.map(w=>`<div class="card"><b>✅ PKR ${w.amount_pkr} paid via ${esc(w.method)}</b><div class="mute">${w.note?'Transaction ID: '+esc(w.note):'Payment sent'} · ${new Date(w.created_at).toLocaleDateString()}</div></div>`).join(''))}$('app').insertAdjacentHTML('beforeend','<p class="mute" style="text-align:center;margin-top:14px"><a href="#" onclick="go(\'legal\');return false" style="color:var(--pri)">Terms and Privacy</a></p>')}
- const tt=$('tt');if(tab==='create'&&tt&&!$('lg')){const lb=tt.previousElementSibling;if(lb)lb.insertAdjacentHTML('beforebegin','<label>Task picture (app icon, game logo or video thumbnail)</label><input id="lg" type="file" accept="image/*">')}}
+ const tt=$('tt');if(tab==='create'&&tt&&!$('lg')){const lb=tt.previousElementSibling;if(lb)lb.insertAdjacentHTML('beforebegin','<label>Task picture (app icon, game logo or video thumbnail)</label><input id="lg" type="file" accept="image/*"><label>How should people do it? (steps, optional)</label><textarea id="st" rows="3" maxlength="800" placeholder="1. Open the link  2. Do this  3. Take a screenshot"></textarea><label>Example screenshot (optional)</label><input id="ex" type="file" accept="image/*">')}}
 function draw(){if(!P)return;const V={home:homeView,tasks:tasksView,create:createView,wallet:walletView,help:helpView,legal:legalView,refer:()=>window.referView?referView():'<div class="card skel"><div class="sk-l" style="width:55%"></div><div class="sk-l" style="width:85%"></div><div class="sk-l" style="width:70%"></div></div>'};$('app').innerHTML=V[tab]();const c=$('cnt');if(c)countTo(c,rs(P.points));patch();navDraw();
  if(window.patch2)patch2();if(window.mountFab)mountFab()}
 async function chkUnread(){if(!U)return;const{count}=await sb.from('messages').select('id',{count:'exact',head:true}).eq('user_id',U.id).eq('sender','admin').eq('seen',false);const n=count||0;if(n!==unread){unread=n;navDraw()}}
@@ -565,7 +569,7 @@ function ensure(){if(!ready())return;const row=document.getElementById('lt'),b=d
  if(row){row.insertAdjacentHTML('afterbegin',html);row.style.gap='6px'}else{const a=document.getElementById('app');if(a)a.insertAdjacentHTML('afterbegin','<div id="nb" style="display:flex;justify-content:flex-end">'+html+'</div>')}badge()}
 const when=d=>new Date(d).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 async function open(){if(!ready())return;await load();const t0=new Date(P.notif_read_at||0),ur=lg()==='ur';
- const dy=Math.round(keep()/864e5),nt=N.length?`<div class="row" style="margin:6px 0"><span class="mute" style="font-size:12px;flex:1">${ur?dy+' دن سے پرانے نوٹیفکیشن خود ہٹ جاتے ہیں':'Older than '+dy+' day(s) are removed automatically'}</span><button class="o" style="padding:4px 12px" onclick="Notify.clear()">🗑 ${ur?'سب صاف کریں':'Clear all'}</button></div>`:'';
+ const dy=Math.round(keep()/864e5),nt=N.length?`<div class="row" style="margin:6px 0"><span class="mute" style="font-size:12px;flex:1">${ur?dy+' دن سے پرانے نوٹیفکیشن خود ہٹ جاتے ہیں':'Older than '+dy+' day(s) are removed automatically'}</span><button class="clr" onclick="Notify.clear()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>${ur?'سب صاف کریں':'Clear all'}</button></div>`:'';
  const o=document.createElement('div');o.id='nl';o.className='ov';o.style.zIndex=40;o.onclick=e=>{if(e.target===o)o.remove()};
  o.innerHTML=`<div class="sh" style="padding:14px"><div class="row"><div class="hd" style="font-size:20px">🔔 ${ur?'نوٹیفکیشن':'Notifications'}</div><button class="o" style="padding:4px 12px" aria-label="Close" onclick="document.getElementById('nl').remove()">✕</button></div>${nt}${N.length?N.map(n=>{const[a,b]=fmt(n),nw=new Date(n.created_at)>t0;return `<div class="card" style="${nw?'border-color:var(--gold);border-width:2px':''}"><b>${esc(a)}</b><div>${esc(b)}</div><div class="mute" style="font-size:12px">${when(n.created_at)}</div></div>`}).join(''):`<div class="card mute">${ur?'ابھی کوئی نوٹیفکیشن نہیں۔':'No notifications yet.'}</div>`}</div>`;
  document.body.appendChild(o);
@@ -622,7 +626,7 @@ function wdPick(i){WSEL=i;const o=wdOpts()[i];document.querySelectorAll('#wdt bu
  const e=$('wsum');if(e&&o){const f=+o.f||0;e.innerHTML=L('You receive','آپ کو ملے گا')+': <b>PKR '+o.a+'</b>'+(f>0?'<br>'+L('Fee','فیس')+': PKR '+f+'<br>'+L('Taken from your earnings','آپ کی کمائی سے کٹے گا')+': <b>PKR '+(+o.a+f)+'</b>':'<br>'+L('No fee','کوئی فیس نہیں'))}}
 const openW2=()=>{M='JazzCash';const m=acctMem(),o=wdOpts();WSEL=null;
  const grid=o.length?`<label>${L('Choose an amount','رقم منتخب کریں')}</label><div class="wdt" id="wdt">${o.map((x,i)=>{const ok=P.points>=wdPts(x),f=+x.f||0;return `<button ${ok?'':'disabled'} onclick="wdPick(${i})"><b>PKR ${esc(x.a)}</b><small>${f>0?L('Fee','فیس')+' '+f:L('No fee','کوئی فیس نہیں')}</small></button>`}).join('')}</div><div class="sum" id="wsum">${L('Pick an amount above','اوپر سے رقم منتخب کریں')}</div>`:'';
- sheet('Withdraw',o.length?`Your balance: <b>PKR ${rs(P.points)}</b>`:`You will receive: <b>PKR ${rs(P.points)}</b>`,grid+MS+`<label>Account name (the name on your account)</label><input id="wn" maxlength="60" placeholder="Name" value="${esc(m.name||'')}"><label>Account number</label><input id="ph" inputmode="numeric" maxlength="11" placeholder="03XXXXXXXXX" value="${esc(m.num||'')}"><div class="mute" style="margin-top:6px">Double-check your name and number before sending.</div>`,'Send request','confirmW()')};
+ sheet('Withdraw',o.length?`Your balance: <b>PKR ${rs(P.points)}</b>`:`You will receive: <b>PKR ${rs(P.points)}</b>`,grid+MS+`${CE.eta?'<div class="mute" style="margin-top:8px">⏱ '+esc(CE.eta)+'</div>':''}<label>Account name (the name on your account)</label><input id="wn" maxlength="60" placeholder="Name" value="${esc(m.name||'')}"><label>Account number</label><input id="ph" inputmode="numeric" maxlength="11" placeholder="03XXXXXXXXX" value="${esc(m.num||'')}"><div class="mute" style="margin-top:6px">Double-check your name and number before sending.</div>`,'Send request','confirmW()')};
 async function confirmW(){const n=$('ph').value.trim(),nm=$('wn').value.trim(),o=wdOpts();
  if(o.length){const x=o[WSEL];if(!x){toast(L('Cannot continue: choose an amount first','آگے نہیں بڑھ سکتے: پہلے رقم منتخب کریں'));return}
   if(P.points<wdPts(x)){toast('Not enough points');return}
@@ -660,7 +664,7 @@ function wallet(){
  const T=[['wd','📤','Withdrawals',wd,'No withdrawals yet.'],['dp','📥','Deposits',dp,'No deposits yet.'],['rc','✅','Receipts',rc,'No receipts yet.'],['tx','📒','History',tx,'No transactions yet.']];
  const cur=(window.__wt&&T.some(t=>t[0]===window.__wt))?window.__wt:(wd.length?'wd':rc.length?'rc':dp.length?'dp':'tx');
  return `<div class="card gr" style="margin-top:4px">${mascot(64)}<div style="flex:1"><div class="hd" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${esc(P.name)} <span class="mute" style="font-size:13px;font-weight:600">Level ${lv}</span> ${tierBadge(lv)}</div><div class="mute">${done} tasks done · ${D.wds.length} withdrawals</div></div></div>
-<div class="wc" style="margin-top:14px"><small>My earnings (withdrawable)</small><div class="big"><span style="font-size:20px">PKR </span><span id="cnt">0</span></div><small>${P.points} pts · ${Math.round(1/rate())} pts = PKR 1</small><div class="pb"><i style="width:${pct}%"></i></div><button class="g w" style="margin-top:12px" ${can?'':'disabled'} onclick="openW()">Withdraw</button>${can?'':`<div style="font-size:13px;margin-top:6px;text-align:center">Earn ${MINW()-P.points} more points to withdraw</div>`}</div>
+<div class="wc" style="margin-top:14px"><small>My earnings (withdrawable)</small><div class="big"><span style="font-size:20px">PKR </span><span id="cnt">0</span></div><small>${P.points} pts · ${Math.round(1/rate())} pts = PKR 1</small>${(()=>{const pp=D.subs.filter(x=>x.user_id===U.id&&x.status==='pending').reduce((a,x)=>{const tk=D.tasks.find(y=>y.id===x.task_id);return a+(tk?tk.reward_points:0)},0);return (pp?`<small style="display:block;margin-top:4px">⏳ ${L('Under review','جانچ جاری')}: +${pp} pts (PKR ${rs(pp)})</small>`:'')+(CE.eta?`<small style="display:block;margin-top:2px">⏱ ${esc(CE.eta)}</small>`:'')})()}<div class="pb"><i style="width:${pct}%"></i></div><button class="g w" style="margin-top:12px" ${can?'':'disabled'} onclick="openW()">Withdraw</button>${can?'':`<div style="font-size:13px;margin-top:6px;text-align:center">Earn ${MINW()-P.points} more points to withdraw</div>`}</div>
 <div class="mc"><small>Task credit (deposit)</small><div class="big"><span style="font-size:20px">PKR </span>${P.credit_pkr}</div><small>Use it to give tasks to others</small><div class="two" style="margin-top:12px"><button class="g" onclick="openD()">Deposit</button><button class="o" onclick="go('create')">Add task</button></div></div>
 <div class="sec">${L('Revenue details','آمدنی کی تفصیل')}</div>
 ${(window.__tidyData=window.__tidyData||{},window.__tidyEmpty=window.__tidyEmpty||{},window.__tidyData.tx=tx,window.__tidyEmpty.tx='No transactions yet.','')}<div id="rvd">${tx.slice(0,6).map(h=>`<div>${h}</div>`).join('')||emptyCard('📒','No transactions yet.')}${tx.length>6?`<button class="o w tdm" onclick="Tidy.viewAll('tx')">${L('View all','سب دیکھیں')} (${tx.length})</button>`:''}</div>
@@ -717,8 +721,8 @@ openHelp=function(){if(arguments.length||$('hp')||$('gdp'))return _openHelpChat.
 /* ===== CrownEarn v21: admin-controlled logos, design, texts and withdrawal options ===== */
 (function(){
  if(window.CE)return;
- const KEYS=['wd_tiers','ui_config','ui_layout','logo_main','logo_login','logo_loading','logo_admin'];
- const CE=window.CE={tiers:[],ui:{},l:{},lay:{},sig:''};
+ const KEYS=['wd_eta','wd_tiers','ui_config','ui_layout','logo_main','logo_login','logo_loading','logo_admin'];
+ const CE=window.CE={eta:'',tiers:[],ui:{},l:{},lay:{},sig:''};
  const toUrl=v=>{v=String(v||'').trim();if(!v)return '';if(/^https:\/\//.test(v))return v;
   if(v.includes('/'))return sb.storage.from('logos').getPublicUrl(v).data.publicUrl;
   return /^[\w.-]+\.(png|jpe?g|webp|svg)$/i.test(v)?v:''};
@@ -743,6 +747,12 @@ openHelp=function(){if(arguments.length||$('hp')||$('gdp'))return _openHelpChat.
   busy=0};
  CE.applyLogos=()=>{try{const u=CE.logo('main');document.querySelectorAll('.brand i').forEach(i=>{if(u){if(!i.dataset.ce){i.dataset.ce=i.innerHTML;}i.innerHTML='<img src="'+esc(u)+'" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:8px">';i.style.background='none';i.style.boxShadow='none'}else if(i.dataset.ce){i.innerHTML=i.dataset.ce;i.style.background='';i.style.boxShadow=''}})}catch(e){}};
 
+ /* ---- install the app ---- */
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();CE.bip=e;try{if(typeof P!=='undefined'&&P&&typeof draw==='function')draw()}catch(x){}});
+ window.addEventListener('appinstalled',()=>{CE.bip=null;try{draw()}catch(x){}});
+ CE.install=async()=>{const e=CE.bip;if(!e)return;e.prompt();try{await e.userChoice}catch(x){}CE.bip=null;try{draw()}catch(x){}};
+ CE.instCard=()=>{try{if(!CE.bip||tab!=='home'||localStorage.getItem('ce_inst_x')==='1'||document.getElementById('ce-inst'))return;const a=document.getElementById('app');if(!a)return;const u=localStorage.getItem('lang')==='ur';
+  a.insertAdjacentHTML('afterbegin',`<div class="card" id="ce-inst" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:8px"><span style="font-size:22px">📲</span><div style="flex:1;font-weight:700;font-size:14px">${u?'ایپ کو فون میں انسٹال کریں':'Install the CrownEarn app'}</div><button class="g" style="padding:7px 14px;font-size:13px" onclick="CE.install()">${u?'انسٹال':'Install'}</button><button class="o" aria-label="Close" style="padding:4px 9px;font-size:13px" onclick="localStorage.setItem('ce_inst_x','1');this.parentNode.remove()">✕</button></div>`)}catch(x){}};
  /* ---- account menu: change password and log out ---- */
  window.openAcct=()=>{const u=(()=>{try{return localStorage.getItem('lang')==='ur'}catch(e){return false}})();
   sheet(u?'اکاؤنٹ':'Account',esc((typeof P!=='undefined'&&P&&P.name)||'')+((typeof U!=='undefined'&&U&&U.email)?' · '+esc(U.email):''),
@@ -830,6 +840,7 @@ openHelp=function(){if(arguments.length||$('hp')||$('gdp'))return _openHelpChat.
   const g=Object.fromEntries(data.map(r=>[r.key,r.text_value||'']));let ch=0;
   if('wd_tiers' in g){let t=[];try{t=JSON.parse(g.wd_tiers||'[]');if(!Array.isArray(t))t=[]}catch(e){t=[]}t=t.filter(x=>x&&+x.a>0).map(x=>({a:+x.a,f:Math.max(0,+x.f||0)})).sort((a,b)=>a.a-b.a);if(JSON.stringify(t)!==JSON.stringify(CE.tiers)){CE.tiers=t;ch=1}}
   if('ui_config' in g){let u={};try{u=JSON.parse(g.ui_config||'{}')||{}}catch(e){u={}}if(JSON.stringify(u)!==JSON.stringify(CE.ui)){CE.ui=u;ch=1}}
+  if('wd_eta' in g&&g.wd_eta!==CE.eta){CE.eta=g.wd_eta;ch=1}
   if('ui_layout' in g&&!window.CE_EDITING){let y={};try{y=JSON.parse(g.ui_layout||'{}')||{}}catch(e){y={}}if(JSON.stringify(y)!==JSON.stringify(CE.lay)){CE.lay=y;ch=1}}
   for(const [k,n] of [['logo_main','main'],['logo_login','login'],['logo_loading','loading'],['logo_admin','admin']])if(k in g){const v=toUrl(g[k]);if(v!==(CE.l[n]||'')){CE.l[n]=v;ch=1}}
   try{if(!window.CE_EDITING)localStorage.setItem('ce_ui',JSON.stringify({l:CE.l,t:CE.tiers,u:CE.ui,y:CE.lay,css:CE.css(),tc:window.CE_THEME_TC?CE_THEME_TC((CE.ui||{}).th):''}))}catch(e){}
@@ -839,7 +850,7 @@ openHelp=function(){if(arguments.length||$('hp')||$('gdp'))return _openHelpChat.
  CE.applyCss();
  /* after every screen draw: swap logos, apply texts, and refresh the admin settings now and then */
  const _d=draw;let last=0;
- draw=function(){_d.apply(this,arguments);CE.mountAcct();setTimeout(CE.mountAcct,400);CE.applyLogos();CE.applyLayout();CE.applyTexts();CE.maybeEditor();if(Date.now()-last>60000){last=Date.now();setTimeout(CE.refresh,0)}};
+ draw=function(){_d.apply(this,arguments);CE.instCard();CE.mountAcct();setTimeout(CE.mountAcct,400);CE.applyLogos();CE.applyLayout();CE.applyTexts();CE.maybeEditor();if(Date.now()-last>60000){last=Date.now();setTimeout(CE.refresh,0)}};
  /* popups and other late changes */
  if(window.MutationObserver){let q=0;new MutationObserver(()=>{if(q||(!CE.texts().length&&!CE.hasLay()&&!window.CE_EDITING))return;q=1;requestAnimationFrame(()=>{q=0;CE.applyLayout();CE.applyTexts()})}).observe(document.body,{childList:true,subtree:true,characterData:false})}
  CE.refresh();

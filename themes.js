@@ -25,7 +25,7 @@
   +'.acti{background:'+p.grad2+'}'
   +'.actt small{background:'+p.pri+';color:'+p.bt+'}'
   +'.wdt button.on{background:'+A(G,.22)+';border-color:'+p.pri+'}';
-  if(p.bt)o+='#app button.g,#app button.w,#sheet button.g,#sheet button.w,#app a.b:not(.o),body:not(.adm) nav button.on,body.adm nav button.on{color:'+p.bt+'}';
+  if(p.bt){const PB=['#app .card button:not([class])','#app .mc button:not([class])','#app .wc button:not([class])','#sheet button:not([class])','#app button.g','#sheet button.g','#app button.ok','#sheet button.ok','#app button.no','#sheet button.no','#app button.w:not(.o)','#sheet button.w:not(.o)','.chbar button:not(.gh)','#app a.b:not(.o)','body:not(.adm) nav button.on','body.adm nav button.on'];o+=PB.map(x=>'html '+x).join(',')+'{color:'+p.bt+'}html .qa button{color:var(--ink)}'}
   if(p.fab)o+='html #fab{background:'+p.fab[0]+'!important;color:'+p.fab[1]+'!important;border-color:transparent!important;box-shadow:0 10px 26px '+A(p.fab[2],.45)+'!important}html #fab svg{stroke:'+p.fab[1]+'!important}html #fab svg circle{fill:'+p.fab[1]+'!important}';
   return o+(p.x||'')};
  const add=p=>T.push(p);
@@ -182,6 +182,8 @@
   html .qa button{background:#fff;border:1px solid rgba(15,27,51,.08);box-shadow:0 6px 16px rgba(15,27,51,.06);color:#0f1b33;border-radius:18px}
   html .qa .ib,html .acti{background:#e8f0ff;color:#2563eb}
   html .chip{background:#fff;color:#1d4ed8;border:1px solid rgba(15,27,51,.12)}
+  html .tp button,html .tp button.on,html .ms button,html .ms button.on{color:#0f1b33}
+  html body button.clr{color:#c0263f;background:#ffe3e8;border-color:rgba(192,38,63,.4)}
   html .actt{background:#fff;border:1px solid rgba(15,27,51,.1);color:#0f1b33}
   html .actt small{background:#2563eb;color:#fff}
   html input,html select,html textarea{background:#fff;color:#0f1b33;border:1px solid rgba(15,27,51,.18)}
@@ -214,6 +216,7 @@
   html .mute,html small{color:#5b5640}
   html button.g,html button.w,html button.ok,html button.no{background:#ff5d8f;color:#111;border:3px solid #111;border-radius:12px;box-shadow:4px 4px 0 #111;font-weight:800}
   html button.ok{background:#3ddc97}html button.no{background:#ff8c8c}
+  html #app .card button:not([class]),html #sheet button:not([class]){background:#ff5d8f;color:#111;border:3px solid #111;border-radius:12px;box-shadow:4px 4px 0 #111;font-weight:800}
   html button.g:active,html button.w:active,html button.o:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #111}
   html button.o,html a.bt{background:#fff;color:#111;border:3px solid #111;border-radius:12px;box-shadow:3px 3px 0 #111}
   html .hero button.g,html .wc button.g{background:#111;color:#fff;box-shadow:3px 3px 0 #ff5d8f}
@@ -225,6 +228,8 @@
   html .actt{background:#fff;border:3px solid #111;border-radius:14px;box-shadow:3px 3px 0 #111;color:#111}
   html .actt small{background:#ff5d8f;color:#111;border:2px solid #111}
   html .chip,html .tag,html .rw{background:#fff;color:#111;border:2px solid #111;border-radius:8px}
+  html .tp button,html .tp button.on,html .ms button,html .ms button.on{color:#111}
+  html body button.clr{color:#c0263f;background:#ffe3e8;border:2px solid #111}
   html input,html select,html textarea{background:#fff;color:#111;border:3px solid #111;border-radius:10px}
   html .sh,html .win{background:#fff;color:#111;border:3px solid #111}
   html .days b{background:#fff;border:2px solid #111;color:#111}

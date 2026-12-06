@@ -228,3 +228,20 @@ body.ce-edit .ce-hid{display:revert!important;opacity:.4;outline:2px dashed #ef4
 html .tdtabs button{flex:1;background:none;box-shadow:none;border:0;color:var(--mute);padding:10px 8px;border-radius:12px;font-weight:700;font-size:14px}
 html .tdtabs button.on{background:var(--grad);color:var(--on,#fff);box-shadow:0 4px 12px rgba(0,0,0,.22)}
 html .tdtabs button i{font-style:normal;opacity:.85;margin-inline-start:4px;font-size:12px}
+
+/* Small action buttons: "Clear all" (notifications) and other little buttons */
+html body button.clr{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:700;color:#ff9aa8;background:rgba(255,107,127,.12);border:1px solid rgba(255,107,127,.4);box-shadow:none;white-space:nowrap}
+html body button.clr:active{transform:scale(.96);background:rgba(255,107,127,.22)}
+html body button.clr svg{flex:none}
+
+/* Gold Deposit button keeps dark text in every theme */
+html #app .mc .two button.g,html #app .mc .two button.g:not([class]){color:#2a1d00}
+
+/* Task instructions (how to do it) */
+.how{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.how summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--cy,var(--pri));list-style:none}
+.how summary::-webkit-details-marker{display:none}
+.how summary:after{content:" ▾";opacity:.7}
+.how[open] summary:after{content:" ▴"}
+.how .hw{margin-top:8px;font-size:14px;line-height:1.6;white-space:pre-wrap;color:var(--ink)}
+.how .hx{display:block;margin-top:10px;max-width:100%;max-height:240px;border-radius:12px;border:1px solid var(--line);cursor:zoom-in}
