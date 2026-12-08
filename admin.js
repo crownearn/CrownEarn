@@ -100,11 +100,10 @@ function draw(stick){const l=$c('chl');if(!l)return;const near=stick||l.scrollHe
  if(AU){const b=document.querySelector('[data-vid="'+AU.id+'"] button');if(b){AU.btn=b;b.innerHTML=AU.a.paused?PLAY:PAUSE}}hydrate()}
 async function load(stick){if(!tid)return;let q=sb.from('messages').select('*').eq('user_id',tid);if(me==='user')q=q.gte('created_at',new Date(Date.now()-864e5).toISOString());const{data}=await q.order('id');list=data||[];draw(stick);
  if(list.some(m=>m.sender!==me&&!m.seen)&&!document.hidden){await sb.rpc('mark_read',{p_user:tid});if(window.onChatSeen)onChatSeen()}}
-function bar(){const b=$c('chb');if(!b)return;b.innerHTML=`<button class="gh" aria-label="Attach picture or video" onclick="document.getElementById('chf').click()">${CLIP}</button><input id="chf" type="file" accept="image/*,video/*" hidden onchange="Chat.pick(this)"><input id="chi" maxlength="500" placeholder="Message" oninput="Chat.typing()" onkeydown="if(event.key==='Enter')Chat.send()"><button id="cha" aria-label="Record voice message" onclick="Chat.act()">${MIC}</button>`}
+function bar(){const b=$c('chb');if(!b)return;b.innerHTML=`<button class="gh" aria-label="Attach picture" onclick="document.getElementById('chf').click()">${CLIP}</button><input id="chf" type="file" accept="image/*" hidden onchange="Chat.pick(this)"><input id="chi" maxlength="500" placeholder="Message" oninput="Chat.typing()" onkeydown="if(event.key==='Enter')Chat.send()"><button id="cha" aria-label="Record voice message" onclick="Chat.act()">${MIC}</button>`}
 
 async function pick(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f||busy||!tid)return;
- const isV=f.type.startsWith('video/'),isI=f.type.startsWith('image/');if(!isV&&!isI){toast('Choose a picture or a video');return}
- if(isV&&f.size>20*1048576){toast('Video is too big (max 20 MB)');return}
+ const isV=false,isI=f.type.startsWith('image/');if(!isI){toast('Only pictures can be sent');return}
  busy=true;toast('Sending…');
  try{let blob=f,type=f.type,ext=(f.name.split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5);
   if(isI){const bm=await createImageBitmap(f),s=Math.min(1,1280/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));type='image/jpeg';ext='jpg'}
@@ -279,10 +278,10 @@ async function pickW(id,uid){const d=DR.find(x=>x.id===id),e=(EN[id]||[]).find(x
 /* ---- VIP dashboard tiles + settings grouped like the app (Wallet, Tasks, Referral...) ---- */
 statsHtml=function(){const r=+((D.st.find(x=>x.key==='pkr_per_point')||{}).value||0.01),s=ST||{},owed=Math.round((s.points||0)*r),sur=Math.round((s.dep_total||0)-(s.paid_total||0)-(s.credit||0)-owed);
  const t=(i,v,l)=>`<div class="stl"><span>${i} ${l}</span><b>${v}</b></div>`;
- return `<div class="hd" style="margin-top:8px">Dashboard</div><div class="sg">${t('👥',s.users||0,'Users')}${t('✅',s.done_today||0,'Approved today')}${t('📥','PKR '+(s.dep_total||0),'Deposited')}${t('📤','PKR '+(s.paid_total||0),'Paid out')}${t('🪙','PKR '+owed,'Owed (points)')}${t('🧾','PKR '+Math.round(s.credit||0),'Owed (task credit)')}${t('⏳','PKR '+(s.pend_dep||0),'Deposits waiting')}${t('💸','PKR '+(s.pend_wd||0),'Withdrawals waiting')}<div class="stl w2 ${sur<0?'bad':'good'}"><span>${sur<0?'⚠️ More is owed than deposited':'🏦 Balance after paying everyone'}</span><b>PKR ${sur}</b></div></div>${s.blocked?`<div class="mute" style="margin-top:6px">Blocked users: ${s.blocked}</div>`:''}`};
+ return `<div class="hd" style="margin-top:8px">Dashboard</div><div class="sg">${t('👥',s.users||0,'Users')}${t('✅',s.done_today||0,'Approved today')}${t('📥','PKR '+FN(s.dep_total||0),'Deposited')}${t('📤','PKR '+FN(s.paid_total||0),'Paid out')}${t('🪙','PKR '+FN(owed),'Owed (points)')}${t('🧾','PKR '+FN(Math.round(s.credit||0)),'Owed (task credit)')}${t('⏳','PKR '+FN(s.pend_dep||0),'Deposits waiting')}${t('💸','PKR '+FN(s.pend_wd||0),'Withdrawals waiting')}<div class="stl w2 ${sur<0?'bad':'good'}"><span>${sur<0?'⚠️ More is owed than deposited':'🏦 Balance after paying everyone'}</span><b>PKR ${FN(sur)}</b></div></div>${s.blocked?`<div class="mute" style="margin-top:6px">Blocked users: ${s.blocked}</div>`:''}`};
 let SO={};
 function grp(k,ic,cl,title,sub,body){const o=SO[k]===undefined?k==='wallet':SO[k];
- return `<details class="grp" ${o?'open':''} ontoggle="SO['${k}']=this.open"><summary><span class="ic ${cl}">${ic}</span><div><div class="sec">${title}</div><div class="mute">${sub}</div></div></summary><div class="gb">${body}</div></details>`}
+ return `<details class="grp" ${o?'open':''} ontoggle="SO['${k}']=this.open"><summary><span class="ic ${cl}">${ic}</span><div><div class="sec">${title}</div><div class="mute hlp">${sub}</div></div></summary><div class="gb">${body}</div></details>`}
 const numC=k=>`<div class="card"><label style="margin-top:0">${NUM[k]}</label><div class="row" style="flex-wrap:nowrap"><input id="s_${k}" inputmode="decimal" value="${esc(sv(k).value)}">${B('ok','Save',`saveS('${k}')`)}</div></div>`;
 settingsV=function(){return `<h1>Settings</h1>`
  +grp('wallet','👛','c0','Wallet &amp; withdrawals','Point value, minimum withdrawal, minimum deposit',['pkr_per_point','min_withdraw_points','min_deposit','wd_max_per_day','wd_max_pkr_day'].map(numC).join(''))
@@ -329,6 +328,7 @@ async function setPub(id,v){const{error}=await sb.rpc('admin_set_public',{p_id:i
 {const _d2=draw;draw=function(){_d2.apply(this,arguments);setTimeout(loadPub,0)}}
 
 /* ===== CrownEarn v21 admin: Website design (logos, buttons, colours, texts) + Withdrawal options ===== */
+const FN=n=>{const x=+n;return isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:2}):n};
 const ceUrl=v=>{v=String(v||'').trim();if(!v)return '';if(/^https:\/\//.test(v))return v;if(v.includes('/'))return sb.storage.from('logos').getPublicUrl(v).data.publicUrl;return /^[\w.-]+\.(png|jpe?g|webp|svg)$/i.test(v)?v:''};
 const ceBi=(en,ur)=>`<b>${en}</b><div class="mute" dir="rtl" style="text-align:right">${ur}</div>`;
 const ceJson=(k,d)=>{try{const v=JSON.parse(sv(k).text_value||'');return v===null||v===undefined?d:v}catch(e){return d}};
@@ -372,15 +372,15 @@ async function ceSaveWd(){const rows=[...document.querySelectorAll('#wd_rows .wr
 /* website themes: tap a theme and the whole site changes */
 function ceThemeCard(){const cur=ceUi().th||'aurora',T=window.CE_THEMES||[];
  if(!T.length)return '<div class="card mute">themes.js not loaded / تھیمز کی فائل نہیں ملی</div>';
- return `<div class="card"><div class="hlp">Pick a full design. The whole website changes, not just colours: menu position, cards, buttons, logo shape and fonts. To ask me for a change, just say the number, for example "Theme 3".</div><div class="hlp mute" dir="rtl" style="text-align:right;margin-top:6px">ایک مکمل ڈیزائن چنیں۔ پوری ویب سائٹ بدلتی ہے، صرف رنگ نہیں: مینو کی جگہ، کارڈ، بٹن، لوگو کی شکل اور فونٹ۔ مجھ سے تبدیلی کروانی ہو تو بس نمبر بتائیں، مثلاً "تھیم 3"۔</div></div>`
- +T.map(t=>{const on=t.id===cur;return `<div class="card" onclick="ceSetTheme('${t.id}')" style="cursor:pointer;padding:12px;border:2px solid ${on?'var(--gold)':'var(--line)'}"><div class="row" style="flex-wrap:nowrap;gap:12px;align-items:flex-start"><img src="theme-${t.n}.jpg" alt="" onerror="this.onerror=null;this.removeAttribute('src');this.style.height='160px';this.style.background='linear-gradient(135deg,${t.sw[0]},${t.sw[1]})'" style="flex:none;width:92px;border-radius:14px;border:2px solid ${t.sw[0]}"><div style="flex:1;min-width:0"><div style="font-size:20px;font-weight:800;color:var(--gold)">Theme ${t.n} / تھیم ${t.n}</div><b>${esc(t.en)} / ${esc(t.ur)}</b><div class="mute" style="margin-top:4px">${esc(t.de)}</div><div class="mute" dir="rtl" style="text-align:right">${esc(t.du)}</div><div style="margin-top:8px;font-weight:800;color:${on?'#22c55e':'var(--mute)'}">${on?'✓ Active / چالو':''}</div></div></div></div>`}).join('')}
+ return `<div class="card hlp"><div>Pick a full design. The whole website changes, not just colours: menu position, cards, buttons, logo shape and fonts. To ask me for a change, just say the number, for example "Theme 3".</div><div class="hlp mute" dir="rtl" style="text-align:right;margin-top:6px">ایک مکمل ڈیزائن چنیں۔ پوری ویب سائٹ بدلتی ہے، صرف رنگ نہیں: مینو کی جگہ، کارڈ، بٹن، لوگو کی شکل اور فونٹ۔ مجھ سے تبدیلی کروانی ہو تو بس نمبر بتائیں، مثلاً "تھیم 3"۔</div></div>`
+ +T.map(t=>{const on=t.id===cur;return `<div class="card" onclick="ceSetTheme('${t.id}')" style="cursor:pointer;padding:12px;border:2px solid ${on?'var(--gold)':'var(--line)'}"><div class="row" style="flex-wrap:nowrap;gap:12px;align-items:flex-start"><img src="theme-${t.n}.jpg" alt="" onerror="this.onerror=null;this.removeAttribute('src');this.style.height='160px';this.style.background='linear-gradient(135deg,${t.sw[0]},${t.sw[1]})'" style="flex:none;width:92px;border-radius:14px;border:2px solid ${t.sw[0]}"><div style="flex:1;min-width:0"><div style="font-size:20px;font-weight:800;color:var(--gold)">Theme ${t.n} / تھیم ${t.n}</div><b>${esc(t.en)} / ${esc(t.ur)}</b><div class="mute hlp" style="margin-top:4px">${esc(t.de)}</div><div class="mute hlp" dir="rtl" style="text-align:right">${esc(t.du)}</div><div style="margin-top:8px;font-weight:800;color:${on?'#22c55e':'var(--mute)'}">${on?'✓ Active / چالو':''}</div></div></div></div>`}).join('')}
 async function ceSetTheme(id){const u=ceUi();u.th=id;await rpc('set_text_setting',{p_key:'ui_config',p_text:JSON.stringify(u)},'Theme saved / تھیم لگ گئی. Users see it after refresh')}
 function ceAdminTheme(){try{let e=document.getElementById('ce-theme-adm');if(!e){e=document.createElement('style');e.id='ce-theme-adm';document.head.appendChild(e)}e.textContent='';}catch(x){}}
 function ceEditorCard(){return `<div class="card"><div class="hlp">Open your real app in editor mode. Tap any button to <b>rename</b> it, <b>hide</b> it, or move it <b>earlier / later</b>. Press Save and everyone sees the change.</div><div class="hlp mute" dir="rtl" style="text-align:right;margin-top:6px">آپ کی اصل ایپ ایڈیٹر موڈ میں کھلے گی۔ کسی بھی بٹن کو دبائیں، اس کا <b>نام بدلیں</b>، اسے <b>ہٹائیں</b> یا <b>آگے پیچھے</b> کریں۔ پھر "محفوظ" دبائیں تو سب کو یہی نظر آئے گا۔</div><div class="row" style="justify-content:flex-start;margin-top:10px"><a class="b" href="index.html?edit=1">✏️ Open editor / ایڈیٹر کھولیں</a>${B('no','Reset all edits / سب ری سیٹ','ceResetLay()')}</div></div>`}
 async function ceResetLay(){if(!await uiConfirm('Reset all edits? / سب ترمیمیں ری سیٹ؟','All renamed, hidden and moved buttons go back to the original.','Reset',true))return;await rpc('set_text_setting',{p_key:'ui_layout',p_text:'{}'},'Reset / ری سیٹ ہو گیا')}
 if(SO.editor===undefined)SO.editor=true;
 const _sv5=settingsV;
-settingsV=function(){const g=grp('editor','✏️','c1','Website editor / ویب سائٹ ایڈیٹر','Rename, hide and move buttons in the real app / اصل ایپ میں بٹن کا نام، جگہ اور ہٹانا',ceEditorCard())+grp('theme','🖌️','c2','Website theme / ویب سائٹ تھیم','Pick a full look for the whole site / پوری ویب سائٹ کا ڈیزائن چنیں',ceThemeCard())+grp('design','🎨','c1','Website design / ویب سائٹ ڈیزائن','Logos, buttons, colours, texts / لوگو، بٹن، رنگ، تحریر',CE_SLOTS.map(ceLogoCard).join('')+ceDesignCard())
+settingsV=function(){const g=grp('gpages','📖','c2','Instruction pages / ہدایات کے صفحات','Pages shown after login / لاگ اِن کے بعد آنے والے صفحے',ceGuideCard())+grp('editor','✏️','c1','Website editor / ویب سائٹ ایڈیٹر','Rename, hide and move buttons in the real app / اصل ایپ میں بٹن کا نام، جگہ اور ہٹانا',ceEditorCard())+grp('theme','🖌️','c2','Website theme / ویب سائٹ تھیم','Pick a full look for the whole site / پوری ویب سائٹ کا ڈیزائن چنیں',ceThemeCard())+grp('design','🎨','c1','Website design / ویب سائٹ ڈیزائن','Logos, buttons, colours, texts / لوگو، بٹن، رنگ، تحریر',CE_SLOTS.map(ceLogoCard).join('')+ceDesignCard())
  +grp('wdopt','💸','c0','Withdrawal options / ودڈرا کے خانے','Amounts and fees users can pick / صارف کے لیے رقم اور فیس',ceTiersCard());
  const m='<div class="card"><button class="o" onclick="sb.auth.signOut()',h=_sv5();return h.includes(m)?h.replace(m,g+m):h+g};
 function ceAdminLogo(){try{const u=ceUrl(sv('logo_admin').text_value||''),i=document.querySelector('.ah img');if(i){if(u){i.style.display='';i.src=u}}}catch(e){}}
@@ -422,11 +422,17 @@ const CE_HELP={
  'reset all edits':'ایڈیٹر کی ساری ترمیمیں ختم کر کے بٹن اصل حالت میں لائیں۔',
  'reset':'ڈیزائن کی تبدیلیاں ختم کر کے تھیم کا اصل انداز لائیں۔',
  'open editor':'اصل ایپ کھلتی ہے۔ بٹن دبا کر نام بدلیں، ہٹائیں، جگہ بدلیں یا نیا بٹن بنائیں۔',
+ '+ add page':'ہدایات کا نیا صفحہ جوڑیں۔ ہر صفحے پر عنوان، متن اور تصویر ڈال سکتے ہیں۔',
+ 'save pages':'سارے ہدایتی صفحات محفوظ کریں۔ لاگ اِن کے بعد صارفین کو یہی نظر آئیں گے۔',
+ 'remove picture':'اس صفحے سے تصویر ہٹائیں۔',
+ 'move up':'اس صفحے کو اوپر لے جائیں۔',
+ 'move down':'اس صفحے کو نیچے لے جائیں۔',
+ 'delete page':'یہ صفحہ مٹا دیں۔',
  'view screenshot':'صارف کا بھیجا ہوا ثبوت بڑا کر کے دیکھیں۔',
  'log out':'ایڈمن پینل سے باہر نکلیں۔',
  'edit':'پیغام کا متن بدلیں۔ بھیجنے کے 15 منٹ تک ممکن ہے۔',
  'delete':'یہ پیغام مٹا دیں۔',
- 'attach picture or video':'چیٹ میں تصویر یا ویڈیو بھیجیں۔',
+ 'attach picture':'چیٹ میں تصویر بھیجیں۔',
  'record voice message':'آواز ریکارڈ کر کے بھیجیں۔'
 };
 const CE_HELP_KEYS=Object.keys(CE_HELP).sort((a,b)=>b.length-a.length);
@@ -443,3 +449,24 @@ function ceHelpBtn(){const b=document.getElementById('uhb');if(b){const on=local
  const _d7=draw;draw=function(){_d7.apply(this,arguments);ceHelp()};
  if(window.MutationObserver){let q=0;new MutationObserver(()=>{if(q||localStorage.getItem('adm_help')!=='1')return;q=1;requestAnimationFrame(()=>{q=0;ceHelp()})}).observe(document.body,{childList:true,subtree:true})}
  ceHelp()}
+
+/* ===== Instruction pages (shown after login): any number of pages, each with text and a picture ===== */
+function ceGpRow(p){p=p||{};return `<div class="card gpg" data-img="${esc(p.i||'')}"><div class="row" style="flex-wrap:nowrap"><b style="flex:1">Page / صفحہ <span class="gpn"></span></b><button class="o" onclick="ceGpMove(this,-1)" aria-label="Move up">▲</button><button class="o" onclick="ceGpMove(this,1)" aria-label="Move down">▼</button><button class="no" onclick="ceGpDel(this)" aria-label="Delete page">🗑</button></div>
+<label>Title (English)</label><input class="te" maxlength="80" value="${esc(p.te||'')}">
+<label>عنوان (اردو)</label><input class="tu" dir="rtl" maxlength="80" value="${esc(p.tu||'')}">
+<label>Text (English)</label><textarea class="xe" rows="4" maxlength="900">${esc(p.xe||'')}</textarea>
+<label>متن (اردو)</label><textarea class="xu" dir="rtl" rows="4" maxlength="900">${esc(p.xu||'')}</textarea>
+<label>Picture / تصویر</label><div class="lgs"><img class="pv gpi" alt="" ${p.i?'src="'+esc(ceUrl(p.i))+'"':'style="display:none"'}><div style="flex:1;min-width:150px"><input type="file" accept="image/*" onchange="ceGpUp(this)"><div style="margin-top:6px">${B('o','Remove picture / تصویر ہٹائیں','ceGpRm(this)')}</div></div></div></div>`}
+function ceGpNum(){document.querySelectorAll('#gp_rows .gpg').forEach((r,i)=>{r.querySelector('.gpn').textContent=i+1})}
+function ceGuideCard(){let a=ceJson('guide_pages',[]);if(!Array.isArray(a))a=[];
+ return `<div class="hlp mute">These pages appear one by one after a user logs in, with Next and Back buttons. Add as many pages as you like, each with a title, text and a picture. If there are no pages here, the old text guide is used. / لاگ اِن کے بعد یہ صفحے ایک ایک کر کے آتے ہیں۔ جتنے چاہیں صفحے بنائیں۔ کوئی صفحہ نہ ہو تو پرانی تحریر والی ہدایات چلتی ہیں۔</div><div id="gp_rows">${a.map(ceGpRow).join('')}</div><div class="row" style="justify-content:flex-start;margin-top:10px">${B('o','+ Add page / صفحہ بڑھائیں','ceGpAdd()')}${B('ok','Save pages / صفحات محفوظ کریں','ceSaveGp()')}</div>`}
+function ceGpAdd(){$('gp_rows').insertAdjacentHTML('beforeend',ceGpRow({}));ceGpNum();const l=$('gp_rows').lastElementChild;if(l)l.scrollIntoView({block:'center'})}
+function ceGpDel(b){const r=b.closest('.gpg');if(r){r.remove();ceGpNum()}}
+function ceGpMove(b,d){const r=b.closest('.gpg'),o=d<0?r.previousElementSibling:r.nextElementSibling;if(!o)return;if(d<0)o.before(r);else o.after(r);ceGpNum()}
+function ceGpRm(b){const r=b.closest('.gpg');r.dataset.img='';const i=r.querySelector('.gpi');i.style.display='none';i.removeAttribute('src')}
+async function ceGpUp(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=inp.closest('.gpg');
+ try{const{data:{session}}=await sb.auth.getSession(),path=session.user.id+'/gp_'+Date.now()+'.png',up=await sb.storage.from('logos').upload(path,await cePng(f,900),{contentType:'image/png'});if(up.error){toast(up.error.message);return}
+  r.dataset.img=path;const i=r.querySelector('.gpi');i.src=ceUrl(path);i.style.display='';toast('Picture added / تصویر لگ گئی')}catch(e){toast(e.message||'Upload failed')}}
+async function ceSaveGp(){const pages=[...document.querySelectorAll('#gp_rows .gpg')].map(r=>({te:r.querySelector('.te').value.trim(),tu:r.querySelector('.tu').value.trim(),xe:r.querySelector('.xe').value.trim(),xu:r.querySelector('.xu').value.trim(),i:r.dataset.img||''})).filter(p=>p.te||p.tu||p.xe||p.xu||p.i);
+ const j=JSON.stringify(pages);if(j.length>11500){toast('Too much text or too many pages / مواد بہت زیادہ ہے');return}
+ await rpc('set_guide_setting',{p_key:'guide_pages',p_val:j},'Saved / محفوظ ہو گیا ('+pages.length+')')}
