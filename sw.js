@@ -8,3 +8,14 @@ self.addEventListener('fetch',e=>{
  if(r.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('admin.html')||u.pathname.endsWith('admin.js'))return;
  e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res})
   .catch(()=>r.mode==='navigate'?caches.match('offline.html'):caches.match(r).then(m=>m||Response.error())))});
+
+/* ---- Phone push alerts (app band hone par bhi) ---- */
+self.addEventListener('push',e=>{
+ let d={};try{d=e.data?e.data.json():{}}catch(_){d={title:'CrownEarn',body:e.data?e.data.text():''}}
+ e.waitUntil(self.registration.showNotification(d.title||'CrownEarn',{body:d.body||'',icon:'icon-192.png',badge:'icon-96.png',tag:d.tag||undefined,data:{url:d.url||'./'}}));
+});
+self.addEventListener('notificationclick',e=>{
+ e.notification.close();
+ const u=new URL((e.notification.data&&e.notification.data.url)||'./',self.registration.scope).href;
+ e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{for(const c of l){if('focus' in c)return c.focus()}return clients.openWindow(u)}));
+});
