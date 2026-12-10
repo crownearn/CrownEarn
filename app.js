@@ -85,7 +85,7 @@ async function openChangePw(){
  d.onclick=e=>{if(e.target===d)d.remove()};
  d.innerHTML=`<div class="sh" style="width:100%;max-width:360px;border-radius:22px;padding:20px"><div class="row"><div class="hd">${L('Change password','پاس ورڈ بدلیں')}</div><button class="o" style="padding:4px 12px" onclick="$('cpw').remove()" aria-label="Close">✕</button></div>
  <label>${L('Current password','موجودہ پاس ورڈ')}</label>${PWF('opw','Your current password','current-password')}
- <label>${L('New password','نیا پاس ورڈ')}</label>${PWF('npw','6+ characters','new-password')}
+ <label>${L('New password','نیا پاس ورڈ')}</label>${PWF('npw','8+ characters','new-password')}
  <label>${L('Confirm new password','نئے پاس ورڈ کی تصدیق')}</label>${PWF('npw2','Re-enter the new password','new-password')}
  <button class="g w" style="margin-top:14px" onclick="doChangePw()">${L('Update password','پاس ورڈ اپڈیٹ کریں')}</button></div>`;
  document.body.appendChild(d);
@@ -93,7 +93,7 @@ async function openChangePw(){
 async function doChangePw(){
  const op=$('opw').value,p=$('npw').value,p2=$('npw2').value;
  if(!op){toast(L('Enter your current password','اپنا موجودہ پاس ورڈ لکھیں'));return}
- if(p.length<6){toast(L('Password must be at least 6 characters','پاس ورڈ کم از کم 6 حروف کا ہو'));return}
+ if(p.length<8){toast(L('Password must be at least 8 characters','پاس ورڈ کم از کم 8 حروف کا ہو'));return}
  if(p!==p2){toast(L('Passwords do not match','دونوں پاس ورڈ ایک جیسے نہیں ہیں'));return}
  const{error:ve}=await sb.auth.signInWithPassword({email:U.email,password:op});
  if(ve){toast(L('Current password is incorrect','موجودہ پاس ورڈ غلط ہے'));return}
@@ -127,7 +127,7 @@ function fpStep2(d){
  d.innerHTML=`<div class="sh" style="width:100%;max-width:360px;border-radius:22px;padding:20px"><div class="row"><div class="hd">${L('Enter the code','کوڈ درج کریں')}</div><button class="o" style="padding:4px 12px" onclick="$('fpw').remove()" aria-label="Close">\u2715</button></div>
  <div class="mute" style="margin:6px 0 10px">${L('Code sent to','کوڈ بھیجا گیا')} ${esc(fpEmail)}</div>
  <label>${L('6-digit code','6 ہندسوں کا کوڈ')}</label><input id="fpotp" inputmode="numeric" maxlength="6" placeholder="123456">
- <label>${L('New password','نیا پاس ورڈ')}</label>${PWF('fppw1','6+ characters','new-password')}
+ <label>${L('New password','نیا پاس ورڈ')}</label>${PWF('fppw1','8+ characters','new-password')}
  <label>${L('Confirm new password','نئے پاس ورڈ کی تصدیق')}</label>${PWF('fppw2','Re-enter the new password','new-password')}
  <button class="g w" style="margin-top:14px" onclick="fpFinish()">${L('Reset password','پاس ورڈ ری سیٹ کریں')}</button>
  <div class="mute" style="margin-top:10px;text-align:center"><a onclick="fpSendOtp()">${L('Resend code','کوڈ دوبارہ بھیجیں')}</a></div></div>`;
@@ -135,7 +135,7 @@ function fpStep2(d){
 async function fpFinish(){
  const otp=($('fpotp').value||'').trim(),p=$('fppw1').value,p2=$('fppw2').value;
  if(!/^\d{6}$/.test(otp)){toast(L('Enter the 6-digit code','6 ہندسوں کا کوڈ درج کریں'));return}
- if(p.length<6){toast(L('Password must be at least 6 characters','پاس ورڈ کم از کم 6 حروف کا ہو'));return}
+ if(p.length<8){toast(L('Password must be at least 8 characters','پاس ورڈ کم از کم 8 حروف کا ہو'));return}
  if(p!==p2){toast(L('Passwords do not match','دونوں پاس ورڈ ایک جیسے نہیں ہیں'));return}
  const{error:ve}=await sb.auth.verifyOtp({email:fpEmail,token:otp,type:'recovery'});
  if(ve){toast(ve.message);return}
@@ -195,7 +195,7 @@ function payToast(list){if(ptTimer){clearInterval(ptTimer);ptTimer=0}const old=d
  setTimeout(show,1500);ptTimer=setInterval(show,5200)}
 async function proofLoad(){try{const[a,b,c]=await Promise.all([sb.rpc('public_stats'),sb.rpc('recent_payouts'),sb.from('settings').select('text_value').eq('key','proof_list').maybeSingle()]);let pk=[];try{pk=JSON.parse((c&&c.data&&c.data.text_value)||'[]')}catch(x){}const st=Array.isArray(a.data)?a.data[0]:a.data,list=(Array.isArray(pk)&&pk.length)?pk.map(x=>({name:x.n,amt:x.a})):(Array.isArray(b.data)?b.data:[]),e=$('proof');if(!e)return;const n=st&&+st.paid_count||0,tot=st&&Math.round(+st.paid_total)||0;if(!n&&!list.length)return;
  e.innerHTML=(n?`<div class="proof"><span class="vseal" title="${L('Verified from our records','ہمارے ریکارڈ سے تصدیق شدہ')}">✓ ${L('Verified','تصدیق شدہ')}</span> ${L(`<b>${n}</b> withdrawals paid · PKR <b>${tot}</b> sent to members`,`<b>${n}</b> ودڈرا ادا ہوئے، کل <b>${tot}</b> روپے ممبرز کو بھیجے گئے`)}</div>`:'')+`<div class="paywith"><span>Withdraw to</span>${PL.JazzCash}${PL.Easypaisa}</div>`;payToast(list)}catch(e){}}
-function auth(){$('nav').innerHTML='';$('app').innerHTML=`<div class="card" style="text-align:center;margin-top:30px">${mascot(96,'login')}<div class="hd" style="font-size:30px">CrownEarn</div><div class="mute">Complete tasks. Earn rewards. Withdraw to PKR.</div><div style="text-align:start">${mode==='signup'?`<label>Your name</label><input id="nm" placeholder="Name"><label>Referral code (optional)</label><input id="rf" value="${esc(REF)}" placeholder="Optional">`:''}<label>Email</label><input id="em" type="email" placeholder="you@email.com" autocomplete="email"><label>Password</label>${PWF('pw','6+ characters',mode==='signup'?'new-password':'current-password')}${mode==='signup'?'<label>Confirm password</label>'+PWF('pw2','Re-enter your password','new-password'):'<div style="text-align:end;margin-top:6px"><a onclick="openForgotPw()" style="font-size:13px;color:var(--pri)">'+L('Forgot password?','پاس ورڈ بھول گئے؟')+'</a></div>'}</div><button class="g w" style="margin-top:16px" onclick="doAuth()">${mode==='signup'?'Create account':'Log in'}</button><p class="mute" style="margin-top:12px">${mode==='signup'?'Already have an account?':'New here?'} <a href="#" onclick="mode='${mode==='signup'?'login':'signup'}';auth();return false" style="color:var(--pri);font-weight:700">${mode==='signup'?'Log in':'Create account'}</a></p><div id="proof"></div></div>`;proofLoad();googleBtn()}
+function auth(){$('nav').innerHTML='';$('app').innerHTML=`<div class="card" style="text-align:center;margin-top:30px">${mascot(96,'login')}<div class="hd" style="font-size:30px">CrownEarn</div><div class="mute">Complete tasks. Earn rewards. Withdraw to PKR.</div><div style="text-align:start">${mode==='signup'?`<label>Your name</label><input id="nm" placeholder="Name"><label>Referral code (optional)</label><input id="rf" value="${esc(REF)}" placeholder="Optional">`:''}<label>Email</label><input id="em" type="email" placeholder="you@email.com" autocomplete="email"><label>Password</label>${PWF('pw',mode==='signup'?'8+ characters':'Password',mode==='signup'?'new-password':'current-password')}${mode==='signup'?'<label>Confirm password</label>'+PWF('pw2','Re-enter your password','new-password'):'<div style="text-align:end;margin-top:6px"><a onclick="openForgotPw()" style="font-size:13px;color:var(--pri)">'+L('Forgot password?','پاس ورڈ بھول گئے؟')+'</a></div>'}</div><button class="g w" style="margin-top:16px" onclick="doAuth()">${mode==='signup'?'Create account':'Log in'}</button><p class="mute" style="margin-top:12px">${mode==='signup'?'Already have an account?':'New here?'} <a href="#" onclick="mode='${mode==='signup'?'login':'signup'}';auth();return false" style="color:var(--pri);font-weight:700">${mode==='signup'?'Log in':'Create account'}</a></p><div id="proof"></div></div>`;proofLoad();googleBtn()}
 const GSVG='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 async function googleBtn(){try{const{data}=await sb.from('settings').select('value').eq('key','google_login').maybeSingle();if(!data||+data.value!==1)return;const b=document.querySelector('#app button.g.w');if(!b||document.getElementById('gb'))return;b.insertAdjacentHTML('afterend','<div id="gb"><div class="orsep"><span>'+L('or','یا')+'</span></div><button type="button" class="gbtn" onclick="googleLogin()">'+GSVG+'<span>'+L('Continue with Google','گوگل کے ساتھ جاری رکھیں')+'</span></button></div>')}catch(e){}}
 async function googleLogin(){try{if(mode==='signup'&&REF)localStorage.setItem('ce_ref',REF)}catch(e){}const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast(error.message)}
@@ -203,6 +203,7 @@ async function applyRef(){try{const r=localStorage.getItem('ce_ref');if(r){local
 async function doAuth(){const em=$('em').value.trim(),pw=$('pw').value;
  if(!em||pw.length<6){toast('Enter your email and a password of 6+ characters');return}
  if(mode==='signup'){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Enter a valid email');return}
+  if(pw.length<8){toast(L('Password must be at least 8 characters','پاس ورڈ کم از کم 8 حروف کا ہو'));return}
   if(pw!==$('pw2').value){toast('Passwords do not match');return}
   const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:($('nm').value.trim()||'Friend').slice(0,40),ref:($('rf').value||'').trim(),dev:devId()}}});
   if(error){toast(error.message);return}
@@ -246,7 +247,11 @@ function createView(){const mine=D.tasks.filter(t=>t.owner===U.id),ids=new Set(m
 <div class="two"><div><label>Price per task (PKR)</label><input id="pr" inputmode="numeric" value="5" oninput="calc()"></div><div><label>Number of people</label><input id="nw" inputmode="numeric" value="20" oninput="calc()"></div></div>
 <div class="sum" id="sm">Total cost: <b>PKR 100</b></div><button class="g w" style="margin-top:14px" onclick="mk()">Create task</button></div>
 ${rev.length?`<div class="sec">Proofs to review</div>${rev.map(s=>{const t=mine.find(x=>x.id===s.task_id);return `<div class="card"><b>${esc(t.title)}</b><div class="mute" style="word-break:break-all">Proof: ${esc(s.proof)}</div><div class="two" style="margin-top:10px"><button onclick="rv(${s.id},true)">Approve</button><button class="o" onclick="rv(${s.id},false)">Reject</button></div></div>`}).join('')}`:''}
-${mine.length?`<div class="sec">My tasks</div>${mine.map(m=>`<div class="card"><div class="row"><b>${esc(m.title)}</b><span class="tag">${esc(m.kind)}</span></div><div class="mute">PKR ${m.price_pkr} per task · ${m.slots} people · ${ST[m.status]}</div><div class="pb" style="background:var(--soft);height:12px"><i style="width:${m.done_count/m.slots*100}%"></i></div><div class="mute">${m.done_count} / ${m.slots} done</div></div>`).join('')}`:''}`}
+${mine.length?`<div class="sec">My tasks</div>${mine.map(m=>`<div class="card"><div class="row"><b>${esc(m.title)}</b><span class="tag">${esc(m.kind)}</span></div><div class="mute">PKR ${m.price_pkr} per task · ${m.slots} people · ${ST[m.status]}</div><div class="pb" style="background:var(--soft);height:12px"><i style="width:${m.done_count/m.slots*100}%"></i></div><div class="mute">${m.done_count} / ${m.slots} done</div>${m.status==='live'&&m.done_count<m.slots?`<button class="o" style="margin-top:10px" onclick="closeMine(${m.id})">${L('Close task & refund','ٹاسک بند کریں اور رقم واپس لیں')}</button>`:''}</div>`).join('')}`:''}`}
+const closeMine=async id=>{const m=D.tasks.find(x=>x.id===id);if(!m)return;const left=m.slots-m.done_count;
+ if(!await uiConfirm(L('Close this task?','یہ ٹاسک بند کریں؟'),L(`The ${left} unused spots will be refunded: PKR ${m.price_pkr*left} back to your task credit.`,`باقی ${left} جگہوں کے PKR ${m.price_pkr*left} آپ کے ٹاسک کریڈٹ میں واپس آ جائیں گے۔`),L('Close & refund','بند کریں اور رقم لیں'),true))return;
+ const{data,error}=await sb.rpc('owner_close_task',{p_id:id});if(error){toast(error.message);return}
+ await load();toast(L(`Task closed. PKR ${data} refunded.`,`ٹاسک بند ہو گیا۔ PKR ${data} واپس مل گئے۔`))};
 const rv=async(id,ok)=>{if(await rpc('review_submission',{p_id:id,p_ok:ok}))toast(ok?'Approved. Points sent to the user.':'Rejected.')};
 async function claim(){const b=document.querySelector('.days+button');if(b)b.disabled=true;
  const{data,error}=await sb.rpc('claim_bonus');if(error){toast(error.message);if(b)b.disabled=false;return}await load();win('Daily bonus claimed 🎁','+'+data+' points · keep your streak going!')}
@@ -717,7 +722,7 @@ if(app&&window.MutationObserver)new MutationObserver(()=>{if(q)return;q=1;reques
 const _openHelpChat=openHelp;
 openHelp=function(){if(arguments.length||$('hp')||$('gdp'))return _openHelpChat.apply(this,arguments);openGuide()};
 (function w(){if(!window.LangAdd)return setTimeout(w,60);LangAdd({'How to use CrownEarn':'کراؤن ارن کیسے استعمال کریں','Chat with Customer Service':'کسٹمر سروس سے چیٹ کریں'})})();
-(function w2(){if(!window.LangAdd)return setTimeout(w2,60);LangAdd({'6+ characters':'کم از کم 6 حروف','Proof':'ثبوت','Close':'بند کریں','Skip':'چھوڑیں','Verified':'تصدیق شدہ','Verified from our records':'ہمارے ریکارڈ سے تصدیق شدہ','Customer service':'کسٹمر سروس','Language':'زبان','Notifications':'نوٹیفکیشن','Hide':'چھپائیں','Help and support':'مدد اور سپورٹ','Invite friends':'دوستوں کو بلائیں','Join now':'ابھی شامل ہوں','Something went wrong.':'کچھ غلط ہو گیا۔','Could not load your account.':'آپ کا اکاؤنٹ لوڈ نہیں ہو سکا۔','Cannot reach the database.':'ڈیٹا بیس سے رابطہ نہیں ہو سکا۔','Forgot password?':'پاس ورڈ بھول گئے؟','withdrawals paid':'ودڈرا ادا ہو چکے','sent to members':'ممبرز کو بھیجے گئے','Withdraw to':'ادائیگی یہاں ملے گی'})})();
+(function w2(){if(!window.LangAdd)return setTimeout(w2,60);LangAdd({'6+ characters':'کم از کم 6 حروف','8+ characters':'کم از کم 8 حروف','Proof':'ثبوت','Close':'بند کریں','Skip':'چھوڑیں','Verified':'تصدیق شدہ','Verified from our records':'ہمارے ریکارڈ سے تصدیق شدہ','Customer service':'کسٹمر سروس','Language':'زبان','Notifications':'نوٹیفکیشن','Hide':'چھپائیں','Help and support':'مدد اور سپورٹ','Invite friends':'دوستوں کو بلائیں','Join now':'ابھی شامل ہوں','Something went wrong.':'کچھ غلط ہو گیا۔','Could not load your account.':'آپ کا اکاؤنٹ لوڈ نہیں ہو سکا۔','Cannot reach the database.':'ڈیٹا بیس سے رابطہ نہیں ہو سکا۔','Forgot password?':'پاس ورڈ بھول گئے؟','withdrawals paid':'ودڈرا ادا ہو چکے','sent to members':'ممبرز کو بھیجے گئے','Withdraw to':'ادائیگی یہاں ملے گی'})})();
 
 /* ===== CrownEarn v21: admin-controlled logos, design, texts and withdrawal options ===== */
 (function(){
