@@ -41,7 +41,7 @@ let U=null,P=null,D={cfg:{},refs:[]},tab='home',M='JazzCash',T='App install',mod
 const rate=()=>+(D.cfg.pkr_per_point??0.01),rs=p=>Math.round(p*rate()),MINW=()=>{const t=window.CE&&CE.tiers&&CE.tiers.length?CE.tiers.filter(x=>+x.a>0):[];return t.length?Math.min(...t.map(x=>Math.ceil(((+x.a||0)+(+x.f||0))/rate()))):(D.cfg.min_withdraw_points||1000)};
 const ICON={'App install':'📲','Sign up':'📝','Survey':'📋','Other':'⭐'};
 const KIND={daily_bonus:'Daily bonus',task_reward:'Task reward',deposit:'Deposit',withdraw_request:'Withdrawal',withdraw_refund:'Withdrawal refund',task_created:'Task created',task_refund:'Task refund',referral:'Friend commission',referral_bonus:'Friend bonus'};
-const mascotSvg=s=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" class="mas" aria-hidden="true"><path d="M14 72L8 30l24 20 18-30 18 30 24-20-6 42z" fill="#f3c969" stroke="#c9962a" stroke-width="4" stroke-linejoin="round"/><rect x="14" y="76" width="72" height="12" rx="5" fill="#e3a93a" stroke="#c9962a" stroke-width="4"/><circle cx="8" cy="30" r="6" fill="#9be0ff"/><circle cx="50" cy="20" r="7" fill="#5b8dff"/><circle cx="92" cy="30" r="6" fill="#9be0ff"/><circle cx="50" cy="58" r="7" fill="#8a5cff"/><circle cx="30" cy="62" r="4" fill="#5b8dff"/><circle cx="70" cy="62" r="4" fill="#5b8dff"/></svg>`;
+const mascotSvg=s=>`<img src="logo-mark.svg?v=13" width="${s}" height="${s}" class="mas" alt="" style="object-fit:contain">`;
 const mascot=(s,k)=>{const u=window.CE&&CE.logo?CE.logo(k||'main'):'';return u?`<img src="${esc(u)}" width="${s}" height="${s}" class="mas" alt="" style="object-fit:contain;border-radius:22%">`:mascotSvg(s)};
 function toast(m){
  const bad=/error|not enough|invalid|cannot|can't|fail|reject|already|wrong|must|blocked|please enter|enter a|do not match/i.test(m);
@@ -115,34 +115,46 @@ function fpStep1(d){
  <label>${L('Email','ای میل')}</label><input id="fpem" type="email" placeholder="you@email.com" value="${esc(($('em')&&$('em').value)||'')}">
  <button class="g w" style="margin-top:14px" onclick="fpSendOtp()">${L('Send code','کوڈ بھیجیں')}</button></div>`;
 }
-async function fpSendOtp(){
- const em=($('fpem').value||'').trim();
+let fpBusy=false,fpLast=0;
+async function fpSendOtp(resend){
+ if(fpBusy)return;
+ const inp=$('fpem'),em=resend===true?(fpEmail||''):((inp&&inp.value)||fpEmail||'').trim();
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast(L('Enter a valid email','درست ای میل لکھیں'));return}
- const{error}=await sb.auth.resetPasswordForEmail(em);
- if(error){toast(error.message);return}
- fpEmail=em;const d=$('fpw');if(d)fpStep2(d);
- toast(L('Code sent. Check your email.','کوڈ بھیج دیا گیا۔ اپنی ای میل دیکھیں۔'));
+ const wait=60-Math.floor((Date.now()-fpLast)/1000);
+ if(resend===true&&wait>0){toast(L('Please wait '+wait+' seconds before asking for a new code','نیا کوڈ مانگنے سے پہلے '+wait+' سیکنڈ رکیں'));return}
+ fpBusy=true;
+ try{
+  const{error}=await sb.auth.resetPasswordForEmail(em);
+  if(error){toast(/rate|limit|seconds/i.test(error.message)?L('Too many requests. Please wait a few minutes and try again.','بہت زیادہ درخواستیں ہو گئیں۔ چند منٹ بعد دوبارہ کوشش کریں۔'):error.message);return}
+  fpEmail=em;fpLast=Date.now();const d=$('fpw');if(d&&!$('fpotp'))fpStep2(d);
+  toast(L('Code sent. Check your email (and Spam).','کوڈ بھیج دیا گیا۔ اپنی ای میل (اور اسپیم) دیکھیں۔'));
+ }finally{fpBusy=false}
 }
 function fpStep2(d){
  d.innerHTML=`<div class="sh" style="width:100%;max-width:360px;border-radius:22px;padding:20px"><div class="row"><div class="hd">${L('Enter the code','کوڈ درج کریں')}</div><button class="o" style="padding:4px 12px" onclick="$('fpw').remove()" aria-label="Close">\u2715</button></div>
  <div class="mute" style="margin:6px 0 10px">${L('Code sent to','کوڈ بھیجا گیا')} ${esc(fpEmail)}</div>
- <label>${L('6-digit code','6 ہندسوں کا کوڈ')}</label><input id="fpotp" inputmode="numeric" maxlength="6" placeholder="123456">
+ <label>${L('Code from your email','ای میل میں آیا کوڈ')}</label><input id="fpotp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" style="letter-spacing:6px;font-size:20px;text-align:center">
  <label>${L('New password','نیا پاس ورڈ')}</label>${PWF('fppw1','8+ characters','new-password')}
  <label>${L('Confirm new password','نئے پاس ورڈ کی تصدیق')}</label>${PWF('fppw2','Re-enter the new password','new-password')}
  <button class="g w" style="margin-top:14px" onclick="fpFinish()">${L('Reset password','پاس ورڈ ری سیٹ کریں')}</button>
- <div class="mute" style="margin-top:10px;text-align:center"><a onclick="fpSendOtp()">${L('Resend code','کوڈ دوبارہ بھیجیں')}</a></div></div>`;
+ <div class="mute" style="margin-top:10px;text-align:center"><a onclick="fpSendOtp(true)">${L('Resend code','کوڈ دوبارہ بھیجیں')}</a></div></div>`;
 }
 async function fpFinish(){
- const otp=($('fpotp').value||'').trim(),p=$('fppw1').value,p2=$('fppw2').value;
- if(!/^\d{6}$/.test(otp)){toast(L('Enter the 6-digit code','6 ہندسوں کا کوڈ درج کریں'));return}
+ if(fpBusy)return;
+ const otp=($('fpotp').value||'').replace(/\s/g,''),p=$('fppw1').value,p2=$('fppw2').value;
+ if(!/^\d{6,10}$/.test(otp)){toast(L('Enter the code from your email','ای میل میں آیا کوڈ درج کریں'));return}
  if(p.length<8){toast(L('Password must be at least 8 characters','پاس ورڈ کم از کم 8 حروف کا ہو'));return}
  if(p!==p2){toast(L('Passwords do not match','دونوں پاس ورڈ ایک جیسے نہیں ہیں'));return}
- const{error:ve}=await sb.auth.verifyOtp({email:fpEmail,token:otp,type:'recovery'});
- if(ve){toast(ve.message);return}
- const{error}=await sb.auth.updateUser({password:p});
- if(error){toast(error.message);return}
- if($('fpw'))$('fpw').remove();
- toast(L('Password reset. You can log in now.','پاس ورڈ ری سیٹ ہو گیا۔ اب لاگ اِن کریں۔'));
+ fpBusy=true;
+ try{
+  const{error:ve}=await sb.auth.verifyOtp({email:fpEmail,token:otp,type:'recovery'});
+  if(ve){toast(/expired|invalid/i.test(ve.message)?L('Wrong or expired code. Check the newest email or ask for a new code.','کوڈ غلط ہے یا ختم ہو چکا۔ تازہ ترین ای میل دیکھیں یا نیا کوڈ منگوائیں۔'):ve.message);return}
+  const{error}=await sb.auth.updateUser({password:p});
+  if(error){toast(error.message);return}
+  if($('fpw'))$('fpw').remove();
+  try{window.SFX&&SFX.play('success')}catch(e){}
+  toast(L('Password changed ✅','پاس ورڈ بدل گیا ✅'));
+ }finally{fpBusy=false}
 }
 
 function togglePw(id,b){const i=$(id),s=i.type==='password';i.type=s?'text':'password';b.innerHTML=s?EYE0:EYE;b.setAttribute('aria-label',s?'Hide password':'Show password')}
@@ -223,7 +235,7 @@ function homeView(){const today=new Date().toISOString().slice(0,10),yest=new Da
  const cl=P.last_claim===today,alive=cl||P.last_claim===yest,n=cl?P.streak:(alive?P.streak+1:1),filled=cl?((n-1)%7+1):((n-1)%7),bonus=n%7===0?200:(D.cfg.daily_bonus||50);
  const left=Math.max(0,MINW()-P.points),pct=Math.min(100,P.points/MINW()*100),av=avail();
  const days=[...Array(7)].map((_,i)=>`<b class="${i<filled?'d':(i===filled&&!cl?'t':'')}">${i<filled?'✔':(i===6?'🎁':i+1)}</b>`).join('');
- return `<div class="top"><div><div class="brand" aria-label="CrownEarn"><i class="lg"><img src="logo-mark.svg?v=11" alt="" width="40" height="46"></i><span class="bn">CrownEarn</span></div><div class="hd">Hello, ${esc(P.name)} 👋</div><div class="mute">How much will you earn today?</div></div><span class="chip">🪙 ${P.points}</span></div>
+ return `<div class="top"><div><div class="brand" aria-label="CrownEarn"><i class="lg"><img src="logo-mark.svg?v=13" alt="" width="40" height="43"></i><span class="bn">CrownEarn</span></div><div class="hd">Hello, ${esc(P.name)} 👋</div><div class="mute">How much will you earn today?</div></div><span class="chip">🪙 ${P.points}</span></div>
 <div class="hero"><div class="hr"><div><small>Your earnings</small><div class="big"><span style="font-size:20px">PKR </span><span id="cnt">0</span></div></div>${mascot(92)}</div><div class="pb"><i style="width:${pct}%"></i></div><div class="bub">${left>0?`CrownEarn says: Great job! Only ${left} points left to withdraw 💪`:'CrownEarn says: Wow! You can withdraw now 🎉'}</div></div>
 <div class="card"><div class="row"><b>Daily bonus 🎁</b><span class="tag">${alive?P.streak:0}-day streak 🔥</span></div><div class="days">${days}</div><button class="${cl?'o':'g'} w" ${cl?'disabled':''} onclick="claim()">${cl?'Come back tomorrow':'Claim daily bonus +'+bonus}</button></div>
 <div class="qa"><button onclick="go('wallet')"><span class="ib"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>Withdraw</button><button onclick="go('refer')"><span class="ib"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14c2 .8 3 2.8 3 6"/></svg></span>Referral</button><button onclick="window.LuckyDraw&&LuckyDraw.open()"><span class="ib"><svg viewBox="0 0 24 24"><path d="M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9c-3 0-4-4-1-4 2 0 1 4 1 4zm0 0c3 0 4-4 1-4-2 0-1 4-1 4z"/></svg></span>Lucky Draw</button></div>
