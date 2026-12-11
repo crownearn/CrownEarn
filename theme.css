@@ -245,3 +245,28 @@ html #app .mc .two button.g,html #app .mc .two button.g:not([class]){color:#2a1d
 .how[open] summary:after{content:" ▴"}
 .how .hw{margin-top:8px;font-size:14px;line-height:1.6;white-space:pre-wrap;color:var(--ink)}
 .how .hx{display:block;margin-top:10px;max-width:100%;max-height:240px;border-radius:12px;border:1px solid var(--line);cursor:zoom-in}
+
+/* Withdraw amount buttons: price must stay readable in every theme (some themes made it dark-on-dark) */
+.wdt button b{color:var(--ink)!important;font-size:16px;font-weight:800;line-height:1.2}
+.wdt button small{color:var(--mute)!important}
+.wdt button{min-height:58px;transition:transform .12s,background .15s,border-color .15s,box-shadow .15s}
+.wdt button:not(:disabled):active{transform:scale(.95)}
+.wdt button.on{background:var(--pri)!important;border-color:var(--pri)!important;box-shadow:0 8px 20px rgba(0,0,0,.25)!important}
+.wdt button.on b,.wdt button.on small{color:#fff!important}
+
+/* ===== button feel: press, glow, pop (calm, only on important buttons) ===== */
+button{-webkit-tap-highlight-color:transparent}
+button:not(:disabled):active{transform:scale(.96)}
+@keyframes ceGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.13)}}
+@keyframes cePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes cePop{0%{transform:scale(.7);opacity:0}65%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
+#app button.g.w:not(:disabled){animation:ceGlow 2.8s ease-in-out infinite}
+.days+button.g:not(:disabled){animation:cePulse 1.7s ease-in-out infinite}
+.days+button.g:not(:disabled):active{animation:none}
+.win{animation:cePop .38s cubic-bezier(.2,.9,.3,1.15)}
+@media (prefers-reduced-motion:reduce){#app button.g.w:not(:disabled),.days+button.g:not(:disabled),.win{animation:none}}
+
+/* VIP logo in header */
+html .brand i.lg{width:40px!important;height:46px!important;border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important;clip-path:none!important;filter:drop-shadow(0 3px 8px rgba(255,190,60,.35));display:block}
+html .brand i.lg img{width:100%;height:100%;object-fit:contain;display:block}
+html .brand{gap:9px}
