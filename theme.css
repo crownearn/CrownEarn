@@ -270,3 +270,15 @@ button:not(:disabled):active{transform:scale(.96)}
 html .brand i.lg{width:40px!important;height:46px!important;border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important;clip-path:none!important;filter:drop-shadow(0 3px 8px rgba(255,190,60,.35));display:block}
 html .brand i.lg img{width:100%;height:100%;object-fit:contain;display:block}
 html .brand{gap:9px}
+
+/* sheet close X + settings sound switch */
+.sh{position:relative}
+.sh>.xcl{position:sticky;top:6px;z-index:5;float:right;margin:-8px -6px -34px 0;width:34px;height:34px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line,rgba(255,255,255,.2));background:rgba(127,127,170,.22);color:var(--ink);font-size:15px;line-height:1;box-shadow:none}
+html[dir=rtl] .sh>.xcl,[dir=rtl] .sh>.xcl{float:left;margin:-8px 0 -34px -6px}
+.sh>.xcl:active{transform:scale(.9)}
+.sh>.hd{padding-inline-end:40px}
+.ce-snd{user-select:none}
+.ce-sw{flex:none;width:46px;height:28px;border-radius:99px;background:rgba(127,127,170,.4);position:relative;transition:background .2s}
+.ce-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .2s}
+.ce-sw.on{background:linear-gradient(135deg,#22c55e,#16a34a)}
+.ce-sw.on i{transform:translateX(18px)}

@@ -65,6 +65,13 @@
         '<span class="ce-tx"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' +
         '<span class="ce-ch">›</span></button>';
     }
+    function soundRow(u) {
+      var on = !(window.SFX && !SFX.isOn());
+      return '<div class="ce-row ce-snd" role="switch" tabindex="0" aria-checked="' + on + '" style="--c1:#ec4899;--c2:#f59e0b" onclick="window.SFX&&SFX.toggle();var o=window.SFX?SFX.isOn():false;this.setAttribute(\'aria-checked\',o);this.querySelector(\'.ce-sw\').classList.toggle(\'on\',o)">' +
+        '<span class="ce-ic"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>' +
+        '<span class="ce-tx"><b>' + (u ? 'آواز اور وائبریشن' : 'Sound & vibration') + '</b><small>' + (u ? 'انعام، لکی ڈرا اور نوٹیفکیشن کی آواز' : 'Prize, lucky draw and alert sounds') + '</small></span>' +
+        '<span class="ce-sw' + (on ? ' on' : '') + '"><i></i></span></div>';
+    }
     function openSettings() {
       var u = isUr();
       var who = '';
@@ -73,12 +80,13 @@
       } catch (e) { }
       var h = '<div class="ce-set">' +
         row(I.globe, '#3b82f6', '#22d3ee', u ? 'زبان' : 'Language', u ? 'Switch to English' : 'اردو میں تبدیل کریں', "Lang.toggle()") +
+        soundRow(u) +
         row(I.lock, '#7c4dff', '#c77dff', u ? 'پاس ورڈ بدلیں' : 'Change password', '', "closeW();openChangePw()") +
         row(I.bell, '#f59e0b', '#fbbf24', u ? 'فون الرٹ' : 'Phone alerts', u ? 'الرٹ آن یا بند کریں' : 'Turn alerts on or off', "closeW();window.Notify&&Notify.open()") +
         ((window.CE && CE.bip) ? row(I.down, '#12994a', '#2fd08a', u ? 'ایپ انسٹال کریں' : 'Install app', u ? 'ہوم اسکرین پر لگائیں' : 'Add to your home screen', "closeW();CE.install()") : '') +
         row(I.out, '#e11d48', '#fb7185', u ? 'لاگ آؤٹ' : 'Log out', '', "closeW();logout()", 'ce-danger') +
         '</div>';
-      sheet(u ? 'سیٹنگز' : 'Settings', who, h, u ? 'بند کریں' : 'Close', 'closeW()');
+      sheet(u ? 'سیٹنگز' : 'Settings', who, h, '', '');
     }
     function install() { window.openAcct = openSettings; }
     install();
@@ -253,4 +261,18 @@
     }).observe(document.body, { childList: true, subtree: true });
     swapIcon(document.body);
   } catch (e) { try { console.warn('ui-patch', e); } catch (x) { } }
+})();
+/* Close (X) button in the corner of every bottom sheet */
+(function(){
+  function addX(sh){
+    if(!sh||sh.querySelector(':scope>.xcl')||sh.querySelector('button[aria-label="Close"]'))return;
+    var ov=sh.closest('.ov');if(!ov)return;
+    var b=document.createElement('button');b.type='button';b.className='xcl';b.setAttribute('aria-label','Close');b.textContent='\u2715';
+    b.onclick=function(e){e.stopPropagation();if(ov.parentNode&&ov.parentNode.id==='sheet'&&typeof closeW==='function')closeW();else ov.click()};
+    sh.insertBefore(b,sh.firstChild);
+  }
+  function scan(){document.querySelectorAll('.ov>.sh').forEach(addX)}
+  try{new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var x=document.querySelector('.ov>.sh>.xcl');if(x)x.click()}});
+  scan();
 })();

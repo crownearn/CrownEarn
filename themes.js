@@ -3,6 +3,81 @@
    To add a new theme later: copy one block below, change id, names and colours. Nothing else needs to change. */
 (function(){
  const T=[];
+ const LKX={
+  royal:`html body .lk{background:linear-gradient(160deg,#2a1d06,#0e0a03 70%);border:2px solid #d9a936;border-radius:18px;color:#f6e7bd;box-shadow:0 0 0 4px #0e0a03,0 0 0 5px rgba(217,169,54,.6),0 18px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,235,170,.35)}
+html body .lkt b,html body .lkg{background:linear-gradient(90deg,#b8862a,#fff0b8,#d9a936);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.14em;text-transform:uppercase;font-family:'Playfair Display',Georgia,serif}
+html body .lkr{background:#f6e7bd;border-radius:6px;box-shadow:inset 0 0 0 2px #b8862a,0 4px 10px rgba(0,0,0,.5)}
+html body .lkp{color:#f3c969;text-shadow:0 0 16px rgba(243,201,105,.5);font-family:'Playfair Display',Georgia,serif}
+html body .lkb{background:linear-gradient(180deg,#fff0b8,#d9a936 55%,#a8741a);color:#2a1d00;border-radius:8px;box-shadow:0 5px 0 #6b4a0f,0 10px 20px rgba(217,169,54,.3);text-transform:uppercase;letter-spacing:.08em}
+html body .lko{background:transparent;color:#f3c969;border:1px solid rgba(217,169,54,.7);border-radius:8px}
+html body .lkj{background:rgba(217,169,54,.16);color:#f3c969;border:1px solid rgba(217,169,54,.5);border-radius:8px}
+html body .lkimg{border-color:#d9a936;border-radius:8px}html body .lkw{color:#f3c969}`,
+  neon:`html body .lk{background:linear-gradient(135deg,#1a0640,#0a0222 70%);border:2px solid #00e5ff;border-radius:0;clip-path:polygon(0 14px,14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px));box-shadow:inset 0 0 28px rgba(255,43,214,.35)}
+html body .lkt b,html body .lkg{background:linear-gradient(90deg,#00e5ff,#ff2bd6);-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase;letter-spacing:.12em;filter:drop-shadow(0 0 8px rgba(0,229,255,.6))}
+html body .lkr{background:#0a0222;border-radius:0;box-shadow:inset 0 0 0 2px #ff2bd6,0 0 12px rgba(255,43,214,.6)}
+html body .lkp{color:#00e5ff;text-shadow:0 0 18px #00e5ff,0 0 4px #fff}
+html body .lkb{background:linear-gradient(90deg,#00e5ff,#ff2bd6);color:#05010f;border-radius:0;transform:skewX(-10deg);box-shadow:0 0 18px rgba(255,43,214,.7);text-transform:uppercase}
+html body .lko{background:transparent;color:#7df9ff;border:1.5px solid #00e5ff;border-radius:0;transform:skewX(-10deg)}
+html body .lkj{background:rgba(0,229,255,.15);color:#7df9ff;border:1px solid #00e5ff;border-radius:0}
+html body .lkimg{border-color:#ff2bd6;border-radius:0}html body .lkw{color:#7df9ff}`,
+  emerald:`html body .lk{background:linear-gradient(180deg,#0c2a22,#08201a);border:1px solid #1f6e57;border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+html body .lkt b,html body .lkg{background:none;-webkit-text-fill-color:#34d399;color:#34d399}
+html body .lkr{background:#ecfdf5;border-radius:8px;box-shadow:inset 0 0 0 2px #34d399}
+html body .lkp{color:#6ee7b7;text-shadow:none}
+html body .lkb{background:#34d399;color:#03221a;border-radius:10px;box-shadow:none}
+html body .lko{background:transparent;color:#a7f3d0;border:1px solid #1f6e57;border-radius:10px}
+html body .lkj{background:rgba(52,211,153,.16);color:#6ee7b7;border:1px solid #1f6e57;border-radius:10px}
+html body .lkimg{border-color:#34d399;border-radius:10px}html body .lkw{color:#a7f3d0}html body .lk:after{display:none}`,
+  rose:`html body .lk{background:linear-gradient(145deg,#ff6b9a,#ff9a5c);border:0;border-radius:36px;color:#fff;box-shadow:0 16px 36px rgba(255,107,154,.4),inset 0 2px 0 rgba(255,255,255,.4)}
+html body .lkt b,html body .lkg{background:none;-webkit-text-fill-color:#fff;color:#fff;text-shadow:0 2px 0 rgba(160,40,80,.35)}
+html body .lkr{background:#fff;border-radius:99px;box-shadow:inset 0 0 0 3px #ffd0e0,0 4px 10px rgba(160,40,80,.3)}
+html body .lkp{color:#fff;text-shadow:0 3px 0 rgba(160,40,80,.35)}
+html body .lkb{background:#fff;color:#c2255c;border-radius:99px;box-shadow:0 6px 0 rgba(160,40,80,.35)}
+html body .lko{background:rgba(255,255,255,.22);color:#fff;border:0;border-radius:99px}
+html body .lkj{background:rgba(255,255,255,.28);color:#fff;border-radius:99px}
+html body .lkimg{border-color:#fff;border-radius:22px}html body .lkw{color:#fff}`,
+  pearl:`html body .lk{background:linear-gradient(180deg,#ffffff,#eef4ff);border:1px solid #cddcff;border-radius:22px;color:#0f1e46;box-shadow:0 14px 34px rgba(37,99,235,.16)}
+html body .lkt b,html body .lkg{background:linear-gradient(90deg,#2563eb,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+html body .lkr{background:#fff;border-radius:12px;box-shadow:inset 0 0 0 2px #93b4ff,0 4px 10px rgba(37,99,235,.2)}
+html body .lkp{color:#1d4ed8;text-shadow:none}
+html body .lkb{background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;border-radius:14px;box-shadow:0 8px 18px rgba(37,99,235,.35)}
+html body .lko{background:#eaf1ff;color:#1d4ed8;border:1px solid #cddcff;border-radius:14px}
+html body .lkj{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+html body .lkimg{border-color:#93b4ff}html body .lkw{color:#1d4ed8}html body .lk:after{opacity:.6}`,
+  pop:`html body .lk{background:#ffd23f;border:3px solid #111;border-radius:14px;color:#111;box-shadow:6px 6px 0 #111}
+html body .lkt b,html body .lkg{background:none;-webkit-text-fill-color:#111;color:#111;font-weight:900;text-transform:uppercase}
+html body .lkr{background:#fff;border:3px solid #111;border-radius:8px;box-shadow:3px 3px 0 #111}
+html body .lkp{color:#ff3d81;text-shadow:2px 2px 0 #111;-webkit-text-stroke:1px #111}
+html body .lkb{background:#ff5d8f;color:#111;border:3px solid #111;border-radius:10px;box-shadow:4px 4px 0 #111}
+html body .lkb:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #111}
+html body .lko{background:#fff;color:#111;border:3px solid #111;border-radius:10px;box-shadow:3px 3px 0 #111}
+html body .lkj{background:#4ade80;color:#111;border:3px solid #111;border-radius:10px}
+html body .lkimg{border:3px solid #111;border-radius:8px}html body .lkw{color:#111;font-weight:800}html body .lk:after{display:none}`,
+  cosmos:`html body .lk{background:radial-gradient(120% 90% at 50% 0,#6d28d9 0%,#3b0f80 50%,#14052e 100%);border:2px solid transparent;border-radius:26px;background-clip:padding-box;box-shadow:0 0 0 2px #a78bfa,0 0 36px rgba(139,92,246,.6),0 18px 40px rgba(0,0,0,.5)}
+html body .lkt b,html body .lkg{background:linear-gradient(90deg,#c4b5fd,#fff,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+html body .lkr{background:#1a0a3d;border-radius:99px;box-shadow:inset 0 0 0 2px #c4b5fd,0 0 14px rgba(167,139,250,.7)}
+html body .lkp{color:#f0abfc;text-shadow:0 0 22px rgba(240,171,252,.8)}
+html body .lkb{background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;border-radius:99px;box-shadow:0 8px 22px rgba(236,72,153,.5)}
+html body .lko{background:rgba(255,255,255,.1);color:#ddd6fe;border:1px solid rgba(196,181,253,.5);border-radius:99px}
+html body .lkj{background:rgba(167,139,250,.25);color:#ddd6fe;border-radius:99px}
+html body .lkimg{border-color:#c4b5fd;border-radius:50%;height:96px;width:96px}html body .lkw{color:#f0abfc}`,
+  ocean:`html body .lk{background:linear-gradient(160deg,#0e7490,#0b3b5c 70%,#06243b);border:0;border-left:7px solid #22d3ee;border-radius:18px;color:#e6fbff;box-shadow:0 14px 30px rgba(6,36,59,.5)}
+html body .lkt b,html body .lkg{background:linear-gradient(90deg,#a5f3fc,#fff,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+html body .lkr{background:#e6fbff;border-radius:14px 14px 4px 4px;box-shadow:inset 0 0 0 2px #22d3ee}
+html body .lkp{color:#67e8f9;text-shadow:0 0 16px rgba(34,211,238,.6)}
+html body .lkb{background:linear-gradient(180deg,#67e8f9,#0891b2);color:#032b3a;border-radius:99px;box-shadow:0 5px 0 #0e5f78}
+html body .lko{background:rgba(255,255,255,.1);color:#cffafe;border:1px solid rgba(165,243,252,.45);border-radius:99px}
+html body .lkj{background:rgba(34,211,238,.2);color:#a5f3fc;border-radius:99px}
+html body .lkimg{border-color:#22d3ee}html body .lkw{color:#a5f3fc}`,
+  mono:`html body .lk{background:#0d0d0d;border:1px solid #fff;border-radius:2px;color:#f2f2f2;box-shadow:none}
+html body .lkt b,html body .lkg{background:none;-webkit-text-fill-color:#fff;color:#fff;letter-spacing:.2em;text-transform:uppercase;font-size:.8em}
+html body .lkr{background:#f2f2f2;border-radius:0;box-shadow:inset 0 0 0 1px #0d0d0d,0 0 0 1px #fff}
+html body .lkp{color:#fff;text-shadow:none;letter-spacing:.04em}
+html body .lkb{background:#fff;color:#0d0d0d;border-radius:0;box-shadow:none;text-transform:uppercase;letter-spacing:.12em}
+html body .lko{background:transparent;color:#fff;border:1px solid #fff;border-radius:0;text-transform:uppercase;letter-spacing:.1em}
+html body .lkj{background:transparent;color:#fff;border:1px solid #fff;border-radius:0}
+html body .lkimg{border:1px solid #fff;border-radius:0;filter:grayscale(1)}html body .lkw{color:#ccc}html body .lk:after{display:none}`
+ };
  const A=(c,a)=>'rgba('+c+','+a+')';
  /* Builds the full CSS of one theme from its colours */
  const build=p=>{
@@ -27,7 +102,7 @@
   +'.wdt button.on{background:'+A(G,.22)+';border-color:'+p.pri+'}';
   if(p.bt){const PB=['#app .card button:not([class])','#app .mc button:not([class])','#app .wc button:not([class])','#sheet button:not([class])','#app button.g','#sheet button.g','#app button.ok','#sheet button.ok','#app button.no','#sheet button.no','#app button.w:not(.o)','#sheet button.w:not(.o)','.chbar button:not(.gh)','#app a.b:not(.o)','body:not(.adm) nav button.on','body.adm nav button.on'];o+=PB.map(x=>'html '+x).join(',')+'{color:'+p.bt+'}html .qa button{color:var(--ink)}'}
   if(p.fab)o+='html #fab{background:'+p.fab[0]+'!important;color:'+p.fab[1]+'!important;border-color:transparent!important;box-shadow:0 10px 26px '+A(p.fab[2],.45)+'!important}html #fab svg{stroke:'+p.fab[1]+'!important}html #fab svg circle{fill:'+p.fab[1]+'!important}';
-  return o+(p.x||'')};
+  return o+(p.x||'')+(LKX[p.id]||'')};
  const add=p=>T.push(p);
 
 

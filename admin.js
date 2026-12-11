@@ -32,7 +32,18 @@ const NUM={pkr_per_point:'PKR per point (0.01 means PKR 10 per 1000 pts)',fee_pe
 const nm=id=>esc(D.name[id]||'User');
 const B=(c,t,fn)=>`<button class="${c}" onclick="${fn}">${t}</button>`;
 const empty='<div class="mute">Nothing pending</div>';
-async function rpc(n,a,msg){const{error}=await sb.rpc(n,a);if(error){toast(error.message);return}toast(msg||'Done');await load()}
+const RBUSY={};
+const RCONF={
+ review_deposit:a=>a.p_ok?['Approve this deposit?','Task credit will be added to the user.','Approve',false]:['Reject this deposit?','The user will not receive any credit.','Reject',true],
+ review_withdraw:a=>a.p_ok?null:['Reject and refund?','The points go back to the user.','Reject & refund',true],
+ review_submission:a=>a.p_ok?['Approve this proof?','The user will receive the reward points.','Approve',false]:null,
+ review_task:a=>a.p_ok?['Approve this task?','It will go live for all users.','Approve',false]:['Reject this task?','The owner credit is refunded.','Reject',true],
+ admin_close_draw:()=>['Close entries?','No one can join this draw after this.','Close entries',true]
+};
+async function rpc(n,a,msg){const k=n+JSON.stringify(a||{});if(RBUSY[k])return;
+ const c=RCONF[n]&&RCONF[n](a||{});if(c&&!await uiConfirm(c[0],c[1],c[2],c[3]))return;
+ if(RBUSY[k])return;RBUSY[k]=1;
+ try{const{error}=await sb.rpc(n,a);if(error){toast(error.message);return}toast(msg||'Done');await load()}finally{delete RBUSY[k]}}
 async function load(){
  const[pr,dp,wd,tk,sm,st]=await Promise.all([
   sb.from('profiles').select('id,name,points,credit_pkr,is_admin,created_at,flag').order('created_at',{ascending:false}).limit(300),
@@ -183,14 +194,25 @@ function msgsV(){
  return `<div class="row"><h1>Messages</h1>${ids.length?B('no','Clear all chats','clearChat()'):''}</div>`+(ids.map(id=>{const l=by[id],last=l[l.length-1],un=unreadOf(id);return `<div class="card row" onclick="openT('${id}')" style="cursor:pointer"><div><b>${esc(D.name[id]||'User')}</b><div class="mute" style="${un?'font-weight:700;color:var(--ink)':''}">${last.sender==='admin'?'✓ ':''}${prev(last)}</div></div><div style="text-align:right"><div class="mute">${new Date(last.created_at).toLocaleDateString()}</div>${un?`<i class="bdg"></i>`:''}</div></div>`}).join('')||'<div class="mute">No messages yet</div>')}
 function usersV(){return `<h1>Users (${D.users.length})</h1>`+D.users.map(u=>`<div class="card"><div class="row"><div><b>${esc(u.name)}</b> ${u.is_admin?'<span class="tag">admin</span>':''}${BL[u.id]?'<span class="tag" style="background:var(--bad);color:#fff">blocked</span>':''}<div class="mute">${esc(EM[u.id]||'')} · Joined ${new Date(u.created_at).toLocaleDateString()}</div></div><div class="mute" style="text-align:right">${u.points} pts<br>Credit PKR ${u.credit_pkr}</div></div><div style="margin-top:8px">${B('o','Message',`openT('${u.id}')`)} ${u.is_admin?'':BL[u.id]?B('ok','Unblock',`blk('${u.id}',false)`):B('no','Block',`blk('${u.id}',true)`)}</div></div>`).join('')}
 async function saveSH(){await rpc('set_text_setting',{p_key:'support_hours',p_text:$('s_sh').value.trim()},'Saved')}
-async function pub(){const t=$('tt').value.trim(),l=$('lk').value.trim(),p=+$('rp').value,n=+$('sl').value,f=$('lg')&&$('lg').files[0];
+async function pub1(){const t=$('tt').value.trim(),l=$('lk').value.trim(),p=+$('rp').value,n=+$('sl').value,f=$('lg')&&$('lg').files[0];
  if(t.length<5){toast('Enter a title');return}if(!/^https?:\/\/.{4,}/.test(l)){toast('Enter a link starting with https://');return}
  if(!(p>0)||!(n>0)){toast('Enter reward points and number of people');return}
  let logo=null;if(f){const{data:{session}}=await sb.auth.getSession(),path=session.user.id+'/'+Date.now()+'.jpg',up=await sb.storage.from('logos').upload(path,await shrink(f),{contentType:'image/jpeg'});if(up.error){toast(up.error.message);return}logo=path}
  const st=($('st')&&$('st').value.trim())||'',ex=$('ex')&&$('ex').files[0];let exPath=null;if(ex){const{data:{session:s2}}=await sb.auth.getSession(),path=s2.user.id+'/ex_'+Date.now()+'.jpg',up=await sb.storage.from('logos').upload(path,await shrink(ex),{contentType:'image/jpeg'});if(up.error){toast(up.error.message);return}exPath=path}
  const{data:tid,error:pe}=await sb.rpc('admin_add_task',{p_title:t,p_kind:$('kd').value,p_link:l,p_points:p,p_slots:n,p_logo:logo});if(pe){toast(pe.message);return}
  if(st||exPath){const r2=await sb.rpc('set_task_info',{p_id:tid,p_steps:st,p_example:exPath});if(r2.error){toast(r2.error.message);return}}
- toast('Task published');await load()}
+ toast('Task published');await load();return true}
+async function pub(){if(window.PUBBUSY)return;
+ const t=($('tt')||{}).value?$('tt').value.trim():'',l=$('lk')?$('lk').value.trim():'',p=+($('rp')||{}).value,n=+($('sl')||{}).value;
+ if(t.length<5){toast('Enter a title');return}if(!/^https?:\/\/.{4,}/.test(l)){toast('Enter a link starting with https://');return}
+ if(!(p>0)||!(n>0)){toast('Enter reward points and number of people');return}
+ window.PUBBUSY=1;const bt=document.querySelector('button[onclick="pub()"]');
+ try{
+  if(!await uiConfirm('Publish this task?',t+'\nReward: '+p+' points each\nPeople: '+n+'\nTotal: '+(p*n)+' points','Publish'))return;
+  if(bt){bt.disabled=true;bt.dataset.t=bt.textContent;bt.textContent='Publishing...'}
+  const ok=await pub1();
+  if(ok){['tt','lk','st'].forEach(i=>{const e=$(i);if(e)e.value=''})}
+ }finally{window.PUBBUSY=0;const b2=document.querySelector('button[onclick="pub()"]');if(b2){b2.disabled=false;if(b2.dataset.t)b2.textContent=b2.dataset.t}}}
 async function payW(id){const n=prompt('Enter the transaction ID of the payment you sent (the user will see it as a receipt):');if(n===null)return;if(n.trim().length<4){toast('Please enter a valid transaction ID');return}await rpc('review_withdraw',{p_id:id,p_ok:true,p_note:n.trim()},'Marked paid')}
 async function blk(u,b){if(!await uiConfirm(b?'Block this user?':'Unblock this user?',b?'They will not be able to submit tasks, deposit or withdraw.':'They will be able to use the app again.',b?'Block':'Unblock',b))return;await rpc('admin_block',{p_user:u,p_block:b},b?'User blocked':'User unblocked')}
 async function rejW(id){const r=prompt('Reason for rejecting this proof (the user will see it):');if(r===null)return;await rpc('review_submission',{p_id:id,p_ok:false,p_reason:r.trim()||null},'Rejected')}
