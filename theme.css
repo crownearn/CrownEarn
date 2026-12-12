@@ -295,3 +295,11 @@ html .lk{--lkc:#f3c969}
 .lkw{margin-top:12px}
 .brand i.lg{width:40px!important;height:43px!important}
 .lk .lks[style*="bottom"]{bottom:auto!important;top:44%!important}
+
+/* instant tap feedback */
+button,a,[onclick],input,select,textarea,label,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ce-wait{pointer-events:none!important;animation:ceWait .8s ease-in-out infinite!important;cursor:progress}
+@keyframes ceWait{0%,100%{opacity:.95;filter:none}50%{opacity:.6;filter:saturate(.7)}}
+.fpspin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:ceSp .7s linear infinite;vertical-align:-2px;margin-inline-end:6px}
+@keyframes ceSp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ce-wait{animation:none!important;opacity:.7}}

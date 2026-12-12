@@ -586,11 +586,11 @@ async function play(id,btn){
  a.ontimeupdate=()=>{if(!AU)return;mark(a.duration?a.currentTime/a.duration:0);const v=AU.btn&&AU.btn.closest('.chv'),d=v&&v.querySelector('.chvd');if(d)d.textContent=fmt(Math.round(a.currentTime))};
  a.onended=()=>{if(!AU)return;const v=AU.btn&&AU.btn.closest('.chv'),d=v&&v.querySelector('.chvd');AU.btn.innerHTML=PLAY;mark(0);if(d)d.textContent=fmt(m.dur||0);AU=null};
  a.play().catch(()=>{toast('Could not play this message');stopAudio()})}
-const QS={withdraw:['How do I withdraw?','پیسے کیسے نکلوائیں؟'],deposit:['How do I deposit?','ڈیپازٹ کیسے کریں؟'],rejected:['My proof was rejected','میرا ثبوت رد ہو گیا'],referral:['How does referral work?','ریفرل کیسے کام کرتا ہے؟'],agent:['Talk to an agent','ایجنٹ سے بات کریں']};
-const lg=()=>{try{return localStorage.getItem('lang')==='ur'?1:0}catch(e){return 0}};
+const QS={withdraw:['How do I withdraw?'],deposit:['How do I deposit?'],rejected:['My proof was rejected'],referral:['How does referral work?'],agent:['Talk to an agent']};
+const lg=()=>0;
 async function chips(){const q=$c('chq');if(!q)return;q.innerHTML=Object.keys(QS).map(k=>`<button onclick="Chat.faq('${k}')">${QS[k][lg()]}</button>`).join('');
  const h=$c('chh');if(!h)return;try{if(HRS===null){const{data}=await sb.from('settings').select('text_value').eq('key','support_hours').maybeSingle();HRS=(data&&data.text_value)||''}}catch(e){HRS=''}
- if(HRS)h.textContent=(lg()?'⏰ سپورٹ کے اوقات: ':'⏰ Support hours: ')+HRS}
+ if(HRS)h.textContent='⏰ Support hours: '+HRS}
 async function faq(k){if(busy||me!=='user')return;busy=true;const r=await sb.rpc('bot_faq',{p_key:k,p_lang:lg()?'ur':'en'});busy=false;if(r.error){toast(r.error.message);return}await load(true)}
 function menu(id){const m=list.find(x=>x.id===id);if(!m)return;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:flex;align-items:flex-end;justify-content:center';o.onclick=e=>{if(e.target===o)o.remove()};
  const can=m.kind==='text'&&Date.now()-new Date(m.created_at)<9e5;
@@ -640,12 +640,19 @@ async function pub(){if(window.PUBBUSY)return;
   const ok=await pub1();
   if(ok){['tt','lk','st'].forEach(i=>{const e=$(i);if(e)e.value=''})}
  }finally{window.PUBBUSY=0;const b2=document.querySelector('button[onclick="pub()"]');if(b2){b2.disabled=false;if(b2.dataset.t)b2.textContent=b2.dataset.t}}}
-async function payW(id){const n=prompt('Enter the transaction ID of the payment you sent (the user will see it as a receipt):');if(n===null)return;if(n.trim().length<4){toast('Please enter a valid transaction ID');return}await rpc('review_withdraw',{p_id:id,p_ok:true,p_note:n.trim()},'Marked paid')}
+function payDlg(){return new Promise(res=>{
+ const wrap=document.createElement('div');wrap.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(2,6,20,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px';
+ wrap.innerHTML='<div style="width:100%;max-width:340px;background:var(--card,#0c1530);border:1px solid var(--gold,#f3c969);border-radius:24px;padding:22px 18px;box-shadow:0 16px 46px rgba(0,0,0,.55)"><div style="font-weight:800;font-size:17px;margin-bottom:6px;color:var(--ink)">Mark as paid</div><div style="color:var(--mute);font-size:14px;line-height:1.6">Send the money first. A transaction ID is optional: if you add it, the user sees it as a receipt.</div><label style="margin-top:12px">Transaction ID (optional)</label><input id="pd_t" maxlength="60" placeholder="Leave empty if you do not want to add one" autocomplete="off"><div style="display:flex;gap:10px;margin-top:16px"><button class="o" id="pd_c" style="flex:1">Cancel</button><button class="ok" id="pd_o" style="flex:1">Mark paid</button></div></div>';
+ document.body.appendChild(wrap);const done=v=>{wrap.remove();res(v)};
+ wrap.onclick=e=>{if(e.target===wrap)done(null)};document.getElementById('pd_c').onclick=()=>done(null);
+ document.getElementById('pd_o').onclick=()=>done(document.getElementById('pd_t').value.trim());
+ setTimeout(()=>{try{document.getElementById('pd_t').focus()}catch(e){}},50)})}
+async function payW(id){const n=await payDlg();if(n===null)return;await rpc('review_withdraw',{p_id:id,p_ok:true,p_note:n||null},'Marked paid')}
 async function blk(u,b){if(!await uiConfirm(b?'Block this user?':'Unblock this user?',b?'They will not be able to submit tasks, deposit or withdraw.':'They will be able to use the app again.',b?'Block':'Unblock',b))return;await rpc('admin_block',{p_user:u,p_block:b},b?'User blocked':'User unblocked')}
 async function rejW(id){const r=prompt('Reason for rejecting this proof (the user will see it):');if(r===null)return;await rpc('review_submission',{p_id:id,p_ok:false,p_reason:r.trim()||null},'Rejected')}
 function statsHtml(){const r=+((D.st.find(x=>x.key==='pkr_per_point')||{}).value||0.01),s=ST||{},owed=Math.round((s.points||0)*r),sur=Math.round((s.dep_total||0)-(s.paid_total||0)-(s.credit||0)-owed);
  return `<div class="card"><b>Dashboard</b><div class="mute">Users: <b>${s.users||0}</b> (blocked ${s.blocked||0}) · Approved tasks (24h): <b>${s.done_today||0}</b></div><div class="mute">Deposited: <b>PKR ${s.dep_total||0}</b> · Paid out: <b>PKR ${s.paid_total||0}</b></div><div class="mute">Owed to users: points <b>PKR ${owed}</b> + task credit <b>PKR ${Math.round(s.credit||0)}</b></div><div class="mute">Waiting: deposits PKR ${s.pend_dep||0} · withdrawals PKR ${s.pend_wd||0}</div><div style="margin-top:6px;font-weight:700;color:${sur<0?'var(--bad)':'var(--ok)'}">Balance after paying everyone: PKR ${sur}${sur<0?' (more is owed than deposited)':''}</div></div>`}
-const _inbox=inbox;inbox=function(){return statsHtml()+_inbox()};
+const _inbox=inbox;inbox=function(){return _inbox()+statsHtml()};
 function payCards(){return [['jazz','JazzCash'],['easy','Easypaisa']].map(([k,t])=>`<div class="card"><b>${t} account (shown to users when they deposit)</b><label>Number</label><input id="s_${k}n" inputmode="numeric" maxlength="11" value="${esc(sv('pay_'+k+'_number').text_value||'')}" placeholder="03XXXXXXXXX"><label>Account name</label><input id="s_${k}m" maxlength="60" value="${esc(sv('pay_'+k+'_name').text_value||'')}" placeholder="Name on your ${t} account"><div style="margin-top:8px">${B('ok','Save',`savePay2('${k}')`)}</div></div>`).join('')}
 async function savePay2(k){const n=$('s_'+k+'n').value.trim(),m=$('s_'+k+'m').value.trim();for(const[key,val]of[['pay_'+k+'_number',n],['pay_'+k+'_name',m]]){const{error}=await sb.rpc('set_text_setting',{p_key:key,p_text:val});if(error){toast(error.message);return}}toast('Saved');await load()}
 function announceCard(){return `<div class="card"><label style="margin-top:0">Announcement shown on every user's Home (leave empty to hide)</label><input id="s_an" maxlength="1000" value="${esc(sv('announcement').text_value||'')}" placeholder="e.g. New tasks added today!"><div style="margin-top:8px">${B('ok','Save','saveAnn()')}</div></div>`}
@@ -693,13 +700,18 @@ loadX=async function(){try{
 async function userSearch(q){UQ=q===undefined?$('uq').value.trim():q;UO=null;await fetchUsers();draw()}
 async function openU(id){if(UO===id){UO=null;draw();return}UO=id;await fetchDetail(id);draw()}
 const pr=()=>+(sv('pkr_per_point').value)||0.01;
-function pv(){const v=+($('ap').value||0),e=$('apv');if(e)e.textContent=v?'= PKR '+(v*pr()).toFixed(2)+' (withdrawable)':''}
-async function applyAdj(id){const p=Math.trunc(+($('ap').value||0)),c=+($('ac').value||0),n=$('an').value.trim(),u=UR.find(x=>x.id===id);
+let ADJ=1;
+function setAdj(d){ADJ=d;const p=$('adj_p'),m=$('adj_m');if(p)p.className=d>0?'ok':'o';if(m)m.className=d<0?'no':'o';
+ const ap=document.querySelector('button[onclick^="applyAdj"]');if(ap){ap.className=d>0?'ok':'no';ap.textContent=d>0?'Apply':'Deduct now'}pv()}
+function pv(){const raw=Math.abs(Math.trunc(+($('ap').value||0)))||0,e=$('apv');if(!e)return;
+ e.textContent=raw?(ADJ>0?'Adds ':'Takes away ')+raw+' points = PKR '+(raw*pr()).toFixed(2):''}
+async function applyAdj(id){const p=Math.abs(Math.trunc(+($('ap').value||0)))*ADJ,c=Math.abs(+($('ac').value||0))*ADJ,n=$('an').value.trim(),u=UR.find(x=>x.id===id);
  if(!isFinite(p)||!isFinite(c)||(p===0&&c===0)){toast('Enter points or credit');return}if(n.length<3){toast('Enter a reason');return}
- if(!await uiConfirm('Confirm this change?','💰 Withdrawable points: '+p+(p?' (about PKR '+(p*pr()).toFixed(2)+')':'')+'\n🧾 Task credit: PKR '+c+'\nReason: '+n,'Apply'))return;
- await rpc('admin_adjust',{p_user:id,p_points:p,p_pkr:c,p_note:n},'Done')}
+ if(ADJ<0&&u&&(-p>u.points||-c>(+u.credit_pkr||0))){toast('The user only has '+u.points+' points and PKR '+u.credit_pkr+' credit');return}
+ if(!await uiConfirm(ADJ>0?'Add to this user?':'Deduct from this user?',(ADJ>0?'➕ ':'➖ ')+'Withdrawable points: '+Math.abs(p)+(p?' (about PKR '+(Math.abs(p)*pr()).toFixed(2)+')':'')+'\n🧾 Task credit: PKR '+Math.abs(c)+'\nReason: '+n,ADJ>0?'Apply':'Deduct',ADJ<0))return;
+ await rpc('admin_adjust',{p_user:id,p_points:p,p_pkr:c,p_note:n},ADJ>0?'Points added':'Points deducted')}
 function detailV(u,d){return `<div style="margin-top:10px"><div class="mute">Deposited PKR ${d.dep} · Paid out PKR ${d.wd} · Pending PKR ${d.wdp} · Friends invited ${d.refs} · Streak ${u.streak||0}</div>
-<div class="card" style="margin-top:8px"><b>Give or take away</b><div class="hlp mute">Use a minus sign (-) to take away.</div><label>💰 Withdrawable points (the user CAN withdraw these)</label><input id="ap" inputmode="numeric" placeholder="e.g. 10000 or -500" oninput="pv()"><div class="mute" id="apv" style="margin-top:4px"></div><div class="mute">1 PKR = ${Math.round(1/pr())} points</div><label>🧾 Task credit in PKR (only for adding tasks, CANNOT be withdrawn)</label><input id="ac" inputmode="decimal" placeholder="e.g. 100 or -100"><label>Reason (the user will see it)</label><input id="an" maxlength="100" placeholder="e.g. Contest prize"><div style="margin-top:8px">${B('ok','Apply',`applyAdj('${u.id}')`)}</div></div>
+<div class="card" style="margin-top:8px"><b>Add or deduct</b><div class="adjseg" style="display:flex;gap:8px;margin-top:10px"><button id="adj_p" class="${ADJ>0?'ok':'o'}" style="flex:1" onclick="setAdj(1)">➕ Add</button><button id="adj_m" class="${ADJ<0?'no':'o'}" style="flex:1" onclick="setAdj(-1)">➖ Deduct</button></div><div class="hlp mute">Choose Add or Deduct, then type a plain number. No minus sign needed.</div><label>💰 Withdrawable points (the user CAN withdraw these)</label><input id="ap" inputmode="numeric" placeholder="e.g. 500" oninput="pv()"><div class="mute" id="apv" style="margin-top:4px"></div><div class="mute">1 PKR = ${Math.round(1/pr())} points</div><label>🧾 Task credit in PKR (only for adding tasks, CANNOT be withdrawn)</label><input id="ac" inputmode="decimal" placeholder="e.g. 100"><label>Reason (the user will see it)</label><input id="an" maxlength="100" placeholder="e.g. Contest prize"><div style="margin-top:8px">${B(ADJ>0?'ok':'no',ADJ>0?'Apply':'Deduct now',`applyAdj('${u.id}')`)}</div></div>
 <div class="mute" style="margin:8px 0 4px">Recent activity</div>${d.led.map(l=>`<div class="row mute"><span>${esc(l.kind)}${l.note?' · '+esc(l.note):''}</span><span>${l.points?(l.points>0?'+':'')+l.points+' pts':''} ${Number(l.pkr)?'PKR '+l.pkr:''}</span></div>`).join('')||'<div class="mute">No activity</div>'}</div>`}
 function userCard(u){const d=UD[u.id],open=UO===u.id;
  return `<div class="card"><div class="row"><div><b>${esc(u.name)}</b> ${u.is_admin?'<span class="tag">admin</span>':''}${u.is_blocked?'<span class="tag" style="background:var(--bad);color:#fff">blocked</span>':''}<div class="mute">${esc(u.email||'')} · Joined ${new Date(u.created_at).toLocaleDateString()}</div></div><div class="mute" style="text-align:right">${u.points} pts<br>Credit PKR ${u.credit_pkr}</div></div>
@@ -727,7 +739,7 @@ async function pickW(id,uid){const d=DR.find(x=>x.id===id),e=(EN[id]||[]).find(x
 /* ---- VIP dashboard tiles + settings grouped like the app (Wallet, Tasks, Referral...) ---- */
 statsHtml=function(){const r=+((D.st.find(x=>x.key==='pkr_per_point')||{}).value||0.01),s=ST||{},owed=Math.round((s.points||0)*r),sur=Math.round((s.dep_total||0)-(s.paid_total||0)-(s.credit||0)-owed);
  const t=(i,v,l)=>`<div class="stl"><span>${i} ${l}</span><b>${v}</b></div>`;
- return `<div class="hd" style="margin-top:8px">Dashboard</div><div class="sg">${t('👥',s.users||0,'Users')}${t('✅',s.done_today||0,'Approved today')}${t('📥','PKR '+FN(s.dep_total||0),'Deposited')}${t('📤','PKR '+FN(s.paid_total||0),'Paid out')}${t('🪙','PKR '+FN(owed),'Owed (points)')}${t('🧾','PKR '+FN(Math.round(s.credit||0)),'Owed (task credit)')}${t('⏳','PKR '+FN(s.pend_dep||0),'Deposits waiting')}${t('💸','PKR '+FN(s.pend_wd||0),'Withdrawals waiting')}<div class="stl w2 ${sur<0?'bad':'good'}"><span>${sur<0?'⚠️ More is owed than deposited':'🏦 Balance after paying everyone'}</span><b>PKR ${FN(sur)}</b></div></div>${s.blocked?`<div class="mute" style="margin-top:6px">Blocked users: ${s.blocked}</div>`:''}`};
+ return `<div class="hd" style="margin-top:28px">Dashboard</div><div class="sg">${t('👥',s.users||0,'Users')}${t('✅',s.done_today||0,'Approved today')}${t('📥','PKR '+FN(s.dep_total||0),'Deposited')}${t('📤','PKR '+FN(s.paid_total||0),'Paid out')}${t('🪙','PKR '+FN(owed),'Owed (points)')}${t('🧾','PKR '+FN(Math.round(s.credit||0)),'Owed (task credit)')}${t('⏳','PKR '+FN(s.pend_dep||0),'Deposits waiting')}${t('💸','PKR '+FN(s.pend_wd||0),'Withdrawals waiting')}<div class="stl w2 ${sur<0?'bad':'good'}"><span>${sur<0?'⚠️ More is owed than deposited':'🏦 Balance after paying everyone'}</span><b>PKR ${FN(sur)}</b></div></div>${s.blocked?`<div class="mute" style="margin-top:6px">Blocked users: ${s.blocked}</div>`:''}`};
 let SO={};
 function grp(k,ic,cl,title,sub,body){const o=SO[k]===undefined?k==='wallet':SO[k];
  return `<details class="grp" ${o?'open':''} ontoggle="SO['${k}']=this.open"><summary><span class="ic ${cl}">${ic}</span><div><div class="sec">${title}</div><div class="mute hlp">${sub}</div></div></summary><div class="gb">${body}</div></details>`}
@@ -779,58 +791,58 @@ async function setPub(id,v){const{error}=await sb.rpc('admin_set_public',{p_id:i
 /* ===== CrownEarn v21 admin: Website design (logos, buttons, colours, texts) + Withdrawal options ===== */
 const FN=n=>{const x=+n;return isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:2}):n};
 const ceUrl=v=>{v=String(v||'').trim();if(!v)return '';if(/^https:\/\//.test(v))return v;if(v.includes('/'))return sb.storage.from('logos').getPublicUrl(v).data.publicUrl;return /^[\w.-]+\.(png|jpe?g|webp|svg)$/i.test(v)?v:''};
-const ceBi=(en,ur)=>`<b>${en}</b><div class="mute" dir="rtl" style="text-align:right">${ur}</div>`;
+const ceBi=(en,ur)=>`<b>${en}</b>`;
 const ceJson=(k,d)=>{try{const v=JSON.parse(sv(k).text_value||'');return v===null||v===undefined?d:v}catch(e){return d}};
 const cePng=async(f,mx)=>{const b=await createImageBitmap(f),s=Math.min(1,mx/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/png'))};
 const CE_SLOTS=[['main','Main logo','مین لوگو','Home screen, profile and pop-ups','ہوم اسکرین، پروفائل اور پاپ اپ'],['login','Login page logo','لاگ اِن صفحے کا لوگو','Shown before sign in','لاگ اِن سے پہلے نظر آتا ہے'],['loading','Loading screen logo','لوڈنگ اسکرین کا لوگو','Shown while the app opens','ایپ کھلتے وقت نظر آتا ہے'],['admin','Admin panel logo','ایڈمن پینل کا لوگو','Top of this admin panel','اس ایڈمن پینل کے اوپر']];
 function ceLogoCard(s){const k=s[0],v=sv('logo_'+k).text_value||'',u=ceUrl(v);
- return `<div class="card"><div class="lgs">${u?`<img class="pv" src="${esc(u)}" alt="">`:'<div class="none">—</div>'}<div style="flex:1;min-width:150px">${ceBi(s[1]+' / '+s[2],'')}<div class="mute hlp">${s[3]}</div><div class="mute hlp" dir="rtl" style="text-align:right">${s[4]}</div></div></div><input id="lf_${k}" type="file" accept="image/*" style="margin-top:10px"><div class="row" style="margin-top:8px;justify-content:flex-start">${B('ok','Upload / اپ لوڈ',`ceUpLogo('${k}')`)}${B('o','Use app icon / ایپ آئیکن',`ceSetLogo('${k}','icon-192.png')`)}${v?B('no','Remove / ہٹائیں',`ceSetLogo('${k}','')`):''}</div></div>`}
-async function ceSetLogo(k,v){await rpc('set_text_setting',{p_key:'logo_'+k,p_text:v},'Saved / محفوظ ہو گیا')}
-async function ceUpLogo(k){const f=($('lf_'+k)||{}).files&&$('lf_'+k).files[0];if(!f){toast('Choose a picture first / پہلے تصویر چنیں');return}
+ return `<div class="card"><div class="lgs">${u?`<img class="pv" src="${esc(u)}" alt="">`:'<div class="none">—</div>'}<div style="flex:1;min-width:150px">${ceBi(s[1],'')}<div class="mute hlp">${s[3]}</div><div class="mute hlp" dir="rtl" style="text-align:right">${s[4]}</div></div></div><input id="lf_${k}" type="file" accept="image/*" style="margin-top:10px"><div class="row" style="margin-top:8px;justify-content:flex-start">${B('ok','Upload',`ceUpLogo('${k}')`)}${B('o','Use app icon',`ceSetLogo('${k}','icon-192.png')`)}${v?B('no','Remove',`ceSetLogo('${k}','')`):''}</div></div>`}
+async function ceSetLogo(k,v){await rpc('set_text_setting',{p_key:'logo_'+k,p_text:v},'Saved')}
+async function ceUpLogo(k){const f=($('lf_'+k)||{}).files&&$('lf_'+k).files[0];if(!f){toast('Choose a picture first');return}
  try{const{data:{session}}=await sb.auth.getSession(),path=session.user.id+'/logo_'+k+'_'+Date.now()+'.png',up=await sb.storage.from('logos').upload(path,await cePng(f,512),{contentType:'image/png'});if(up.error){toast(up.error.message);return}await ceSetLogo(k,path)}catch(e){toast(e.message||'Upload failed')}}
 function ceUi(){const u=ceJson('ui_config',{});return u&&typeof u==='object'?u:{}}
-function ceTxRow(f,t){return `<div class="wrow"><input placeholder="Old text / پرانی تحریر" value="${esc(f||'')}" maxlength="80"><input placeholder="New text / نئی تحریر" value="${esc(t||'')}" maxlength="80"><button class="no" onclick="this.parentNode.remove()">✕</button></div>`}
+function ceTxRow(f,t){return `<div class="wrow"><input placeholder="Old text" value="${esc(f||'')}" maxlength="80"><input placeholder="New text" value="${esc(t||'')}" maxlength="80"><button class="no" onclick="this.parentNode.remove()">✕</button></div>`}
 function ceDesignCard(){const u=ceUi(),sel=(v,o)=>o.map(x=>`<option value="${x[0]}" ${v===x[0]?'selected':''}>${x[1]}</option>`).join(''),cc=!!(u.c1||u.c2||u.c3);
- return `<div class="card"><label style="margin-top:0">${ceBi('Button size','بٹن کا سائز')}</label><select id="ui_s">${sel(u.s||'m',[['s','Small / چھوٹا'],['m','Medium / درمیانہ'],['l','Large / بڑا']])}</select>
+ return `<div class="card"><label style="margin-top:0">${ceBi('Button size','بٹن کا سائز')}</label><select id="ui_s">${sel(u.s||'m',[['s','Small'],['m','Medium'],['l','Large']])}</select>
 <label>${ceBi('Button corners (roundness)','بٹن کے کونے (گولائی)')}</label><input id="ui_r" type="range" min="4" max="32" value="${+u.r||14}">
-<label>${ceBi('Button style','بٹن کا انداز')}</label><select id="ui_st">${sel(u.st||'g',[['g','Gradient / رنگوں کا امتزاج'],['s','Solid colour / سادہ رنگ'],['o','Outline / صرف کنارہ']])}</select>
+<label>${ceBi('Button style','بٹن کا انداز')}</label><select id="ui_st">${sel(u.st||'g',[['g','Gradient'],['s','Solid colour'],['o','Outline']])}</select>
 <label style="display:flex;align-items:center;gap:8px"><input id="ui_cc" type="checkbox" style="width:auto" ${cc?'checked':''}><span>${ceBi('Change colours','رنگ بدلیں')}</span></label>
-<div class="row" style="justify-content:flex-start;gap:14px;margin-top:6px"><label style="margin:0">Main / مین<br><input id="ui_c1" type="color" value="${u.c1||'#5b8dff'}" style="width:64px;padding:2px"></label><label style="margin:0">Second / دوسرا<br><input id="ui_c2" type="color" value="${u.c2||'#8a5cff'}" style="width:64px;padding:2px"></label><label style="margin:0">Gold / سنہری<br><input id="ui_c3" type="color" value="${u.c3||'#f3c969'}" style="width:64px;padding:2px"></label></div>
+<div class="row" style="justify-content:flex-start;gap:14px;margin-top:6px"><label style="margin:0">Main<br><input id="ui_c1" type="color" value="${u.c1||'#5b8dff'}" style="width:64px;padding:2px"></label><label style="margin:0">Second<br><input id="ui_c2" type="color" value="${u.c2||'#8a5cff'}" style="width:64px;padding:2px"></label><label style="margin:0">Gold<br><input id="ui_c3" type="color" value="${u.c3||'#f3c969'}" style="width:64px;padding:2px"></label></div>
 <div class="hlp mute" style="margin-top:10px">${'Change any word you see in the app: write the old text exactly, then the new text.'}</div><div class="hlp mute" dir="rtl" style="text-align:right">ایپ میں نظر آنے والا کوئی بھی لفظ بدلیں: پرانی تحریر ہو بہو لکھیں، پھر نئی تحریر۔</div>
 <div id="ui_tx">${(Array.isArray(u.tx)?u.tx:[]).map(x=>ceTxRow(x.f,x.t)).join('')}</div>
-<div class="row" style="justify-content:flex-start;margin-top:10px">${B('o','+ Add text / تحریر بڑھائیں','ceAddTx()')}${B('ok','Save design / محفوظ کریں','ceSaveUi()')}${B('no','Reset / ری سیٹ','ceResetUi()')}</div></div>`}
+<div class="row" style="justify-content:flex-start;margin-top:10px">${B('o','+ Add text','ceAddTx()')}${B('ok','Save design','ceSaveUi()')}${B('no','Reset','ceResetUi()')}</div></div>`}
 function ceAddTx(){$('ui_tx').insertAdjacentHTML('beforeend',ceTxRow('',''))}
 function ceCollectUi(){const u={s:$('ui_s').value,r:+$('ui_r').value,st:$('ui_st').value};if(ceUi().th)u.th=ceUi().th;if($('ui_cc').checked){u.c1=$('ui_c1').value;u.c2=$('ui_c2').value;u.c3=$('ui_c3').value}
  const tx=[...document.querySelectorAll('#ui_tx .wrow')].map(r=>({f:r.children[0].value.trim(),t:r.children[1].value.trim()})).filter(x=>x.f&&x.t);if(tx.length)u.tx=tx;return u}
-async function ceSaveUi(){const j=JSON.stringify(ceCollectUi());if(j.length>3900){toast('Too long, remove some texts / بہت لمبا ہے');return}await rpc('set_text_setting',{p_key:'ui_config',p_text:j},'Saved / محفوظ ہو گیا. Users see it after refresh')}
-async function ceResetUi(){if(!await uiConfirm('Reset design? / ڈیزائن ری سیٹ کریں؟','Buttons, colours and texts return to the chosen theme look. Logos and the chosen theme stay.','Reset',true))return;await rpc('set_text_setting',{p_key:'ui_config',p_text:JSON.stringify(ceUi().th?{th:ceUi().th}:{})},'Reset / ری سیٹ ہو گیا')}
+async function ceSaveUi(){const j=JSON.stringify(ceCollectUi());if(j.length>3900){toast('Too long, remove some texts');return}await rpc('set_text_setting',{p_key:'ui_config',p_text:j},'Saved. Users see it after refresh')}
+async function ceResetUi(){if(!await uiConfirm('Reset design?','Buttons, colours and texts return to the chosen theme look. Logos and the chosen theme stay.','Reset',true))return;await rpc('set_text_setting',{p_key:'ui_config',p_text:JSON.stringify(ceUi().th?{th:ceUi().th}:{})},'Reset')}
 /* withdrawal options */
-function ceWdRow(a,f){return `<div class="wrow"><input inputmode="decimal" placeholder="Amount PKR / رقم" value="${esc(a??'')}"><input inputmode="decimal" placeholder="Fee PKR / فیس" value="${esc(f??'')}"><button class="no" onclick="this.parentNode.remove()">✕</button></div>`}
+function ceWdRow(a,f){return `<div class="wrow"><input inputmode="decimal" placeholder="Amount PKR" value="${esc(a??'')}"><input inputmode="decimal" placeholder="Fee PKR" value="${esc(f??'')}"><button class="no" onclick="this.parentNode.remove()">✕</button></div>`}
 function ceTiersCard(){let t=ceJson('wd_tiers',[]);if(!Array.isArray(t))t=[];
  return `<div class="card"><div class="hlp">The user picks one box. They <b>receive the Amount</b>; <b>Amount + Fee</b> is taken from their earnings. Example: 50 with fee 10 → user gets PKR 50 and PKR 60 leaves their balance. Fee 0 = no fee.</div><div class="hlp mute" dir="rtl" style="text-align:right;margin-top:6px">صارف ایک خانہ چنتا ہے۔ اسے <b>رقم</b> ملتی ہے اور اس کی کمائی سے <b>رقم + فیس</b> کٹتی ہے۔ مثال: 50 پر فیس 10 ہو تو صارف کو 50 روپے ملیں گے اور اس کے بیلنس سے 60 کٹیں گے۔ فیس 0 یعنی کوئی فیس نہیں۔</div>
-<div class="row" style="margin-top:10px"><span class="mute">Amount PKR / رقم</span><span class="mute">Fee PKR / فیس</span></div><div id="wd_rows">${t.map(x=>ceWdRow(x.a,x.f||0)).join('')}</div>
-<div class="row" style="justify-content:flex-start;margin-top:10px">${B('o','+ Add box / خانہ بڑھائیں','ceAddWd()')}${B('ok','Save / محفوظ کریں','ceSaveWd()')}</div>
-<label>Payout time shown to users, e.g. "Paid in 3 to 5 days" / ادائیگی کا وقت</label><div class="row" style="flex-wrap:nowrap"><input id="wd_eta" maxlength="90" value="${esc(sv('wd_eta').text_value||'')}" placeholder="Paid in 3 to 5 days">${B('ok','Save / محفوظ کریں','ceSaveEta()')}</div><div class="hlp mute" style="margin-top:8px">If there are no boxes, users withdraw all their points, with the minimum from the Wallet settings. / اگر کوئی خانہ نہ ہو تو صارف اپنے سارے پوائنٹس نکلوائے گا۔</div></div>`}
-async function ceSaveEta(){await rpc('set_text_setting',{p_key:'wd_eta',p_text:$('wd_eta').value.trim()},'Saved / محفوظ ہو گیا')}
+<div class="row" style="margin-top:10px"><span class="mute">Amount PKR</span><span class="mute">Fee PKR</span></div><div id="wd_rows">${t.map(x=>ceWdRow(x.a,x.f||0)).join('')}</div>
+<div class="row" style="justify-content:flex-start;margin-top:10px">${B('o','+ Add box','ceAddWd()')}${B('ok','Save','ceSaveWd()')}</div>
+<label>Payout time shown to users, e.g. "Paid in 3 to 5 days"</label><div class="row" style="flex-wrap:nowrap"><input id="wd_eta" maxlength="90" value="${esc(sv('wd_eta').text_value||'')}" placeholder="Paid in 3 to 5 days">${B('ok','Save','ceSaveEta()')}</div><div class="hlp mute" style="margin-top:8px">If there are no boxes, users withdraw all their points, with the minimum from the Wallet settings.</div></div>`}
+async function ceSaveEta(){await rpc('set_text_setting',{p_key:'wd_eta',p_text:$('wd_eta').value.trim()},'Saved')}
 function ceAddWd(){$('wd_rows').insertAdjacentHTML('beforeend',ceWdRow('',0))}
 async function ceSaveWd(){const rows=[...document.querySelectorAll('#wd_rows .wrow')].map(r=>({a:+r.children[0].value,f:+r.children[1].value||0})).filter(x=>x.a>0);
- if(rows.some(x=>x.f<0)){toast('Fee cannot be negative / فیس منفی نہیں ہو سکتی');return}
+ if(rows.some(x=>x.f<0)){toast('Fee cannot be negative');return}
  const seen={},list=rows.filter(x=>seen[x.a]?false:(seen[x.a]=1)).sort((a,b)=>a.a-b.a);
- if(!list.length&&!await uiConfirm('No boxes? / کوئی خانہ نہیں؟','Users will withdraw all their points again, without a fee.','Save',true))return;
- await rpc('set_text_setting',{p_key:'wd_tiers',p_text:JSON.stringify(list)},'Saved / محفوظ ہو گیا')}
+ if(!list.length&&!await uiConfirm('No boxes?','Users will withdraw all their points again, without a fee.','Save',true))return;
+ await rpc('set_text_setting',{p_key:'wd_tiers',p_text:JSON.stringify(list)},'Saved')}
 /* website themes: tap a theme and the whole site changes */
 function ceThemeCard(){const cur=ceUi().th||'aurora',T=window.CE_THEMES||[];
- if(!T.length)return '<div class="card mute">themes.js not loaded / تھیمز کی فائل نہیں ملی</div>';
+ if(!T.length)return '<div class="card mute">themes.js not loaded</div>';
  return `<div class="card hlp"><div>Pick a full design. The whole website changes, not just colours: menu position, cards, buttons, logo shape and fonts. To ask me for a change, just say the number, for example "Theme 3".</div><div class="hlp mute" dir="rtl" style="text-align:right;margin-top:6px">ایک مکمل ڈیزائن چنیں۔ پوری ویب سائٹ بدلتی ہے، صرف رنگ نہیں: مینو کی جگہ، کارڈ، بٹن، لوگو کی شکل اور فونٹ۔ مجھ سے تبدیلی کروانی ہو تو بس نمبر بتائیں، مثلاً "تھیم 3"۔</div></div>`
- +T.map(t=>{const on=t.id===cur;return `<div class="card" onclick="ceSetTheme('${t.id}')" style="cursor:pointer;padding:12px;border:2px solid ${on?'var(--gold)':'var(--line)'}"><div class="row" style="flex-wrap:nowrap;gap:12px;align-items:flex-start"><div role="img" aria-label="${t.n}" style="flex:none;width:92px;aspect-ratio:195/422;border-radius:14px;border:2px solid ${t.sw[0]};background-image:url(themes.jpg?v=1),linear-gradient(135deg,${t.sw[0]},${t.sw[1]});background-size:1000% 100%,100% 100%;background-position:${(t.n-1)*100/9}% 0,0 0;background-repeat:no-repeat"></div><div style="flex:1;min-width:0"><div style="font-size:20px;font-weight:800;color:var(--gold)">Theme ${t.n} / تھیم ${t.n}</div><b>${esc(t.en)} / ${esc(t.ur)}</b><div class="mute hlp" style="margin-top:4px">${esc(t.de)}</div><div class="mute hlp" dir="rtl" style="text-align:right">${esc(t.du)}</div><div style="margin-top:8px;font-weight:800;color:${on?'#22c55e':'var(--mute)'}">${on?'✓ Active / چالو':''}</div></div></div></div>`}).join('')}
-async function ceSetTheme(id){const u=ceUi();u.th=id;await rpc('set_text_setting',{p_key:'ui_config',p_text:JSON.stringify(u)},'Theme saved / تھیم لگ گئی. Users see it after refresh')}
+ +T.map(t=>{const on=t.id===cur;return `<div class="card" onclick="ceSetTheme('${t.id}')" style="cursor:pointer;padding:12px;border:2px solid ${on?'var(--gold)':'var(--line)'}"><div class="row" style="flex-wrap:nowrap;gap:12px;align-items:flex-start"><div role="img" aria-label="${t.n}" style="flex:none;width:92px;aspect-ratio:195/422;border-radius:14px;border:2px solid ${t.sw[0]};background-image:url(themes.jpg?v=1),linear-gradient(135deg,${t.sw[0]},${t.sw[1]});background-size:1000% 100%,100% 100%;background-position:${(t.n-1)*100/9}% 0,0 0;background-repeat:no-repeat"></div><div style="flex:1;min-width:0"><div style="font-size:20px;font-weight:800;color:var(--gold)">Theme ${t.n}</div><b>${esc(t.en)}</b><div class="mute hlp" style="margin-top:4px">${esc(t.de)}</div><div class="mute hlp" dir="rtl" style="text-align:right">${esc(t.du)}</div><div style="margin-top:8px;font-weight:800;color:${on?'#22c55e':'var(--mute)'}">${on?'✓ Active':''}</div></div></div></div>`}).join('')}
+async function ceSetTheme(id){const u=ceUi();u.th=id;await rpc('set_text_setting',{p_key:'ui_config',p_text:JSON.stringify(u)},'Theme saved. Users see it after refresh')}
 function ceAdminTheme(){try{let e=document.getElementById('ce-theme-adm');if(!e){e=document.createElement('style');e.id='ce-theme-adm';document.head.appendChild(e)}e.textContent='';}catch(x){}}
-function ceEditorCard(){return `<div class="card"><div class="hlp">Open your real app in editor mode. Tap any button to <b>rename</b> it, <b>hide</b> it, or move it <b>earlier / later</b>. Press Save and everyone sees the change.</div><div class="hlp mute" dir="rtl" style="text-align:right;margin-top:6px">آپ کی اصل ایپ ایڈیٹر موڈ میں کھلے گی۔ کسی بھی بٹن کو دبائیں، اس کا <b>نام بدلیں</b>، اسے <b>ہٹائیں</b> یا <b>آگے پیچھے</b> کریں۔ پھر "محفوظ" دبائیں تو سب کو یہی نظر آئے گا۔</div><div class="row" style="justify-content:flex-start;margin-top:10px"><a class="b" href="index.html?edit=1">✏️ Open editor / ایڈیٹر کھولیں</a>${B('no','Reset all edits / سب ری سیٹ','ceResetLay()')}</div></div>`}
-async function ceResetLay(){if(!await uiConfirm('Reset all edits? / سب ترمیمیں ری سیٹ؟','All renamed, hidden and moved buttons go back to the original.','Reset',true))return;await rpc('set_text_setting',{p_key:'ui_layout',p_text:'{}'},'Reset / ری سیٹ ہو گیا')}
+function ceEditorCard(){return `<div class="card"><div class="hlp">Open your real app in editor mode. Tap any button to <b>rename</b> it, <b>hide</b> it, or move it <b>earlier / later</b>. Press Save and everyone sees the change.</div><div class="hlp mute" dir="rtl" style="text-align:right;margin-top:6px">آپ کی اصل ایپ ایڈیٹر موڈ میں کھلے گی۔ کسی بھی بٹن کو دبائیں، اس کا <b>نام بدلیں</b>، اسے <b>ہٹائیں</b> یا <b>آگے پیچھے</b> کریں۔ پھر "محفوظ" دبائیں تو سب کو یہی نظر آئے گا۔</div><div class="row" style="justify-content:flex-start;margin-top:10px"><a class="b" href="index.html?edit=1">✏️ Open editor</a>${B('no','Reset all edits','ceResetLay()')}</div></div>`}
+async function ceResetLay(){if(!await uiConfirm('Reset all edits?','All renamed, hidden and moved buttons go back to the original.','Reset',true))return;await rpc('set_text_setting',{p_key:'ui_layout',p_text:'{}'},'Reset')}
 if(SO.editor===undefined)SO.editor=true;
 const _sv5=settingsV;
-settingsV=function(){const g=grp('gpages','📖','c2','Instruction pages / ہدایات کے صفحات','Pages shown after login / لاگ اِن کے بعد آنے والے صفحے',ceGuideCard())+grp('editor','✏️','c1','Website editor / ویب سائٹ ایڈیٹر','Rename, hide and move buttons in the real app / اصل ایپ میں بٹن کا نام، جگہ اور ہٹانا',ceEditorCard())+grp('theme','🖌️','c2','Website theme / ویب سائٹ تھیم','Pick a full look for the whole site / پوری ویب سائٹ کا ڈیزائن چنیں',ceThemeCard())+grp('design','🎨','c1','Website design / ویب سائٹ ڈیزائن','Logos, buttons, colours, texts / لوگو، بٹن، رنگ، تحریر',CE_SLOTS.map(ceLogoCard).join('')+ceDesignCard())
- +grp('wdopt','💸','c0','Withdrawal options / ودڈرا کے خانے','Amounts and fees users can pick / صارف کے لیے رقم اور فیس',ceTiersCard());
+settingsV=function(){const g=grp('gpages','📖','c2','Instruction pages','Pages shown after login',ceGuideCard())+grp('editor','✏️','c1','Website editor','Rename, hide and move buttons in the real app',ceEditorCard())+grp('theme','🖌️','c2','Website theme','Pick a full look for the whole site',ceThemeCard())+grp('design','🎨','c1','Website design','Logos, buttons, colours, texts',CE_SLOTS.map(ceLogoCard).join('')+ceDesignCard())
+ +grp('wdopt','💸','c0','Withdrawal options','Amounts and fees users can pick',ceTiersCard());
  const m='<div class="card"><button class="o" onclick="sb.auth.signOut()',h=_sv5();return h.includes(m)?h.replace(m,g+m):h+g};
 function ceAdminLogo(){try{const u=ceUrl(sv('logo_admin').text_value||''),i=document.querySelector('.ah img');if(i){if(u){i.style.display='';i.src=u}}}catch(e){}}
 {const _d6=draw;draw=function(){_d6.apply(this,arguments);ceAdminLogo();ceAdminTheme()}}
@@ -892,7 +904,7 @@ function ceHelp(){try{const on=localStorage.getItem('adm_help')==='1';document.b
  document.querySelectorAll('#app button, #app a.b, #app a.bt').forEach(b=>{if(b.closest('.uh')||(b.nextElementSibling&&b.nextElementSibling.classList.contains('uh')))return;const h=ceHelpFor(b);if(!h)return;
   const d=document.createElement('div');d.className='uh';d.dir='rtl';d.textContent=h;b.insertAdjacentElement('afterend',d)})}catch(e){}}
 function ceToggleHelp(){const on=localStorage.getItem('adm_help')==='1';try{localStorage.setItem('adm_help',on?'0':'1')}catch(e){}ceHelpBtn();ceHelp()}
-function ceHelpBtn(){const b=document.getElementById('uhb');if(b){const on=localStorage.getItem('adm_help')==='1';b.textContent=on?'ℹ️ استعمال ✓':'ℹ️ استعمال';b.className=on?'ok':'o'}}
+function ceHelpBtn(){const b=document.getElementById('uhb');if(b){const on=localStorage.getItem('adm_help')==='1';b.textContent=on?'ℹ️ ✓':'ℹ️';b.className=on?'ok':'o'}}
 {const st=document.createElement('style');st.textContent=".hlp{display:none!important}body.hlp-on .hlp{display:block!important}.uh{font:500 13px/1.7 'Noto Naskh Arabic',serif;color:var(--mute);margin:3px 2px 10px;text-align:right}#uhb{padding:6px 12px;font-size:13px;margin-inline-start:auto;white-space:nowrap}";document.head.appendChild(st);
  const h=document.querySelector('.ah');if(h&&!document.getElementById('uhb')){h.insertAdjacentHTML('beforeend','<button id="uhb" class="o" onclick="ceToggleHelp()" aria-label="Help"></button>');ceHelpBtn()}
  const _d7=draw;draw=function(){_d7.apply(this,arguments);ceHelp()};
@@ -900,25 +912,24 @@ function ceHelpBtn(){const b=document.getElementById('uhb');if(b){const on=local
  ceHelp()}
 
 /* ===== Instruction pages (shown after login): any number of pages, each with text and a picture ===== */
-function ceGpRow(p){p=p||{};return `<div class="card gpg" data-img="${esc(p.i||'')}"><div class="row" style="flex-wrap:nowrap"><b style="flex:1">Page / صفحہ <span class="gpn"></span></b><button class="o" onclick="ceGpMove(this,-1)" aria-label="Move up">▲</button><button class="o" onclick="ceGpMove(this,1)" aria-label="Move down">▼</button><button class="no" onclick="ceGpDel(this)" aria-label="Delete page">🗑</button></div>
+function ceGpRow(p){p=p||{};return `<div class="card gpg" data-img="${esc(p.i||'')}"><div class="row" style="flex-wrap:nowrap"><b style="flex:1">Page<span class="gpn"></span></b><button class="o" onclick="ceGpMove(this,-1)" aria-label="Move up">▲</button><button class="o" onclick="ceGpMove(this,1)" aria-label="Move down">▼</button><button class="no" onclick="ceGpDel(this)" aria-label="Delete page">🗑</button></div>
 <label>Title (English)</label><input class="te" maxlength="80" value="${esc(p.te||'')}">
-<label>عنوان (اردو)</label><input class="tu" dir="rtl" maxlength="80" value="${esc(p.tu||'')}">
 <label>Text (English)</label><textarea class="xe" rows="4" maxlength="900">${esc(p.xe||'')}</textarea>
-<label>متن (اردو)</label><textarea class="xu" dir="rtl" rows="4" maxlength="900">${esc(p.xu||'')}</textarea>
-<label>Picture / تصویر</label><div class="lgs"><img class="pv gpi" alt="" ${p.i?'src="'+esc(ceUrl(p.i))+'"':'style="display:none"'}><div style="flex:1;min-width:150px"><input type="file" accept="image/*" onchange="ceGpUp(this)"><div style="margin-top:6px">${B('o','Remove picture / تصویر ہٹائیں','ceGpRm(this)')}</div></div></div></div>`}
+<details style="margin-top:10px"><summary class="mute">Urdu version (optional)</summary><label>Title (Urdu)</label><input class="tu" dir="rtl" maxlength="80" value="${esc(p.tu||'')}"><label>Text (Urdu)</label><textarea class="xu" dir="rtl" rows="4" maxlength="900">${esc(p.xu||'')}</textarea></details>
+<label>Picture</label><div class="lgs"><img class="pv gpi" alt="" ${p.i?'src="'+esc(ceUrl(p.i))+'"':'style="display:none"'}><div style="flex:1;min-width:150px"><input type="file" accept="image/*" onchange="ceGpUp(this)"><div style="margin-top:6px">${B('o','Remove picture','ceGpRm(this)')}</div></div></div></div>`}
 function ceGpNum(){document.querySelectorAll('#gp_rows .gpg').forEach((r,i)=>{r.querySelector('.gpn').textContent=i+1})}
 function ceGuideCard(){let a=ceJson('guide_pages',[]);if(!Array.isArray(a))a=[];
- return `<div class="hlp mute">These pages appear one by one after a user logs in, with Next and Back buttons. Add as many pages as you like, each with a title, text and a picture. If there are no pages here, the old text guide is used. / لاگ اِن کے بعد یہ صفحے ایک ایک کر کے آتے ہیں۔ جتنے چاہیں صفحے بنائیں۔ کوئی صفحہ نہ ہو تو پرانی تحریر والی ہدایات چلتی ہیں۔</div><div id="gp_rows">${a.map(ceGpRow).join('')}</div><div class="row" style="justify-content:flex-start;margin-top:10px">${B('o','+ Add page / صفحہ بڑھائیں','ceGpAdd()')}${B('ok','Save pages / صفحات محفوظ کریں','ceSaveGp()')}</div>`}
+ return `<div class="hlp mute">These pages appear one by one after a user logs in, with Next and Back buttons. Add as many pages as you like, each with a title, text and a picture. If there are no pages here, the old text guide is used.</div><div id="gp_rows">${a.map(ceGpRow).join('')}</div><div class="row" style="justify-content:flex-start;margin-top:10px">${B('o','+ Add page','ceGpAdd()')}${B('ok','Save pages','ceSaveGp()')}</div>`}
 function ceGpAdd(){$('gp_rows').insertAdjacentHTML('beforeend',ceGpRow({}));ceGpNum();const l=$('gp_rows').lastElementChild;if(l)l.scrollIntoView({block:'center'})}
 function ceGpDel(b){const r=b.closest('.gpg');if(r){r.remove();ceGpNum()}}
 function ceGpMove(b,d){const r=b.closest('.gpg'),o=d<0?r.previousElementSibling:r.nextElementSibling;if(!o)return;if(d<0)o.before(r);else o.after(r);ceGpNum()}
 function ceGpRm(b){const r=b.closest('.gpg');r.dataset.img='';const i=r.querySelector('.gpi');i.style.display='none';i.removeAttribute('src')}
 async function ceGpUp(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=inp.closest('.gpg');
  try{const{data:{session}}=await sb.auth.getSession(),path=session.user.id+'/gp_'+Date.now()+'.png',up=await sb.storage.from('logos').upload(path,await cePng(f,900),{contentType:'image/png'});if(up.error){toast(up.error.message);return}
-  r.dataset.img=path;const i=r.querySelector('.gpi');i.src=ceUrl(path);i.style.display='';toast('Picture added / تصویر لگ گئی')}catch(e){toast(e.message||'Upload failed')}}
+  r.dataset.img=path;const i=r.querySelector('.gpi');i.src=ceUrl(path);i.style.display='';toast('Picture added')}catch(e){toast(e.message||'Upload failed')}}
 async function ceSaveGp(){const pages=[...document.querySelectorAll('#gp_rows .gpg')].map(r=>({te:r.querySelector('.te').value.trim(),tu:r.querySelector('.tu').value.trim(),xe:r.querySelector('.xe').value.trim(),xu:r.querySelector('.xu').value.trim(),i:r.dataset.img||''})).filter(p=>p.te||p.tu||p.xe||p.xu||p.i);
- const j=JSON.stringify(pages);if(j.length>11500){toast('Too much text or too many pages / مواد بہت زیادہ ہے');return}
- await rpc('set_guide_setting',{p_key:'guide_pages',p_val:j},'Saved / محفوظ ہو گیا ('+pages.length+')')}
+ const j=JSON.stringify(pages);if(j.length>11500){toast('Too much text or too many pages');return}
+ await rpc('set_guide_setting',{p_key:'guide_pages',p_val:j},'Saved('+pages.length+')')}
 ;
 /* ===== terms-default.js ===== */
 /* CrownEarn - default Terms & Conditions (English + Urdu).
@@ -1188,9 +1199,9 @@ ur: `# شرائط و ضوابط
         '<textarea id="tm_en" rows="14" style="width:100%;min-height:260px">' + A(en) + '</textarea>' +
         '<div class="hlp mute" style="margin:6px 0">A line starting with # is a heading, a line starting with - is a bullet. This text is already live; change it freely.</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' + B('ok', 'Save', "tmSave('en')") + B('o', 'Reset to default', "tmReset('en')") + '</div>' +
-        '<label style="margin-top:16px">Terms &amp; Conditions for users who choose Urdu (optional)</label>' +
-        '<textarea id="tm_ur" dir="rtl" rows="14" style="width:100%;min-height:260px;text-align:right">' + A(ur) + '</textarea>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + B('ok', 'Save', "tmSave('ur')") + B('o', 'Reset to default', "tmReset('ur')") + '</div></div>';
+        '<details style="margin-top:16px"><summary class="mute">Urdu version for users who choose Urdu (optional)</summary>' +
+        '<textarea id="tm_ur" dir="rtl" rows="14" style="width:100%;min-height:260px;text-align:right;margin-top:8px">' + A(ur) + '</textarea>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + B('ok', 'Save', "tmSave('ur')") + B('o', 'Reset to default', "tmReset('ur')") + '</div></details></div>';
     }
     window.tmSave = function (l) {
       var t = ($x(l === 'ur' ? 'tm_ur' : 'tm_en').value || '').trim();
@@ -1230,3 +1241,116 @@ ur: `# شرائط و ضوابط
   } catch (e) { try { console.warn('admin-extra', e); } catch (x) { } }
 })();
 ;
+
+/* ===== admin v22: full website RESET (own page, 3 steps with 5 second waits) ===== */
+function holdConfirm(title,msg,okTxt,secs,word){
+ return new Promise(res=>{
+  const id='hc'+Date.now();const wrap=document.createElement('div');wrap.id=id;
+  wrap.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(40,0,8,.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px';
+  wrap.innerHTML='<div style="width:100%;max-width:360px;background:var(--card,#0c1530);border:2px solid #e0475b;border-radius:24px;padding:22px 18px;text-align:center;box-shadow:0 16px 46px rgba(0,0,0,.6)">'
+   +'<div style="font-size:34px;line-height:1">⚠️</div><div style="font-weight:800;font-size:18px;margin:8px 0 6px;color:#e0475b">'+esc(title)+'</div>'
+   +'<div style="color:var(--ink);font-size:14.5px;white-space:pre-line;line-height:1.65">'+esc(msg)+'</div>'
+   +(word?'<input id="'+id+'w" autocomplete="off" autocapitalize="characters" placeholder="Type RESET here" style="margin-top:14px;text-align:center;font-weight:800;letter-spacing:3px">':'')
+   +'<div style="display:flex;gap:10px;margin-top:18px"><button class="o" id="'+id+'c" style="flex:1">Cancel</button><button class="no" id="'+id+'o" disabled style="flex:1;opacity:.55"></button></div></div>';
+  document.body.appendChild(wrap);
+  const ok=document.getElementById(id+'o'),inp=document.getElementById(id+'w');let left=secs;
+  const upd=()=>{const typed=!word||(inp.value||'').trim()==='RESET';const ready=left<=0&&typed;ok.disabled=!ready;ok.style.opacity=ready?'1':'.55';
+   ok.textContent=left>0?okTxt+' ('+left+')':(typed?okTxt:'Type RESET first')};
+  upd();const tm=setInterval(()=>{left--;upd();if(left<=0)clearInterval(tm)},1000);
+  if(inp)inp.oninput=upd;
+  const done=v=>{clearInterval(tm);wrap.remove();res(v)};
+  document.getElementById(id+'c').onclick=()=>done(false);
+  ok.onclick=()=>{if(!ok.disabled)done(true)};
+ })}
+let RSTC=null;
+async function rstCounts(){const c={};const q=async(t,f)=>{try{let r=sb.from(t).select('id',{count:'exact',head:true});if(f)r=f(r);const{count}=await r;c[t]=count||0}catch(e){c[t]=0}};
+ let me='';try{me=(await sb.auth.getSession()).data.session.user.id}catch(e){}
+ await Promise.all([q('profiles',r=>r.neq('id',me)),q('deposits'),q('withdrawals'),q('messages'),q('submissions')]);RSTC=c;
+ const e=$('rstc');if(e)e.innerHTML=rstCountsHtml()}
+function rstCountsHtml(){const c=RSTC;if(!c)return 'Counting...';return `Users to be removed: <b>${c.profiles}</b> · Deposits: <b>${c.deposits}</b> · Withdrawals: <b>${c.withdrawals}</b> · Messages: <b>${c.messages}</b> · Proofs: <b>${c.submissions}</b>`}
+function resetV(){return `<div class="row"><h1 style="color:var(--bad)">Reset website</h1>${B('o','Back',"tab='inbox';draw();scrollTo(0,0)")}</div>
+<div class="card" style="border-color:var(--bad)"><b>Start the whole website again from zero</b>
+<div class="mute" style="margin-top:8px"><b>Deleted for good:</b> every user except your own admin account (their logins too), and all their points, deposits, withdrawals, proofs, chats, pictures, notifications, lucky draws, activity history and user-made tasks.</div>
+<div class="mute" style="margin-top:8px"><b>Kept:</b> all settings, design, logos, texts, payment accounts, announcements, your own tasks (their done-counts go back to 0) and your admin account (its points and credit go back to 0).</div>
+<div class="mute" style="margin-top:10px" id="rstc">${rstCountsHtml()}</div>
+<div class="mute" style="margin-top:8px">You will be asked <b>3 times</b>. Each time the button unlocks after 5 seconds. The last step also needs the word RESET. <b>There is no undo.</b></div>
+<div style="margin-top:14px">${B('no','Reset the whole website','rstStart()')}</div></div>`}
+async function rstFiles(){let n=0;for(const bk of ['proofs','voice','chatmedia']){try{const b=sb.storage.from(bk),top=(await b.list('',{limit:1000})).data||[];
+  for(const f of top){if(f.id){await b.remove([f.name]);n++;continue}const fs=(await b.list(f.name,{limit:1000})).data||[],ps=fs.filter(x=>x.id).map(x=>f.name+'/'+x.name);if(ps.length){await b.remove(ps);n+=ps.length}}}catch(e){}}return n}
+async function rstStart(){
+ if(window.RSTBUSY)return;window.RSTBUSY=1;
+ try{
+  if(!await holdConfirm('Step 1 of 3','Reset the whole website?\nEvery user except you and all their data will be deleted.\nSettings and design stay.','Continue',5))return;
+  if(!await holdConfirm('Step 2 of 3','Are you really sure?\nThis can NOT be undone. There is no backup.','Yes, I am sure',5))return;
+  if(!await holdConfirm('Final step 3 of 3','Type RESET in the box and press the red button.\nAfter this only your admin account is left.','Delete everything now',5,true))return;
+  toast('Resetting... please wait');
+  const{data,error}=await sb.rpc('admin_reset_all',{p_confirm:'RESET'});
+  if(error){toast(error.message);return}
+  let files=0;try{files=await rstFiles()}catch(e){}
+  RSTC=null;toast('Website reset. Users removed: '+((data&&data.users_removed)||0)+(files?' · files removed: '+files:''));
+  tab='inbox';await load();scrollTo(0,0)
+ }finally{window.RSTBUSY=0}}
+{const _dR=draw;draw=function(){const mine=tab==='reset';if(mine)tab='inbox';_dR.apply(this,arguments);
+  if(mine){tab='reset';$('app').innerHTML=resetV();const n=$('nav');if(n)n.querySelectorAll('button.on').forEach(b=>b.classList.remove('on'));rstCounts()}}}
+{const h=document.querySelector('.ah');if(h&&!document.getElementById('rsb')){h.insertAdjacentHTML('beforeend','<button id="rsb" class="no" aria-label="Website reset page" style="padding:6px 12px;font-size:13px" onclick="tab=\'reset\';draw();scrollTo(0,0)">⚠ Reset</button>')}}
+
+/* ===== admin v22: help (i): Urdu usage for EVERY button, only while the (i) switch is on ===== */
+Object.assign(CE_HELP,{
+ 'add':'صارف کے اکاؤنٹ میں پوائنٹس یا کریڈٹ جمع کرنے کا موڈ چنیں۔',
+ 'deduct now':'لکھے ہوئے پوائنٹس یا کریڈٹ صارف کے اکاؤنٹ سے کاٹ لیں۔ وجہ لکھنا ضروری ہے۔',
+ 'deduct':'صارف کے اکاؤنٹ سے پوائنٹس یا کریڈٹ کاٹنے کا موڈ چنیں۔ بس سادہ نمبر لکھیں، مائنس کا نشان نہیں چاہیے۔',
+ 'details':'اس صارف کا حساب، ڈپازٹ، ودڈرا اور پوائنٹس بدلنے کا خانہ کھولیں۔',
+ 'hide':'اس صارف کی تفصیل بند کریں۔',
+ 'entries':'اس ڈرا میں شامل ہونے والے لوگ دیکھیں۔',
+ 'hide entries':'ڈرا کے شرکاء کی فہرست بند کریں۔',
+ 'shown':'یہ ادائیگی لاگ اِن صفحے پر سب کو دکھائی جا رہی ہے۔ دبائیں تو چھپ جائے گی۔',
+ 'hidden':'یہ ادائیگی لاگ اِن صفحے پر چھپی ہوئی ہے۔ دبائیں تو سب کو دکھائی دے گی۔',
+ 'refresh':'تازہ ترین ڈیٹا دوبارہ لوڈ کرتا ہے۔',
+ 'back to app':'ایڈمن پینل بند کر کے اصل ایپ پر واپس جائیں۔',
+ 'go back to the old text guide':'نئے صفحوں والی ہدایات ہٹا کر پرانی سادہ تحریر والی ہدایات دوبارہ چلائیں۔',
+ 'reset to default':'یہ متن مٹا کر اصل ڈیفالٹ متن واپس لائیں۔',
+ 'reset the whole website':'پوری ویب سائٹ شروع سے کریں۔ آپ کے اکاؤنٹ کے سوا تمام صارف اور ان کا سارا ڈیٹا مٹ جاتا ہے۔ سیٹنگز رہتی ہیں۔ تین بار تصدیق مانگی جائے گی اور واپسی نہیں۔',
+ 'create draw':'نیا لکی ڈرا شروع کریں۔',
+ 'show':'یہ ادائیگی لاگ اِن صفحے پر سب کو دکھائیں (زیادہ سے زیادہ 8)۔',
+ 'remove':'ہٹائیں: لوگو ہو تو اصل ڈیزائن واپس آ جاتا ہے، اور ادائیگی ہو تو وہ لاگ اِن صفحے سے ہٹ جاتی ہے۔',
+ 'hide':'اس حصے کو بند کریں یا چھپائیں۔'
+});
+{const k=Object.keys(CE_HELP).sort((a,b)=>b.length-a.length);CE_HELP_KEYS.length=0;k.forEach(x=>CE_HELP_KEYS.push(x))}
+const CE_TABHELP={inbox:'ان باکس: یہاں ڈپازٹ، ودڈرا، ٹاسک اور ثبوت منظوری کے لیے آتے ہیں۔ سب سے نیچے ویب سائٹ کا حساب (ڈیش بورڈ) ہے۔',
+ tasks:'ٹاسک: نیا ٹاسک شائع کریں اور پرانے ٹاسک بند کریں۔',users:'یوزرز: صارف ڈھونڈیں، ان کا حساب دیکھیں، پوائنٹس جمع یا کم کریں، بلاک کریں۔',
+ msgs:'میسجز: صارفین کے ساتھ چیٹ۔',settings:'سیٹنگز: پوائنٹ کی قیمت، ودڈرا، لوگو، ڈیزائن، ہدایات اور دوسرے اختیارات۔',
+ draws:'ڈرا: لکی ڈرا بنائیں، شرکاء دیکھیں اور فاتح چنیں۔',reset:'ری سیٹ: پوری ویب سائٹ شروع سے کرنے کا خطرناک صفحہ۔ احتیاط کریں۔'};
+{const _h=ceHelp;ceHelp=function(){_h.apply(this,arguments);try{const on=localStorage.getItem('adm_help')==='1',old=document.querySelector('.uh.ban');
+  if(!on){if(old)old.remove();return}
+  const app=document.getElementById('app');if(!app)return;
+  const t=(CE_TABHELP[tab]||'')+' نیچے کی پٹی کے بٹن: ان باکس، ٹاسک، یوزرز، میسجز، سیٹنگز، ڈرا۔ اوپر ⚠ Reset بٹن ویب سائٹ ری سیٹ کے الگ صفحے پر لے جاتا ہے۔ ہر بٹن کے نیچے اس کا استعمال اردو میں لکھا ہے۔ ℹ️ دوبارہ دبائیں تو اردو ہٹ جائے گی۔';
+  if(old){if(old.textContent!==t)old.textContent=t;return}
+  const d=document.createElement('div');d.className='uh ban';d.dir='rtl';d.textContent=t;d.style.cssText='background:var(--soft);border-radius:14px;padding:10px 12px;margin:8px 0';app.insertBefore(d,app.firstChild)}catch(e){}}}
+{const hb=document.getElementById('uhb');if(hb){hb.setAttribute('aria-label','Help');hb.title='Help'}ceHelpBtn()}
+
+/* ===== Instant tap feedback: the pressed button pulses at once until its (async) action finishes; no double taps ===== */
+(function(){
+ var CUR=null,SKIP={uiConfirm:1,toast:1,closeW:1,sheet:1};
+ document.addEventListener('click',function(e){var t=e.target;CUR=(t&&t.closest)?t.closest('button,a.b,a.g,[role="button"]'):null;setTimeout(function(){CUR=null},0)},true);
+ function wrapName(n){
+  if(SKIP[n])return;var f=window[n];
+  if(typeof f!=='function'||f.__tapfx||!f.constructor||f.constructor.name!=='AsyncFunction')return;
+  var w=function(){
+   var b=CUR;if(b&&!b.isConnected)b=null;
+   if(b){b.__nw=(b.__nw||0)+1;b.classList.add('ce-wait');b.setAttribute('aria-busy','true')}
+   var done=function(){if(b){b.__nw=Math.max(0,(b.__nw||1)-1);if(!b.__nw){b.classList.remove('ce-wait');b.removeAttribute('aria-busy')}}};
+   var r;try{r=f.apply(this,arguments)}catch(x){done();throw x}
+   if(r&&typeof r.then==='function')r.then(done,done);else done();
+   return r};
+  w.__tapfx=1;try{Object.defineProperty(w,'name',{value:n})}catch(e){}
+  try{window[n]=w}catch(e){}
+ }
+ function scan(){
+  document.querySelectorAll('[onclick]:not([data-tfx])').forEach(function(el){
+   el.setAttribute('data-tfx','1');
+   var s=el.getAttribute('onclick')||'',re=/([A-Za-z_$][\w$]*)\s*\(/g,m;
+   while((m=re.exec(s)))wrapName(m[1])})}
+ var raf=0;
+ try{new MutationObserver(function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;try{scan()}catch(e){}})}).observe(document.body||document.documentElement,{childList:true,subtree:true})}catch(e){}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
+})();

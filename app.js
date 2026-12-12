@@ -497,7 +497,7 @@ async function play(id,btn){
 const QS={withdraw:['How do I withdraw?','پیسے کیسے نکلوائیں؟'],deposit:['How do I deposit?','ڈیپازٹ کیسے کریں؟'],rejected:['My proof was rejected','میرا ثبوت رد ہو گیا'],referral:['How does referral work?','ریفرل کیسے کام کرتا ہے؟'],agent:['Talk to an agent','ایجنٹ سے بات کریں']};
 const lg=()=>{try{return localStorage.getItem('lang')==='ur'?1:0}catch(e){return 0}};
 async function chips(){const q=$c('chq');if(!q)return;q.innerHTML=Object.keys(QS).map(k=>`<button onclick="Chat.faq('${k}')">${QS[k][lg()]}</button>`).join('');
- const h=$c('chh');if(!h)return;try{if(HRS===null){const{data}=await sb.from('settings').select('text_value').eq('key','support_hours').maybeSingle();HRS=(data&&data.text_value)||''}}catch(e){HRS=''}
+ const h=$c('chh');if(!h)return;if(HRS===null&&typeof D!=='undefined'&&D&&D.cfg&&D.cfg.support_hours)HRS=D.cfg.support_hours;try{if(HRS===null){const{data}=await sb.from('settings').select('text_value').eq('key','support_hours').maybeSingle();HRS=(data&&data.text_value)||''}}catch(e){HRS=''}
  if(HRS)h.textContent=(lg()?'⏰ سپورٹ کے اوقات: ':'⏰ Support hours: ')+HRS}
 async function faq(k){if(busy||me!=='user')return;busy=true;const r=await sb.rpc('bot_faq',{p_key:k,p_lang:lg()?'ur':'en'});busy=false;if(r.error){toast(r.error.message);return}await load(true)}
 function menu(id){const m=list.find(x=>x.id===id);if(!m)return;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:flex;align-items:flex-end;justify-content:center';o.onclick=e=>{if(e.target===o)o.remove()};
@@ -704,25 +704,34 @@ function fpStep1(d){
  <label>${L('Email','ای میل')}</label><input id="fpem" type="email" placeholder="you@email.com" value="${esc(($('em')&&$('em').value)||'')}">
  <button class="g w" style="margin-top:14px" onclick="fpSendOtp()">${L('Send code','کوڈ بھیجیں')}</button></div>`;
 }
-let fpBusy=false,fpLast=0;
+let fpBusy=false,fpLast=0,fpVerified=false;
+function fpStat(k,msg){const e=$('fpst');if(!e)return;
+ const c={sending:'var(--mute)',sent:'#16b980',err:'#e0475b'}[k]||'var(--mute)';
+ e.style.color=c;e.innerHTML=(k==='sending'?'<span class="fpspin"></span>':k==='sent'?'\u2713 ':'')+esc(msg||'')+(k==='err'?` <a onclick="fpStep1($('fpw'))" style="text-decoration:underline">${L('Change email','ای میل بدلیں')}</a>`:'')}
 async function fpSendOtp(resend){
- if(fpBusy)return;
+ if(fpBusy){toast(L('Please wait, sending the code...','براہ کرم رکیں، کوڈ بھیجا جا رہا ہے...'));return}
  const inp=$('fpem'),em=resend===true?(fpEmail||''):((inp&&inp.value)||fpEmail||'').trim();
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast(L('Enter a valid email','درست ای میل لکھیں'));return}
  const wait=60-Math.floor((Date.now()-fpLast)/1000);
  if(resend===true&&wait>0){toast(L('Please wait '+wait+' seconds before asking for a new code','نیا کوڈ مانگنے سے پہلے '+wait+' سیکنڈ رکیں'));return}
  fpBusy=true;
  try{
+  const d=$('fpw');
+  /* screen changes at once; the e-mail is sent while the person already sees the code screen */
+  if(d&&!$('fpotp')){fpEmail=em;fpStep2(d)}
+  fpStat('sending',L('Sending the code... this can take up to 30 seconds.','کوڈ بھیجا جا رہا ہے... اس میں 30 سیکنڈ تک لگ سکتے ہیں۔'));
   const{error}=await sb.auth.resetPasswordForEmail(em);
-  if(error){toast(/rate|limit|seconds/i.test(error.message)?L('Too many requests. Please wait a few minutes and try again.','بہت زیادہ درخواستیں ہو گئیں۔ چند منٹ بعد دوبارہ کوشش کریں۔'):error.message);return}
-  fpEmail=em;fpLast=Date.now();const d=$('fpw');if(d&&!$('fpotp'))fpStep2(d);
-  toast(L('Code sent. Check your email (and Spam).','کوڈ بھیج دیا گیا۔ اپنی ای میل (اور اسپیم) دیکھیں۔'));
+  if(error){fpStat('err',/rate|limit|seconds/i.test(error.message)?L('Too many requests. Wait a few minutes and try again.','بہت زیادہ درخواستیں ہو گئیں۔ چند منٹ بعد دوبارہ کوشش کریں۔'):error.message);return}
+  fpEmail=em;fpLast=Date.now();fpVerified=false;
+  fpStat('sent',L('Code sent. Use the NEWEST email, a new code cancels the old one.','کوڈ بھیج دیا۔ سب سے نئی ای میل کا کوڈ استعمال کریں، نیا کوڈ پرانے کو ختم کر دیتا ہے۔'));
+  try{const o=$('fpotp');if(o)o.focus()}catch(e){}
  }finally{fpBusy=false}
 }
 function fpStep2(d){
  d.innerHTML=`<div class="sh" style="width:100%;max-width:360px;border-radius:22px;padding:20px"><div class="row"><div class="hd">${L('Enter the code','کوڈ درج کریں')}</div><button class="o" style="padding:4px 12px" onclick="$('fpw').remove()" aria-label="Close">\u2715</button></div>
- <div class="mute" style="margin:6px 0 10px">${L('Code sent to','کوڈ بھیجا گیا')} ${esc(fpEmail)}</div>
- <label>${L('Code from your email','ای میل میں آیا کوڈ')}</label><input id="fpotp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" style="letter-spacing:6px;font-size:20px;text-align:center">
+ <div class="mute" style="margin:6px 0 4px">${L('Code sent to','کوڈ بھیجا گیا')} ${esc(fpEmail)}</div>
+ <div id="fpst" class="mute" style="margin:0 0 8px;font-size:13px;min-height:18px"></div>
+ <label>${L('Code from your email','ای میل میں آیا کوڈ')}</label><input id="fpotp" inputmode="numeric" autocomplete="one-time-code" maxlength="14" placeholder="123456" style="letter-spacing:6px;font-size:20px;text-align:center">
  <label>${L('New password','نیا پاس ورڈ')}</label>${PWF('fppw1','8+ characters','new-password')}
  <label>${L('Confirm new password','نئے پاس ورڈ کی تصدیق')}</label>${PWF('fppw2','Re-enter the new password','new-password')}
  <button class="g w" style="margin-top:14px" onclick="fpFinish()">${L('Reset password','پاس ورڈ ری سیٹ کریں')}</button>
@@ -730,16 +739,21 @@ function fpStep2(d){
 }
 async function fpFinish(){
  if(fpBusy)return;
- const otp=($('fpotp').value||'').replace(/\s/g,''),p=$('fppw1').value,p2=$('fppw2').value;
- if(!/^\d{6,10}$/.test(otp)){toast(L('Enter the code from your email','ای میل میں آیا کوڈ درج کریں'));return}
+ const otp=($('fpotp').value||'').replace(/\D/g,''),p=$('fppw1').value,p2=$('fppw2').value;
+ if(!fpVerified&&!/^\d{6,10}$/.test(otp)){toast(L('Enter the code from your email','ای میل میں آیا کوڈ درج کریں'));return}
  if(p.length<8){toast(L('Password must be at least 8 characters','پاس ورڈ کم از کم 8 حروف کا ہو'));return}
  if(p!==p2){toast(L('Passwords do not match','دونوں پاس ورڈ ایک جیسے نہیں ہیں'));return}
  fpBusy=true;
  try{
-  const{error:ve}=await sb.auth.verifyOtp({email:fpEmail,token:otp,type:'recovery'});
-  if(ve){toast(/expired|invalid/i.test(ve.message)?L('Wrong or expired code. Check the newest email or ask for a new code.','کوڈ غلط ہے یا ختم ہو چکا۔ تازہ ترین ای میل دیکھیں یا نیا کوڈ منگوائیں۔'):ve.message);return}
+  /* a code works only ONCE. If the password step fails afterwards, the person is already verified, so we do not ask Supabase for the code again */
+  if(!fpVerified){
+   const{error:ve}=await sb.auth.verifyOtp({email:fpEmail,token:otp,type:'recovery'});
+   if(ve){toast(/expired|invalid/i.test(ve.message)?L('Wrong or expired code. Use the code from the NEWEST email, or ask for a new code.','کوڈ غلط ہے یا ختم ہو چکا۔ سب سے نئی ای میل کا کوڈ استعمال کریں یا نیا کوڈ منگوائیں۔'):ve.message);return}
+   fpVerified=true;
+  }
   const{error}=await sb.auth.updateUser({password:p});
-  if(error){toast(error.message);return}
+  if(error){toast(/different|same/i.test(error.message)?L('The new password must be different from the old one. The code is already accepted, just type another password.','نیا پاس ورڈ پرانے سے مختلف ہو۔ کوڈ قبول ہو چکا ہے، بس دوسرا پاس ورڈ لکھیں۔'):error.message+(L(' (code already accepted, just fix the password and press the button again)',' (کوڈ قبول ہو چکا ہے، پاس ورڈ ٹھیک کر کے دوبارہ بٹن دبائیں)')));return}
+  fpVerified=false;
   if($('fpw'))$('fpw').remove();
   try{window.SFX&&SFX.play('success')}catch(e){}
   toast(L('Password changed ✅','پاس ورڈ بدل گیا ✅'));
@@ -748,7 +762,8 @@ async function fpFinish(){
 
 function togglePw(id,b){const i=$(id),s=i.type==='password';i.type=s?'text':'password';b.innerHTML=s?EYE0:EYE;b.setAttribute('aria-label',s?'Hide password':'Show password')}
 function guideHtml(t){const o=[];let ul=[];const fl=()=>{if(ul.length){o.push('<ul>'+ul.map(x=>'<li>'+x+'</li>').join('')+'</ul>');ul=[]}};String(t||'').split(/\r?\n/).forEach(l=>{l=l.trim();if(!l){fl();return}if(l.startsWith('# ')){fl();o.push('<h3>'+esc(l.slice(2))+'</h3>')}else if(l.startsWith('- ')){ul.push(esc(l.slice(2)))}else{fl();o.push('<p>'+esc(l)+'</p>')}});fl();return o.join('')}
-async function guideGet(){if(window.__gd&&Date.now()-window.__gd.t<3e5)return window.__gd;try{const{data}=await sb.from('settings').select('key,text_value').in('key',['help_guide','help_guide_ur','guide_mode','guide_images','guide_pages']);const m=Object.fromEntries((data||[]).map(r=>[r.key,r.text_value||'']));window.__gd={t:Date.now(),en:m.help_guide||'',ur:m.help_guide_ur||'',mode:m.guide_mode||'text',images:(m.guide_images||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),pages:(()=>{try{const a=JSON.parse(m.guide_pages||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}})()}}catch(e){window.__gd={t:Date.now(),en:'',ur:'',mode:'text',images:[],pages:[]}}return window.__gd}
+async function guideGet(){const c0=window.__gd;if(c0){if(Date.now()-c0.t>=3e5&&!window.__gdb){window.__gdb=1;_guideFetch().then(()=>{window.__gdb=0},()=>{window.__gdb=0})}return c0}return _guideFetch()}
+async function _guideFetch(){try{const{data}=await sb.from('settings').select('key,text_value').in('key',['help_guide','help_guide_ur','guide_mode','guide_images','guide_pages']);const m=Object.fromEntries((data||[]).map(r=>[r.key,r.text_value||'']));window.__gd={t:Date.now(),en:m.help_guide||'',ur:m.help_guide_ur||'',mode:m.guide_mode||'text',images:(m.guide_images||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),pages:(()=>{try{const a=JSON.parse(m.guide_pages||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}})()}}catch(e){window.__gd={t:Date.now(),en:'',ur:'',mode:'text',images:[],pages:[]}}return window.__gd}
 const guideTxt=g=>{let ur=false;try{ur=localStorage.getItem('lang')==='ur'}catch(e){}return ur?(g.ur||g.en):(g.en||g.ur)};
 
 function guideSlides(g){
@@ -1036,7 +1051,7 @@ function referView(){
 <div class="sec">Your friends (${R.length})</div>${R.map(x=>`<div class="card"><div class="row"><b>${esc(x.name)} <span class="mute">· ID ${esc(x.fid||'')}</span></b><span class="rw">+${x.earned} pts</span></div><div class="mute">Joined ${new Date(x.joined).toLocaleDateString()} · ${x.tasks??0} tasks done${+x.tasks>0?' · active':' · not started yet'}</div></div>`).join('')||'<div class="card mute">No friends yet. Share your link to get started.</div>'}`}
 const AGENT=n=>`<svg width="${n}" height="${n}" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 62c0-12 9-18 20-18s20 6 20 18z" fill="#6a4cf5"/><rect x="28" y="40" width="8" height="8" rx="3" fill="#f2c09a"/><circle cx="32" cy="30" r="15" fill="#ffd9b3"/><path d="M17 29c0-10 6-17 15-17s15 7 15 17c-3-6-8-9-15-9s-12 3-15 9z" fill="#4a3200"/><path d="M15 31v-3c0-11 7-19 17-19s17 8 17 19v3" fill="none" stroke="#2b2b3a" stroke-width="3.5" stroke-linecap="round"/><rect x="10" y="28" width="7" height="12" rx="3.5" fill="#2b2b3a"/><rect x="47" y="28" width="7" height="12" rx="3.5" fill="#2b2b3a"/><path d="M50.5 39c0 7-6 10-13 10" fill="none" stroke="#2b2b3a" stroke-width="2.5" stroke-linecap="round"/><circle cx="36.5" cy="49" r="3" fill="#2b2b3a"/><circle cx="26.5" cy="31" r="2" fill="#4a3200"/><circle cx="37.5" cy="31" r="2" fill="#4a3200"/><ellipse cx="23" cy="36" rx="3" ry="2" fill="#ff9aa2" opacity=".7"/><ellipse cx="41" cy="36" rx="3" ry="2" fill="#ff9aa2" opacity=".7"/><path d="M27 38c2.5 3 7.5 3 10 0" fill="none" stroke="#4a3200" stroke-width="2" stroke-linecap="round"/></svg>`;
 function fabBadge(){const b=$('fbd');if(b){b.style.display=unread?'inline-block':'none';b.textContent=''}}
-function mountFab(){if(!P||$('fab'))return;document.body.insertAdjacentHTML('beforeend',`<button id="fab" aria-label="Customer service" onclick="openHelp()" style="position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom,0px));height:52px;border-radius:26px;border:0;background:linear-gradient(135deg,#ffe9ad,#f3c969);color:#4a3200;box-shadow:0 10px 26px rgba(243,201,105,.45),inset 0 1px 0 rgba(255,255,255,.5);z-index:25;display:flex;align-items:center;gap:7px;padding:0 14px 0 10px;font-weight:800;font-size:11px;line-height:1.15"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4a3200" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L4 20l1-4.2A8.5 8.5 0 1 1 21 11.5Z"/><circle cx="9" cy="11.5" r="1" fill="#4a3200" stroke="none"/><circle cx="13" cy="11.5" r="1" fill="#4a3200" stroke="none"/><circle cx="17" cy="11.5" r="1" fill="#4a3200" stroke="none"/></svg><span style="text-align:left">Customer<br>Service</span><i class="bdg" id="fbd" style="position:absolute;top:-4px;right:-4px;display:none"></i><i class="dot-live" aria-hidden="true" style="border-color:#ffe9ad"></i></button>`);fabBadge()}
+function mountFab(){if(!P||$('fab'))return;document.body.insertAdjacentHTML('beforeend',`<button id="fab" aria-label="Customer service" onclick="openHelp()" style="position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom,0px));height:52px;border-radius:26px;border:0;background:linear-gradient(135deg,#ffe9ad,#f3c969);color:#4a3200;box-shadow:0 10px 26px rgba(243,201,105,.45),inset 0 1px 0 rgba(255,255,255,.5);z-index:25;display:flex;align-items:center;gap:7px;padding:0 14px 0 10px;font-weight:800;font-size:11px;line-height:1.15"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4a3200" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L4 20l1-4.2A8.5 8.5 0 1 1 21 11.5Z"/><circle cx="9" cy="11.5" r="1" fill="#4a3200" stroke="none"/><circle cx="13" cy="11.5" r="1" fill="#4a3200" stroke="none"/><circle cx="17" cy="11.5" r="1" fill="#4a3200" stroke="none"/></svg><span style="text-align:left">Customer<br>Service</span><i class="bdg" id="fbd" style="position:absolute;top:-4px;right:-4px;display:none"></i><i class="dot-live" aria-hidden="true" style="border-color:#ffe9ad"></i></button>`);fabBadge();setTimeout(function(){try{guideGet()}catch(e){}},200)}
 function openHelp(){if($('hp')||!window.Chat)return;const d=document.createElement('div');d.id='hp';d.className='ov';d.style.zIndex=40;d.onclick=e=>{if(e.target===d)closeHelp()};
  d.innerHTML=`<div class="sh" style="padding:14px"><div class="row"><div class="hd gr" style="font-size:20px">${AGENT(30)} Customer Service</div><button class="o" style="padding:4px 12px" onclick="closeHelp()" aria-label="Close">✕</button></div>${helpView().replace(/<div class="hd"[^>]*>.*?<\/div>/,'')}</div>`;
  document.body.appendChild(d);Chat.open($('chat'),U.id,'user',helpRef);fetchHours()}
@@ -1957,7 +1972,9 @@ ur: `# شرائط و ضوابط
         .then(function (r) {
           var m = {};
           ((r && r.data) || []).forEach(function (x) { m[x.key] = (x.text_value || '').trim(); });
-          CT = { t: Date.now(), wa: m.support_whatsapp || '', em: m.support_email || '' };
+          if (r && r.error) return;
+          var logged = (typeof U !== 'undefined' && U);
+          CT = { t: logged ? Date.now() : 0, wa: m.support_whatsapp || '', em: m.support_email || '' };
         }).catch(function () { });
     }
     function waLink(v) {
@@ -1979,7 +1996,7 @@ ur: `# شرائط و ضوابط
     }
     function mountContacts() {
       if (!$('gdp') && !$('hp')) return;
-      loadContacts().then(function () {
+      var _run = function () {
         var html = contactHtml();
         if (!html) return;
         var g = $('gdp');
@@ -2001,18 +2018,37 @@ ur: `# شرائط و ضوابط
             row.insertAdjacentElement('afterend', d2);
           }
         }
-      });
+      };
+      /* cached: buttons are added in the same frame as the sheet; otherwise wait for the data */
+      if (CT.t) { _run(); loadContacts(); } else loadContacts().then(_run);
     }
-    var craf = 0;
+    /* load the contact buttons early so Customer Service opens complete */
+    [0, 1500, 4000, 9000, 20000].forEach(function (ms) { setTimeout(function () { try { loadContacts(); } catch (e) { } }, ms); });
+    setInterval(function () { try { loadContacts(); } catch (e) { } }, 240000);
+    (function () {
+      var _oh = window.openHelp;
+      if (typeof _oh !== 'function' || _oh.__ct) return;
+      var w = function () {
+        var self = this, a = arguments;
+        if (CT.t) return _oh.apply(self, a);
+        return Promise.race([loadContacts(), new Promise(function (r) { setTimeout(r, 1200); })]).then(function () { return _oh.apply(self, a); });
+      };
+      w.__ct = 1; window.openHelp = w;
+    })();
     new MutationObserver(function () {
-      if (craf) return;
-      craf = requestAnimationFrame(function () { craf = 0; try { mountContacts(); } catch (e) { } });
+      try { mountContacts(); } catch (e) { }
     }).observe(document.body, { childList: true, subtree: true });
 
     /* ---------- 6) guide pages after login/register: admin controls them (edit, add, delete, pictures) ---------- */
     var GPG = { t: 0, v: undefined };
     function pagesGet() {
-      if (GPG.v !== undefined && Date.now() - GPG.t < 60000) return Promise.resolve(GPG.v);
+      if (GPG.v !== undefined) {
+        if (Date.now() - GPG.t >= 60000 && !GPG.b) { GPG.b = 1; pagesFetch().then(function () { GPG.b = 0; }, function () { GPG.b = 0; }); }
+        return Promise.resolve(GPG.v);
+      }
+      return pagesFetch();
+    }
+    function pagesFetch() {
       if (typeof sb === 'undefined') return Promise.resolve(null);
       return Promise.resolve(sb.from('settings').select('text_value').eq('key', 'guide_pages').maybeSingle())
         .then(function (r) {
@@ -2131,3 +2167,30 @@ ur: `# شرائط و ضوابط
   scan();
 })();
 ;
+
+/* ===== Instant tap feedback: the pressed button pulses at once until its (async) action finishes; no double taps ===== */
+(function(){
+ var CUR=null,SKIP={uiConfirm:1,toast:1,closeW:1,sheet:1};
+ document.addEventListener('click',function(e){var t=e.target;CUR=(t&&t.closest)?t.closest('button,a.b,a.g,[role="button"]'):null;setTimeout(function(){CUR=null},0)},true);
+ function wrapName(n){
+  if(SKIP[n])return;var f=window[n];
+  if(typeof f!=='function'||f.__tapfx||!f.constructor||f.constructor.name!=='AsyncFunction')return;
+  var w=function(){
+   var b=CUR;if(b&&!b.isConnected)b=null;
+   if(b){b.__nw=(b.__nw||0)+1;b.classList.add('ce-wait');b.setAttribute('aria-busy','true')}
+   var done=function(){if(b){b.__nw=Math.max(0,(b.__nw||1)-1);if(!b.__nw){b.classList.remove('ce-wait');b.removeAttribute('aria-busy')}}};
+   var r;try{r=f.apply(this,arguments)}catch(x){done();throw x}
+   if(r&&typeof r.then==='function')r.then(done,done);else done();
+   return r};
+  w.__tapfx=1;try{Object.defineProperty(w,'name',{value:n})}catch(e){}
+  try{window[n]=w}catch(e){}
+ }
+ function scan(){
+  document.querySelectorAll('[onclick]:not([data-tfx])').forEach(function(el){
+   el.setAttribute('data-tfx','1');
+   var s=el.getAttribute('onclick')||'',re=/([A-Za-z_$][\w$]*)\s*\(/g,m;
+   while((m=re.exec(s)))wrapName(m[1])})}
+ var raf=0;
+ try{new MutationObserver(function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;try{scan()}catch(e){}})}).observe(document.body||document.documentElement,{childList:true,subtree:true})}catch(e){}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
+})();
