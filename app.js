@@ -1,3 +1,592 @@
+/* ===== themes.js ===== */
+/* CrownEarn website themes.
+   Used by the app (index.html) and by the admin panel (admin.html).
+   To add a new theme later: copy one block below, change id, names and colours. Nothing else needs to change. */
+(function(){
+ const T=[];
+ const LKX2={
+  aurora:`html #app button.g:not(.hero *):not(.wc *):not(.mc *),html #sheet button.g,html .ov button.g{background:linear-gradient(135deg,#3b66ee,#7646f5)!important;color:#fff!important}`,
+  royal:`html body .lk{--lkc:#d9a936}html body .lk:before{inset:6px;background:none;border:1px solid rgba(217,169,54,.6);border-radius:12px}`,
+  neon:`html body .lk{--lkc:#00e5ff;background:repeating-linear-gradient(0deg,rgba(0,229,255,.07) 0 1px,transparent 1px 4px),linear-gradient(135deg,#1a0640,#0a0222 70%)}html body .lk:before{inset:9px;border-radius:0}html body .lkrow{border-top-style:solid}html body .lkrow:before,html body .lkrow:after{border-radius:0;transform:rotate(45deg);width:16px;height:16px;top:-9px}html body .lkrow:before{left:-22px}html body .lkrow:after{right:-22px}`,
+  emerald:`html body .lk{--lkc:#34d399}html body .lk:before{inset:7px;background:none;border:1px dashed rgba(52,211,153,.5);border-radius:9px}`,
+  rose:`html body .lk{--lkc:#fff}html body .lk:before{inset:8px;background:none;border:2px dotted rgba(255,255,255,.8);border-radius:28px}`,
+  pearl:`html body .lk{--lkc:#2563eb}html body .lkt{margin:-16px -14px 10px;padding:11px 14px;background:linear-gradient(90deg,#2563eb,#06b6d4);border-radius:21px 21px 0 0;color:#fff}html body .lkt b,html body .lkg{background:none;-webkit-text-fill-color:#fff;color:#fff}html body .lkt:before{background:linear-gradient(90deg,transparent,#fff)}html body .lkt:after{background:linear-gradient(270deg,transparent,#fff)}html body .lk:before{inset:5px;border-radius:18px}html #app button.g:not(.hero *):not(.wc *):not(.mc *),html #sheet button.g,html .ov button.g{background:linear-gradient(135deg,#1d4ed8,#0e7490)!important;color:#fff!important}`,
+  pop:`html body .lk{--lkc:#111}html body .lk:before{inset:6px;background:none;border:2px dashed #111;border-radius:9px}html body .lkrow:before,html body .lkrow:after{border-color:#111;background:var(--bg,#fff7e0)}`,
+  cosmos:`html body .lk{--lkc:#c4b5fd;background:radial-gradient(circle at 12% 28%,#fff 0 1px,transparent 2px),radial-gradient(circle at 86% 20%,#fff 0 1.3px,transparent 2.6px),radial-gradient(circle at 74% 72%,#fff 0 1px,transparent 2px),radial-gradient(circle at 20% 80%,#f0abfc 0 1px,transparent 2px),radial-gradient(120% 90% at 50% 0,#6d28d9 0%,#3b0f80 50%,#14052e 100%)}html #app button.g:not(.hero *):not(.wc *):not(.mc *),html #sheet button.g,html .ov button.g{background:linear-gradient(135deg,#7c3aed,#c026d3)!important;color:#fff!important}`,
+  ocean:`html body .lk{--lkc:#22d3ee;background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 2px,transparent 2px 12px),linear-gradient(160deg,#0e7490,#0b3b5c 70%,#06243b)}html body .lk:before{inset:7px 7px 7px 14px;border-radius:12px}`,
+  mono:`html body .lk{--lkc:#fff}html body .lk:before{inset:5px;border-radius:0}html body .lkrow:before,html body .lkrow:after{border-radius:0}`
+ };
+ const LKX={
+  royal:`html body .lk{background:linear-gradient(160deg,#2a1d06,#0e0a03 70%);border:2px solid #d9a936;border-radius:18px;color:#f6e7bd;box-shadow:0 0 0 4px #0e0a03,0 0 0 5px rgba(217,169,54,.6),0 18px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,235,170,.35)}
+html body .lkt b,html body .lkg{background:linear-gradient(90deg,#b8862a,#fff0b8,#d9a936);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.14em;text-transform:uppercase;font-family:'Playfair Display',Georgia,serif}
+html body .lkr{background:#f6e7bd;border-radius:6px;box-shadow:inset 0 0 0 2px #b8862a,0 4px 10px rgba(0,0,0,.5)}
+html body .lkp{color:#f3c969;text-shadow:0 0 16px rgba(243,201,105,.5);font-family:'Playfair Display',Georgia,serif}
+html body .lkb{background:linear-gradient(180deg,#fff0b8,#d9a936 55%,#a8741a);color:#2a1d00;border-radius:8px;box-shadow:0 5px 0 #6b4a0f,0 10px 20px rgba(217,169,54,.3);text-transform:uppercase;letter-spacing:.08em}
+html body .lko{background:transparent;color:#f3c969;border:1px solid rgba(217,169,54,.7);border-radius:8px}
+html body .lkj{background:rgba(217,169,54,.16);color:#f3c969;border:1px solid rgba(217,169,54,.5);border-radius:8px}
+html body .lkimg{border-color:#d9a936;border-radius:8px}html body .lkw{color:#f3c969}`,
+  neon:`html body .lk{background:linear-gradient(135deg,#1a0640,#0a0222 70%);border:2px solid #00e5ff;border-radius:0;clip-path:polygon(0 14px,14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px));box-shadow:inset 0 0 28px rgba(255,43,214,.35)}
+html body .lkt b,html body .lkg{background:linear-gradient(90deg,#00e5ff,#ff2bd6);-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase;letter-spacing:.12em;filter:drop-shadow(0 0 8px rgba(0,229,255,.6))}
+html body .lkr{background:#0a0222;border-radius:0;box-shadow:inset 0 0 0 2px #ff2bd6,0 0 12px rgba(255,43,214,.6)}
+html body .lkp{color:#00e5ff;text-shadow:0 0 18px #00e5ff,0 0 4px #fff}
+html body .lkb{background:linear-gradient(90deg,#00e5ff,#ff2bd6);color:#05010f;border-radius:0;transform:skewX(-10deg);box-shadow:0 0 18px rgba(255,43,214,.7);text-transform:uppercase}
+html body .lko{background:transparent;color:#7df9ff;border:1.5px solid #00e5ff;border-radius:0;transform:skewX(-10deg)}
+html body .lkj{background:rgba(0,229,255,.15);color:#7df9ff;border:1px solid #00e5ff;border-radius:0}
+html body .lkimg{border-color:#ff2bd6;border-radius:0}html body .lkw{color:#7df9ff}`,
+  emerald:`html body .lk{background:linear-gradient(180deg,#0c2a22,#08201a);border:1px solid #1f6e57;border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+html body .lkt b,html body .lkg{background:none;-webkit-text-fill-color:#34d399;color:#34d399}
+html body .lkr{background:#ecfdf5;border-radius:8px;box-shadow:inset 0 0 0 2px #34d399}
+html body .lkp{color:#6ee7b7;text-shadow:none}
+html body .lkb{background:#34d399;color:#03221a;border-radius:10px;box-shadow:none}
+html body .lko{background:transparent;color:#a7f3d0;border:1px solid #1f6e57;border-radius:10px}
+html body .lkj{background:rgba(52,211,153,.16);color:#6ee7b7;border:1px solid #1f6e57;border-radius:10px}
+html body .lkimg{border-color:#34d399;border-radius:10px}html body .lkw{color:#a7f3d0}html body .lk:after{display:none}`,
+  rose:`html body .lk{background:linear-gradient(145deg,#ff6b9a,#ff9a5c);border:0;border-radius:36px;color:#fff;box-shadow:0 16px 36px rgba(255,107,154,.4),inset 0 2px 0 rgba(255,255,255,.4)}
+html body .lkt b,html body .lkg{background:none;-webkit-text-fill-color:#fff;color:#fff;text-shadow:0 2px 0 rgba(160,40,80,.35)}
+html body .lkr{background:#fff;border-radius:99px;box-shadow:inset 0 0 0 3px #ffd0e0,0 4px 10px rgba(160,40,80,.3)}
+html body .lkp{color:#fff;text-shadow:0 3px 0 rgba(160,40,80,.35)}
+html body .lkb{background:#fff;color:#c2255c;border-radius:99px;box-shadow:0 6px 0 rgba(160,40,80,.35)}
+html body .lko{background:rgba(255,255,255,.22);color:#fff;border:0;border-radius:99px}
+html body .lkj{background:rgba(255,255,255,.28);color:#fff;border-radius:99px}
+html body .lkimg{border-color:#fff;border-radius:22px}html body .lkw{color:#fff}`,
+  pearl:`html body .lk{background:linear-gradient(180deg,#ffffff,#eef4ff);border:1px solid #cddcff;border-radius:22px;color:#0f1e46;box-shadow:0 14px 34px rgba(37,99,235,.16)}
+html body .lkt b,html body .lkg{background:linear-gradient(90deg,#2563eb,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+html body .lkr{background:#fff;border-radius:12px;box-shadow:inset 0 0 0 2px #93b4ff,0 4px 10px rgba(37,99,235,.2)}
+html body .lkp{color:#1d4ed8;text-shadow:none}
+html body .lkb{background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;border-radius:14px;box-shadow:0 8px 18px rgba(37,99,235,.35)}
+html body .lko{background:#eaf1ff;color:#1d4ed8;border:1px solid #cddcff;border-radius:14px}
+html body .lkj{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+html body .lkimg{border-color:#93b4ff}html body .lkw{color:#1d4ed8}html body .lk:after{opacity:.6}`,
+  pop:`html body .lk{background:#ffd23f;border:3px solid #111;border-radius:14px;color:#111;box-shadow:6px 6px 0 #111}
+html body .lkt b,html body .lkg{background:none;-webkit-text-fill-color:#111;color:#111;font-weight:900;text-transform:uppercase}
+html body .lkr{background:#fff;border:3px solid #111;border-radius:8px;box-shadow:3px 3px 0 #111}
+html body .lkp{color:#ff3d81;text-shadow:2px 2px 0 #111;-webkit-text-stroke:1px #111}
+html body .lkb{background:#ff5d8f;color:#111;border:3px solid #111;border-radius:10px;box-shadow:4px 4px 0 #111}
+html body .lkb:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #111}
+html body .lko{background:#fff;color:#111;border:3px solid #111;border-radius:10px;box-shadow:3px 3px 0 #111}
+html body .lkj{background:#4ade80;color:#111;border:3px solid #111;border-radius:10px}
+html body .lkimg{border:3px solid #111;border-radius:8px}html body .lkw{color:#111;font-weight:800}html body .lk:after{display:none}`,
+  cosmos:`html body .lk{background:radial-gradient(120% 90% at 50% 0,#6d28d9 0%,#3b0f80 50%,#14052e 100%);border:2px solid transparent;border-radius:26px;background-clip:padding-box;box-shadow:0 0 0 2px #a78bfa,0 0 36px rgba(139,92,246,.6),0 18px 40px rgba(0,0,0,.5)}
+html body .lkt b,html body .lkg{background:linear-gradient(90deg,#c4b5fd,#fff,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+html body .lkr{background:#1a0a3d;border-radius:99px;box-shadow:inset 0 0 0 2px #c4b5fd,0 0 14px rgba(167,139,250,.7)}
+html body .lkp{color:#f0abfc;text-shadow:0 0 22px rgba(240,171,252,.8)}
+html body .lkb{background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;border-radius:99px;box-shadow:0 8px 22px rgba(236,72,153,.5)}
+html body .lko{background:rgba(255,255,255,.1);color:#ddd6fe;border:1px solid rgba(196,181,253,.5);border-radius:99px}
+html body .lkj{background:rgba(167,139,250,.25);color:#ddd6fe;border-radius:99px}
+html body .lkimg{border-color:#c4b5fd;border-radius:50%;height:96px;width:96px}html body .lkw{color:#f0abfc}`,
+  ocean:`html body .lk{background:linear-gradient(160deg,#0e7490,#0b3b5c 70%,#06243b);border:0;border-left:7px solid #22d3ee;border-radius:18px;color:#e6fbff;box-shadow:0 14px 30px rgba(6,36,59,.5)}
+html body .lkt b,html body .lkg{background:linear-gradient(90deg,#a5f3fc,#fff,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+html body .lkr{background:#e6fbff;border-radius:14px 14px 4px 4px;box-shadow:inset 0 0 0 2px #22d3ee}
+html body .lkp{color:#67e8f9;text-shadow:0 0 16px rgba(34,211,238,.6)}
+html body .lkb{background:linear-gradient(180deg,#67e8f9,#0891b2);color:#032b3a;border-radius:99px;box-shadow:0 5px 0 #0e5f78}
+html body .lko{background:rgba(255,255,255,.1);color:#cffafe;border:1px solid rgba(165,243,252,.45);border-radius:99px}
+html body .lkj{background:rgba(34,211,238,.2);color:#a5f3fc;border-radius:99px}
+html body .lkimg{border-color:#22d3ee}html body .lkw{color:#a5f3fc}`,
+  mono:`html body .lk{background:#0d0d0d;border:1px solid #fff;border-radius:2px;color:#f2f2f2;box-shadow:none}
+html body .lkt b,html body .lkg{background:none;-webkit-text-fill-color:#fff;color:#fff;letter-spacing:.2em;text-transform:uppercase;font-size:.8em}
+html body .lkr{background:#f2f2f2;border-radius:0;box-shadow:inset 0 0 0 1px #0d0d0d,0 0 0 1px #fff}
+html body .lkp{color:#fff;text-shadow:none;letter-spacing:.04em}
+html body .lkb{background:#fff;color:#0d0d0d;border-radius:0;box-shadow:none;text-transform:uppercase;letter-spacing:.12em}
+html body .lko{background:transparent;color:#fff;border:1px solid #fff;border-radius:0;text-transform:uppercase;letter-spacing:.1em}
+html body .lkj{background:transparent;color:#fff;border:1px solid #fff;border-radius:0}
+html body .lkimg{border:1px solid #fff;border-radius:0;filter:grayscale(1)}html body .lkw{color:#ccc}html body .lk:after{display:none}`
+ };
+ const A=(c,a)=>'rgba('+c+','+a+')';
+ /* Builds the full CSS of one theme from its colours */
+ const build=p=>{
+  const G=p.g,G2=p.g2,G3=p.g3,H=p.hero;
+  let o=(p.imp?'@import url("'+p.imp+'");':'')+':root:root:root:root{--bg:'+p.bg+';--card:'+p.card+';--ink:'+p.ink+';--mute:'+p.mute+';--pri:'+p.pri+';--pd:'+p.pd+';--gold:'+p.gold+';--gd:'+(p.gd||p.pd)+';--cy:'+p.cy+';--line:'+p.line+';--soft:'+A(G,.16)+';--on:'+(p.bt||'#fff')+';--grad:linear-gradient(135deg,'+p.pri+','+p.sec+')}'
+  +'html,body{background:'+p.bg+'}'
+  +'body:before{background:radial-gradient(60% 40% at 90% 0,'+A(G,.32)+',transparent 70%),radial-gradient(50% 35% at 0 38%,'+A(G2,.2)+',transparent 70%),radial-gradient(60% 40% at 80% 100%,'+A(G3,.1)+',transparent 70%)}'
+  +'.card,.stl,.grp{background:'+p.card2+';border-color:'+(p.cb||p.line)+'}'
+  +'.hero,.wc{background:radial-gradient(120% 120% at 0 0,'+H[0]+' 0%,'+H[1]+' 45%,'+H[2]+' 100%);box-shadow:0 20px 44px '+A(G,.3)+',inset 0 1px 0 rgba(255,255,255,.25)}'
+  +'.hero:after,.wc:after{background:radial-gradient('+A(G3,.33)+',transparent 70%)}'
+  +'.mc{background:linear-gradient(135deg,'+A(G,.18)+','+A(G2,.22)+');border-color:'+A(G2,.45)+'}'
+  +'button,a.b{box-shadow:0 8px 20px '+A(G,.28)+'}'
+  +'button.o,a.b.o,a.bt{color:'+p.cy+'}'
+  +'.brand{color:'+p.cy+'}.brand i{box-shadow:0 4px 12px '+A(G,.4)+'}'
+  +'.pb i{background:linear-gradient(90deg,'+p.pri+','+p.cy+')}'
+  +'.tag{background:'+A(G,.16)+';color:'+p.cy+'}.sum{background:'+A(G,.1)+'}'
+  +'body:not(.adm) nav div,body.adm nav{background:'+p.nav+'}'
+  +'body:not(.adm) nav button.on{box-shadow:0 6px 16px '+A(G,.45)+'}'
+  +'.actt{border-color:'+A(G2,.4)+';background:linear-gradient(160deg,'+A(G3,.08)+','+A(G,.12)+')}'
+  +'.acti{background:'+p.grad2+'}'
+  +'.actt small{background:'+p.pri+';color:'+p.bt+'}'
+  +'.wdt button.on{background:'+A(G,.22)+';border-color:'+p.pri+'}';
+  if(p.bt){const PB=['#app .card button:not([class])','#app .mc button:not([class])','#app .wc button:not([class])','#sheet button:not([class])','#app button.g','#sheet button.g','#app button.ok','#sheet button.ok','#app button.no','#sheet button.no','#app button.w:not(.o)','#sheet button.w:not(.o)','.chbar button:not(.gh)','#app a.b:not(.o)','body:not(.adm) nav button.on','body.adm nav button.on'];o+=PB.map(x=>'html '+x).join(',')+'{color:'+p.bt+'}html .qa button{color:var(--ink)}'}
+  if(p.fab)o+='html #fab{background:'+p.fab[0]+'!important;color:'+p.fab[1]+'!important;border-color:transparent!important;box-shadow:0 10px 26px '+A(p.fab[2],.45)+'!important}html #fab svg{stroke:'+p.fab[1]+'!important}html #fab svg circle{fill:'+p.fab[1]+'!important}';
+  return o+(p.x||'')+(LKX[p.id]||'')+(LKX2[p.id]||'')};
+ const add=p=>T.push(p);
+
+
+ /* Theme 1: the original look */
+ add({id:'aurora',tc:'#050a1a',n:1,en:'Aurora Glass',ur:'اورورا گلاس',de:'Floating glass menu, round glowing cards (the original design)',du:'تیرتا شیشے کا مینو، گول چمکدار کارڈ (اصل ڈیزائن)',sw:['#5b8dff','#8a5cff','#050a1a'],css:(typeof LKX2!=='undefined'?(LKX2.aurora||''):'')});
+
+ /* Theme 2: gold on black, like a private bank card */
+ add({id:'royal',tc:'#b8862a',n:2,en:'Royal Gold',ur:'شاہی سنہری',de:'Luxury bank-card look: gold foil card, flat menu bar, serif headings, shining gold buttons',du:'بینک کارڈ جیسا شاہی انداز: سنہری کارڈ، سیدھی مینو پٹی، خوبصورت عنوان، چمکتے سنہری بٹن',sw:['#f3c969','#e3a93a','#0a0805'],
+  imp:'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&display=swap',
+  bg:'#0a0805',card:'#1a150b',card2:'#17120a',ink:'#fff6df',mute:'#b3a37a',pri:'#f3c969',pd:'#c9962a',sec:'#e3a93a',gold:'#ffd978',cy:'#ffe9ad',line:'rgba(255,230,160,.14)',cb:'rgba(243,201,105,.38)',
+  g:'243,201,105',g2:'227,169,58',g3:'255,233,173',hero:['#c99a35','#5a3b0a','#1a1206'],nav:'#0c0905',grad2:'linear-gradient(135deg,#ffe9ad,#f3c969)',bt:'#2a1d00',
+  fab:['linear-gradient(135deg,#ffe9ad,#f3c969)','#4a3200','243,201,105'],
+  x:`
+  html .hd,html .sec,html .big,html .brand,html h1,html h2{font-family:'Playfair Display',Georgia,'Times New Roman',serif}
+  body:before{background:radial-gradient(70% 40% at 50% 0,rgba(243,201,105,.2),transparent 70%),repeating-linear-gradient(45deg,rgba(243,201,105,.035) 0 2px,transparent 2px 16px)}
+  html .card,html .stl,html .grp{border-radius:8px;background:linear-gradient(180deg,#1b150a,#120d06);border:1px solid rgba(243,201,105,.4);box-shadow:inset 0 0 0 3px #120d06,inset 0 0 0 4px rgba(243,201,105,.16),0 8px 22px rgba(0,0,0,.5)}
+  html .hero,html .wc{border-radius:16px;color:#fff6df;background:linear-gradient(125deg,#2b1d05 0%,#7a5712 36%,#d9ac45 50%,#7a5712 64%,#2b1d05 100%);border:1px solid #ffe9ad;box-shadow:0 18px 40px rgba(201,150,42,.35),inset 0 0 0 4px rgba(0,0,0,.25)}
+  html .hero:after,html .wc:after{background:repeating-linear-gradient(115deg,rgba(255,255,255,.08) 0 1px,transparent 1px 9px)}
+  html .hero .big,html .wc .big{color:#fff3c9;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+  html .pb{height:6px;border-radius:2px;background:rgba(0,0,0,.4)}html .pb i{border-radius:2px;background:linear-gradient(90deg,#ffe9ad,#f3c969)}
+  html #app button.g,html #sheet button.g,html .mc .two button.g{border-radius:6px;text-transform:uppercase;letter-spacing:.07em;font-size:12.5px;font-weight:800;color:#2a1d00;border:1px solid #8a6414;background:linear-gradient(110deg,#b98424 0%,#f3c969 40%,#ffe9ad 50%,#f3c969 60%,#b98424 100%);background-size:240% 100%;animation:ceShine 4.5s linear infinite;box-shadow:0 6px 14px rgba(201,150,42,.35)}
+  @keyframes ceShine{0%{background-position:120% 0}100%{background-position:-120% 0}}
+  html .hero button.g,html .wc button.g{background:#fff6df;color:#2a1d00;animation:none}
+  html button.o,html a.bt{border-radius:6px;border:1px solid rgba(243,201,105,.55);background:rgba(243,201,105,.06);color:#ffe9ad}
+  html .qa button{border-radius:8px;border:1px solid rgba(243,201,105,.35);background:rgba(243,201,105,.05)}
+  html .qa .ib,html .acti{border-radius:8px;background:linear-gradient(135deg,#ffe9ad,#c99a35);color:#2a1d00}
+  html .chip,html .tag,html .rw{border-radius:4px}
+  html .actt{border-radius:8px}
+  html .brand{letter-spacing:.14em;text-transform:uppercase;font-size:12px}html .brand i{border-radius:50%;background:linear-gradient(135deg,#ffe9ad,#c99a35);color:#2a1d00;box-shadow:0 0 0 2px #120d06,0 0 0 3px #f3c969}
+  html body:not(.adm) nav{padding:0}
+  html body:not(.adm) nav div{max-width:none;width:100%;border-radius:0;border:0;border-top:1px solid rgba(243,201,105,.55);background:#0c0905;padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.6)}
+  html body:not(.adm) nav button{border-radius:0;letter-spacing:.08em;text-transform:uppercase;font-size:10px}
+  html body:not(.adm) nav button.on{background:none;box-shadow:inset 0 2px 0 #f3c969;color:#ffd978}
+  html #fab{border-radius:14px!important;bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
+  `});
+
+ /* Theme 3: gaming HUD with neon glow */
+ add({id:'neon',tc:'#2a0a52',n:3,en:'Neon Arcade',ur:'نیون آرکیڈ',de:'Game-style: cut-corner panels, slanted buttons, hexagon logo, glowing grid background',du:'گیم جیسا انداز: کٹے کونوں والے پینل، ترچھے بٹن، چھے کونوں والا لوگو، چمکتا جال',sw:['#00e5ff','#ff2bd6','#04030c'],
+  imp:'https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap',
+  bg:'#04030c',card:'#0e0b22',card2:'#100c26',ink:'#f2f0ff',mute:'#9a94c4',pri:'#00e5ff',pd:'#00a9c0',sec:'#ff2bd6',gold:'#ffd84d',cy:'#7df9ff',line:'rgba(125,249,255,.16)',cb:'rgba(0,229,255,.5)',
+  g:'0,229,255',g2:'255,43,214',g3:'125,249,255',hero:['#7a1fff','#2a0f6b','#0a0620'],nav:'#06041a',grad2:'linear-gradient(135deg,#7df9ff,#ff7be9)',bt:'#04121a',
+  fab:['linear-gradient(135deg,#00e5ff,#ff2bd6)','#04121a','0,229,255'],
+  x:`
+  html,html body{font-family:'Rajdhani','Sora',system-ui,sans-serif}
+  html .hd,html .sec,html .big,html .brand,html h1,html h2,html button{text-transform:uppercase;letter-spacing:.05em}
+  body:before{background:linear-gradient(rgba(0,229,255,.06) 1px,transparent 1px) 0 0/100% 30px,linear-gradient(90deg,rgba(0,229,255,.06) 1px,transparent 1px) 0 0/30px 100%,radial-gradient(60% 40% at 90% 0,rgba(255,43,214,.32),transparent 70%),radial-gradient(60% 40% at 0 60%,rgba(0,229,255,.2),transparent 70%)}
+  html .card,html .stl,html .grp{border-radius:0;background:linear-gradient(135deg,#120c2e,#0a0820);border:1px solid rgba(0,229,255,.55);box-shadow:none;clip-path:polygon(0 14px,14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+  html .hero,html .wc{border-radius:0;background:linear-gradient(135deg,#2a0f6b 0%,#0a0620 55%,#003b4a 100%);border:1px solid #ff2bd6;box-shadow:none;clip-path:polygon(0 22px,22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%)}
+  html .hero:after,html .wc:after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 4px)}
+  html .big{text-shadow:0 0 16px rgba(0,229,255,.8)}
+  html .pb{height:8px;border-radius:0;background:rgba(255,255,255,.1)}html .pb i{border-radius:0;background:linear-gradient(90deg,#00e5ff,#ff2bd6)}
+  html button.g,html button.w,html button.ok,html button.no{border-radius:0;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);box-shadow:none;border:0;font-weight:800;background:linear-gradient(90deg,#00e5ff,#ff2bd6);color:#04121a}
+  html button.o,html a.bt{border-radius:0;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);background:rgba(0,229,255,.12);border:0;color:#7df9ff;box-shadow:none}
+  html .hero button.g,html .wc button.g{background:#fff;color:#12104a}
+  html .qa button{border-radius:0;border:1px solid rgba(0,229,255,.45);background:rgba(0,229,255,.06);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:none}
+  html .qa .ib,html .acti{border-radius:0;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);background:linear-gradient(135deg,#00e5ff,#ff2bd6);color:#04121a}
+  html .chip,html .tag,html .rw,html .ic{border-radius:0;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+  html .actt{border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+  html .brand i,html img.mas{border-radius:0;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);background:linear-gradient(135deg,#00e5ff,#ff2bd6);box-shadow:none}
+  html .brand{color:#7df9ff}
+  html body:not(.adm) nav div{border-radius:0;max-width:440px;background:#06041a;border:1px solid rgba(0,229,255,.6);box-shadow:none;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+  html body:not(.adm) nav button{border-radius:0;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+  html body:not(.adm) nav button.on{background:linear-gradient(180deg,transparent,rgba(0,229,255,.28));box-shadow:inset 0 -3px 0 #00e5ff;color:#7df9ff}
+  html #fab{border-radius:0!important;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+  `});
+
+ /* Theme 4: modern banking app, menu on top, list-style shortcuts */
+ add({id:'emerald',tc:'#047857',n:4,topnav:true,en:'Emerald Bank',ur:'زمرد بینک',de:'Fintech app: menu tabs on TOP, shortcuts as full-width rows, flat clean cards',du:'بینکنگ ایپ جیسا: مینو اوپر، شارٹ کٹ لمبی پٹیوں میں، سادہ صاف کارڈ',sw:['#34d399','#059669','#03120d'],
+  imp:'https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap',
+  bg:'#03120d',card:'#0b2a1f',card2:'#0c2c21',ink:'#e8fff5',mute:'#8fb8a8',pri:'#34d399',pd:'#059669',sec:'#10b981',gold:'#f3c969',cy:'#a7f3d0',line:'rgba(167,243,208,.14)',
+  g:'52,211,153',g2:'5,150,105',g3:'167,243,208',hero:['#10b981','#065f46','#022c22'],nav:'rgba(3,18,13,.94)',grad2:'linear-gradient(135deg,#a7f3d0,#34d399)',bt:'#03221a',
+  fab:['#34d399','#03221a','52,211,153'],
+  x:`
+  html,html body{font-family:'Inter','Sora',system-ui,sans-serif}
+  body:before{background:linear-gradient(180deg,rgba(52,211,153,.12),transparent 36%)}
+  html .card,html .stl,html .grp{border-radius:12px;background:#0b2a1f;border:1px solid rgba(167,243,208,.14);box-shadow:none}
+  html .hero,html .wc{border-radius:14px;background:linear-gradient(135deg,#0f9d70,#065f46);border:0;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  html .hero:after,html .wc:after{background:radial-gradient(rgba(255,255,255,.12),transparent 60%)}
+  html .big{font-variant-numeric:tabular-nums;font-weight:800}
+  html .pb{height:6px;border-radius:4px;background:rgba(0,0,0,.3)}html .pb i{border-radius:4px;background:#a7f3d0}
+  html button.g,html button.w,html button.ok{border-radius:10px;box-shadow:none;font-weight:700;background:#34d399;color:#03221a}
+  html button.o,html a.bt{border-radius:10px;box-shadow:none;background:rgba(167,243,208,.08);border:1px solid rgba(167,243,208,.25);color:#a7f3d0}
+  html .hero button.g,html .wc button.g{background:#fff;color:#065f46}
+  html .qa{grid-template-columns:1fr;gap:8px}
+  html .qa button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;text-align:left;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:600;background:#0b2a1f;border:1px solid rgba(167,243,208,.14)}
+  html .qa button:after{content:"›";margin-left:auto;font-size:20px;color:#a7f3d0}
+  html .qa .ib{margin:0;border-radius:10px;background:rgba(52,211,153,.18);color:#34d399}
+  html .chip,html .tag{border-radius:8px}
+  html .actt{border-radius:12px}
+  html .brand i{border-radius:8px;background:#34d399;color:#03221a;box-shadow:none}
+  html body:not(.adm) nav{top:env(safe-area-inset-top,0px);bottom:auto;padding:8px 12px;background:rgba(3,18,13,.94);border-bottom:1px solid rgba(167,243,208,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  html body:not(.adm) nav div{max-width:520px;width:100%;border-radius:12px;border:0;box-shadow:none;background:rgba(255,255,255,.06);padding:4px;-webkit-backdrop-filter:none;backdrop-filter:none}
+  html body:not(.adm) nav button{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:6px;border-radius:9px;padding:9px 2px;font-size:12px}
+  html body:not(.adm) nav span svg{width:18px;height:18px}
+  html body:not(.adm) nav button.on{background:#34d399;color:#03221a;box-shadow:none}
+  html main{padding-top:76px;padding-bottom:40px}
+  html #fab{bottom:calc(22px + env(safe-area-inset-bottom,0px))!important;border-radius:16px!important}
+  `});
+
+ /* Theme 5: soft, round and playful, icon dock */
+ add({id:'rose',tc:'#c2255c',n:5,en:'Rose Sunset',ur:'گلابی شام',de:'Very round and soft: pill buttons, big rounded cards, round icon-only dock menu',du:'بہت گول اور نرم: گولی جیسے بٹن، بڑے گول کارڈ، صرف آئیکن والا گول مینو',sw:['#ff6b9a','#ff9a5c','#14060f'],
+  imp:'https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap',
+  bg:'#14060f',card:'#2a0f22',card2:'#2d1125',ink:'#fff0f5',mute:'#c9a0b4',pri:'#ff6b9a',pd:'#d93d72',sec:'#ff9a5c',gold:'#ffd27a',cy:'#ffc2d9',line:'rgba(255,194,217,.15)',
+  g:'255,107,154',g2:'255,154,92',g3:'255,194,217',hero:['#ff5f8f','#a62a5c','#2a0a1e'],nav:'rgba(40,12,32,.86)',grad2:'linear-gradient(135deg,#ffc2d9,#ff8fb3)',bt:'#3a0a20',
+  fab:['linear-gradient(135deg,#ff6b9a,#ff9a5c)','#3a0a20','255,107,154'],
+  x:`
+  html,html body{font-family:'Nunito','Sora',system-ui,sans-serif}
+  body:before{background:radial-gradient(50% 30% at 85% 4%,rgba(255,107,154,.38),transparent 70%),radial-gradient(45% 30% at 8% 45%,rgba(255,154,92,.24),transparent 70%),radial-gradient(60% 40% at 70% 100%,rgba(255,194,217,.16),transparent 70%)}
+  html .card,html .stl,html .grp{border-radius:30px;border:0;background:linear-gradient(160deg,#341329,#240c1c);box-shadow:0 12px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+  html .hero,html .wc{border-radius:38px;border:0;background:linear-gradient(135deg,#ff6b9a 0%,#ff9a5c 100%);box-shadow:0 22px 44px rgba(255,107,154,.38)}
+  html .hero:after,html .wc:after{background:radial-gradient(circle at 88% 18%,rgba(255,255,255,.4) 0 7%,transparent 8%),radial-gradient(circle at 72% 88%,rgba(255,255,255,.22) 0 14%,transparent 15%),radial-gradient(circle at 10% 90%,rgba(255,255,255,.16) 0 10%,transparent 11%)}
+  html .hero,html .wc{color:#fff}html .hero .big,html .wc .big{color:#fff}
+  html .pb{height:10px;border-radius:99px;background:rgba(255,255,255,.28)}html .pb i{border-radius:99px;background:#fff}
+  html button.g,html button.w,html button.ok,html button.no{border-radius:99px;border:0;font-weight:800;background:linear-gradient(135deg,#ff6b9a,#ff9a5c);color:#3a0a20;box-shadow:0 10px 22px rgba(255,107,154,.4)}
+  html button.o,html a.bt{border-radius:99px;background:rgba(255,194,217,.1);border:1px solid rgba(255,194,217,.3);color:#ffc2d9}
+  html .hero button.g,html .wc button.g{background:#fff;color:#a62a5c;box-shadow:none}
+  html .qa button{border-radius:28px;border:0;background:linear-gradient(160deg,rgba(255,107,154,.2),rgba(255,154,92,.12));box-shadow:none}
+  html .qa .ib,html .acti{border-radius:50%;background:linear-gradient(135deg,#ff6b9a,#ff9a5c);color:#3a0a20}
+  html .chip,html .tag,html .rw{border-radius:99px}
+  html .ic{border-radius:50%}
+  html .actt{border-radius:26px;border:0;background:linear-gradient(160deg,rgba(255,107,154,.18),rgba(255,154,92,.1))}
+  html .brand i{border-radius:50%;background:linear-gradient(135deg,#ff6b9a,#ff9a5c);color:#3a0a20;box-shadow:none}
+  html body:not(.adm) nav div{max-width:290px;border-radius:99px;padding:8px 10px;background:rgba(42,15,34,.88);border:0;justify-content:space-around;box-shadow:0 14px 30px rgba(255,107,154,.35)}
+  html body:not(.adm) nav button{flex:none;width:48px;height:48px;padding:0;border-radius:50%;font-size:0;display:grid;place-items:center}
+  html body:not(.adm) nav span svg{width:24px;height:24px}
+  html body:not(.adm) nav button.on{background:linear-gradient(135deg,#ff6b9a,#ff9a5c);color:#3a0a20;box-shadow:0 8px 18px rgba(255,107,154,.5)}
+  html #fab{border-radius:50%!important;width:56px;height:56px;padding:0!important;justify-content:center;font-size:0!important}
+  `});
+
+
+ /* Theme 6: bright and clean, white cards */
+ add({id:'pearl',tc:'#ffffff',n:6,en:'Pearl White',ur:'موتی سفید',de:'Light mode: white cards, soft shadows, blue buttons, white floating menu',du:'روشن انداز: سفید کارڈ، نرم سایہ، نیلے بٹن، سفید تیرتا مینو',sw:['#2563eb','#06b6d4','#f3f6fb'],
+  imp:'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap',
+  bg:'#f3f6fb',card:'#ffffff',card2:'#ffffff',ink:'#0f1b33',mute:'#6b7a99',pri:'#2563eb',pd:'#1d4ed8',sec:'#06b6d4',gold:'#d99a00',cy:'#1d4ed8',line:'rgba(15,27,51,.10)',cb:'rgba(15,27,51,.08)',
+  g:'37,99,235',g2:'6,182,212',g3:'147,197,253',hero:['#3b82f6','#1d4ed8','#0b2a8a'],nav:'#ffffff',grad2:'linear-gradient(135deg,#dbeafe,#bfdbfe)',bt:'#ffffff',
+  fab:['linear-gradient(135deg,#2563eb,#06b6d4)','#ffffff','37,99,235'],
+  x:`
+  html{color-scheme:light}
+  html,html body{color:#0f1b33;font-family:'Plus Jakarta Sans','Sora',system-ui,sans-serif}
+  body:before{background:radial-gradient(60% 30% at 90% 0,rgba(37,99,235,.14),transparent 70%),radial-gradient(50% 30% at 0 60%,rgba(6,182,212,.1),transparent 70%)}
+  html .card,html .stl,html .grp{background:#fff;border:1px solid rgba(15,27,51,.08);border-radius:20px;box-shadow:0 8px 24px rgba(15,27,51,.08)}
+  html .grp .card{background:#f6f8fc}
+  html .hero,html .wc{border:0;border-radius:24px;box-shadow:0 16px 32px rgba(37,99,235,.3)}
+  html .mc{background:#fff;border-color:rgba(15,27,51,.1)}
+  html .mute,html small{color:#6b7a99}
+  html .hero .mute,html .wc .mute,html .hero small,html .wc small{color:rgba(255,255,255,.85)}
+  html button.o,html a.bt{background:#fff;color:#1d4ed8;border:1px solid rgba(37,99,235,.35);box-shadow:none}
+  html .hero button.g,html .wc button.g{background:#fff;color:#1d4ed8}
+  html #app .hero button.g,html #app .wc button.g{background:#fff;color:#1d4ed8;box-shadow:none}
+  html .mc,html .mc *:not(button){color:#0f1b33}html .mc .mute{color:#6b7a99}
+  html button.g,html button.w,html button.ok{box-shadow:0 8px 18px rgba(37,99,235,.28)}
+  html .qa button{background:#fff;border:1px solid rgba(15,27,51,.08);box-shadow:0 6px 16px rgba(15,27,51,.06);color:#0f1b33;border-radius:18px}
+  html .qa .ib,html .acti{background:#e8f0ff;color:#2563eb}
+  html .chip{background:#fff;color:#1d4ed8;border:1px solid rgba(15,27,51,.12)}
+  html .tp button,html .tp button.on,html .ms button,html .ms button.on{color:#0f1b33}
+  html body button.clr{color:#c0263f;background:#ffe3e8;border-color:rgba(192,38,63,.4)}
+  html .actt{background:#fff;border:1px solid rgba(15,27,51,.1);color:#0f1b33}
+  html .actt small{background:#2563eb;color:#fff}
+  html input,html select,html textarea{background:#fff;color:#0f1b33;border:1px solid rgba(15,27,51,.18)}
+  html .sh,html .win{background:#fff;color:#0f1b33}
+  html .days b{background:#eef2fa;color:#6b7a99}
+  html .brand{color:#1d4ed8}html .brand i{background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;box-shadow:none}
+  html body:not(.adm) nav div{background:#fff;border:1px solid rgba(15,27,51,.08);box-shadow:0 10px 30px rgba(15,27,51,.16)}
+  html body:not(.adm) nav button{color:#6b7a99}
+  html body:not(.adm) nav button.on{background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;box-shadow:0 6px 14px rgba(37,99,235,.4)}
+  `});
+
+ /* Theme 7: bold pop-art, thick black outlines, hard shadows */
+ add({id:'pop',tc:'#ffd23f',n:7,en:'Neo Pop',ur:'نیو پاپ',de:'Playful pop-art: cream paper, thick black outlines, hard shadows, bright yellow and pink',du:'کھلنڈرا پاپ آرٹ: کریم کاغذ، موٹی کالی لکیریں، ٹھوس سایہ، پیلا اور گلابی',sw:['#ffd23f','#ff5d8f','#fff4d1'],
+  imp:'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap',
+  bg:'#fff4d1',card:'#ffffff',card2:'#ffffff',ink:'#111111',mute:'#5b5640',pri:'#ff5d8f',pd:'#e03e72',sec:'#ff9f1c',gold:'#ff9f1c',cy:'#3a86ff',line:'#111111',cb:'#111111',
+  g:'255,93,143',g2:'255,210,63',g3:'58,134,255',hero:['#ffd23f','#ffd23f','#ffd23f'],nav:'#ffd23f',grad2:'#3a86ff',bt:'#111111',
+  fab:['#ff5d8f','#111111','255,93,143'],
+  x:`
+  html{color-scheme:light}
+  html,html body{color:#111;font-family:'Space Grotesk','Sora',system-ui,sans-serif}
+  body:before{background:radial-gradient(circle,#111 1.2px,transparent 1.7px) 0 0/18px 18px;opacity:.08}
+  html .card,html .stl,html .grp{background:#fff;border:3px solid #111;border-radius:14px;box-shadow:5px 5px 0 #111}
+  html .grp .card{background:#fff8e1;box-shadow:none}
+  html .hero,html .wc{background:#ffd23f;color:#111;border:3px solid #111;border-radius:18px;box-shadow:6px 6px 0 #111}
+  html .hero:after,html .wc:after{background:radial-gradient(circle at 92% 8%,#ff5d8f 0 11%,transparent 12%),radial-gradient(circle at 78% 98%,#3a86ff 0 9%,transparent 10%)}
+  html .hero *,html .wc *{color:#111}
+  html .hero .big,html .wc .big{text-shadow:none}
+  html .hero .bub,html .wc .bub{background:#fff;border:2px solid #111}
+  html .pb{height:12px;border-radius:99px;background:#fff;border:2px solid #111}html .pb i{border-radius:99px;background:#ff5d8f}
+  html .mute,html small{color:#5b5640}
+  html button.g,html button.w,html button.ok,html button.no{background:#ff5d8f;color:#111;border:3px solid #111;border-radius:12px;box-shadow:4px 4px 0 #111;font-weight:800}
+  html button.ok{background:#3ddc97}html button.no{background:#ff8c8c}
+  html #app .card button:not([class]),html #sheet button:not([class]){background:#ff5d8f;color:#111;border:3px solid #111;border-radius:12px;box-shadow:4px 4px 0 #111;font-weight:800}
+  html button.g:active,html button.w:active,html button.o:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #111}
+  html button.o,html a.bt{background:#fff;color:#111;border:3px solid #111;border-radius:12px;box-shadow:3px 3px 0 #111}
+  html .hero button.g,html .wc button.g{background:#111;color:#fff;box-shadow:3px 3px 0 #ff5d8f}
+  html #app .hero button.g,html #app .wc button.g{background:#111;color:#fff;box-shadow:3px 3px 0 #ff5d8f}
+  html .mc{background:#fff8e1;border:3px solid #111;border-radius:14px;box-shadow:5px 5px 0 #111}html .mc,html .mc *:not(button){color:#111}
+  html #app .mc button.g{color:#111}
+  html .qa button{background:#fff;border:3px solid #111;border-radius:14px;box-shadow:4px 4px 0 #111;color:#111}
+  html .qa .ib,html .acti{background:#3a86ff;color:#fff;border:2px solid #111;border-radius:10px}
+  html .actt{background:#fff;border:3px solid #111;border-radius:14px;box-shadow:3px 3px 0 #111;color:#111}
+  html .actt small{background:#ff5d8f;color:#111;border:2px solid #111}
+  html .chip,html .tag,html .rw{background:#fff;color:#111;border:2px solid #111;border-radius:8px}
+  html .tp button,html .tp button.on,html .ms button,html .ms button.on{color:#111}
+  html body button.clr{color:#c0263f;background:#ffe3e8;border:2px solid #111}
+  html input,html select,html textarea{background:#fff;color:#111;border:3px solid #111;border-radius:10px}
+  html .sh,html .win{background:#fff;color:#111;border:3px solid #111}
+  html .days b{background:#fff;border:2px solid #111;color:#111}
+  html .brand{color:#111;font-weight:800}html .brand i{background:#ff5d8f;color:#111;border:2px solid #111;border-radius:8px;box-shadow:none}
+  html body:not(.adm) nav{padding:0}
+  html body:not(.adm) nav div{max-width:none;width:100%;border-radius:0;border:0;border-top:3px solid #111;background:#ffd23f;padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:none}
+  html body:not(.adm) nav button{color:#111;border-radius:10px;font-weight:700}
+  html body:not(.adm) nav button.on{background:#111;color:#ffd23f;box-shadow:none}
+  html #fab{border:3px solid #111!important;border-radius:14px!important;box-shadow:4px 4px 0 #111!important}
+  `});
+
+ /* Theme 8: deep violet with gradient outlines, expanding menu */
+ add({id:'cosmos',tc:'#4c1d95',n:8,en:'Violet Cosmos',ur:'بنفشی کائنات',de:'Space look: gradient-outline cards, star sky, menu where only the active tab shows its name',du:'خلائی انداز: رنگین کنارے والے کارڈ، ستاروں بھرا آسمان، مینو میں صرف چالو ٹیب کا نام',sw:['#8b5cf6','#ec4899','#0b0618'],
+  imp:'https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&display=swap',
+  bg:'#0b0618',card:'#171030',card2:'#171030',ink:'#f5f0ff',mute:'#a99bd1',pri:'#8b5cf6',pd:'#6d28d9',sec:'#ec4899',gold:'#fbbf24',cy:'#c4b5fd',line:'rgba(196,181,253,.16)',
+  g:'139,92,246',g2:'236,72,153',g3:'196,181,253',hero:['#8b5cf6','#4c1d95','#1e0b4d'],nav:'#120a26',grad2:'linear-gradient(135deg,#c4b5fd,#f9a8d4)',bt:'#ffffff',
+  fab:['linear-gradient(135deg,#8b5cf6,#ec4899)','#ffffff','139,92,246'],
+  x:`
+  html,html body{font-family:'Outfit','Sora',system-ui,sans-serif}
+  body:before{background:radial-gradient(circle at 18% 22%,#fff 0 1px,transparent 1.6px) 0 0/110px 110px,radial-gradient(circle at 70% 60%,rgba(255,255,255,.8) 0 1px,transparent 1.6px) 0 0/140px 140px,radial-gradient(55% 35% at 90% 0,rgba(236,72,153,.3),transparent 70%),radial-gradient(55% 40% at 0 55%,rgba(139,92,246,.3),transparent 70%)}
+  html .card,html .stl,html .grp{border:1px solid transparent;border-radius:22px;background:linear-gradient(#171030,#171030) padding-box,linear-gradient(135deg,#8b5cf6,#ec4899) border-box;box-shadow:0 10px 30px rgba(139,92,246,.18)}
+  html .hero,html .wc{border:0;border-radius:32px;background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:0 20px 44px rgba(139,92,246,.4)}
+  html .hero:after,html .wc:after{background:radial-gradient(closest-side,rgba(255,255,255,.35),transparent)}
+  html button.g,html button.w,html button.ok,html button.no{border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;box-shadow:0 10px 22px rgba(139,92,246,.4)}
+  html button.o,html a.bt{border-radius:14px;background:rgba(139,92,246,.14);border:1px solid rgba(196,181,253,.35);color:#e9ddff}
+  html .hero button.g,html .wc button.g{background:#fff;color:#6d28d9}
+  html #app .hero button.g,html #app .wc button.g{background:#fff;color:#6d28d9;box-shadow:none}
+  html .qa button{border-radius:20px;border:1px solid transparent;background:linear-gradient(#171030,#171030) padding-box,linear-gradient(135deg,#8b5cf6,#ec4899) border-box;box-shadow:none}
+  html .qa .ib,html .acti{border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff}
+  html .actt{border-radius:20px}
+  html .brand i{border-radius:12px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;box-shadow:none}
+  html body:not(.adm) nav div{max-width:330px;border-radius:99px;background:rgba(18,10,38,.92);border:1px solid rgba(196,181,253,.28);box-shadow:0 14px 34px rgba(139,92,246,.35)}
+  html body:not(.adm) nav button{display:grid;place-items:center;font-size:0;flex:1;border-radius:99px}
+  html body:not(.adm) nav button.on{display:flex;flex-direction:row;gap:8px;justify-content:center;align-items:center;flex:2.4;font-size:12px;font-weight:700;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;box-shadow:0 8px 18px rgba(139,92,246,.5)}
+  html #fab{border-radius:18px!important}
+  `});
+
+ /* Theme 9: deep sea, side-stripe cards, round shortcuts */
+ add({id:'ocean',tc:'#0e7490',n:9,en:'Deep Ocean',ur:'گہرا سمندر',de:'Calm sea blue: cards with a bright side stripe, waves on the main card, round shortcut icons, rounded bottom sheet menu',du:'پرسکون سمندری نیلا: کنارے پر رنگین پٹی والے کارڈ، مرکزی کارڈ پر لہریں، گول شارٹ کٹ، گول کونوں والا نچلا مینو',sw:['#22d3ee','#3b82f6','#031a24'],
+  imp:'https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap',
+  bg:'#031a24',card:'#06303f',card2:'#06303f',ink:'#e6fbff',mute:'#86b4c2',pri:'#22d3ee',pd:'#0891b2',sec:'#3b82f6',gold:'#fcd34d',cy:'#a5f3fc',line:'rgba(165,243,252,.14)',
+  g:'34,211,238',g2:'59,130,246',g3:'165,243,252',hero:['#0ea5e9','#075985','#03253a'],nav:'#052434',grad2:'linear-gradient(135deg,#a5f3fc,#22d3ee)',bt:'#02222d',
+  fab:['linear-gradient(135deg,#22d3ee,#3b82f6)','#02222d','34,211,238'],
+  x:`
+  html,html body{font-family:'Manrope','Sora',system-ui,sans-serif}
+  body:before{background:linear-gradient(180deg,rgba(34,211,238,.14),transparent 40%),radial-gradient(70% 30% at 100% 100%,rgba(59,130,246,.2),transparent 70%)}
+  html .card,html .stl,html .grp{border-radius:10px;background:#06303f;border:0;border-left:5px solid #22d3ee;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+  html .hero,html .wc{border:0;border-radius:22px;background:linear-gradient(160deg,#0ea5e9,#075985 60%,#03253a);box-shadow:0 16px 36px rgba(14,165,233,.3)}
+  html .hero:after,html .wc:after{background:radial-gradient(120% 60% at 50% 125%,rgba(255,255,255,.2) 0 42%,transparent 43%),radial-gradient(100% 50% at 0 115%,rgba(255,255,255,.12) 0 46%,transparent 47%)}
+  html button.g,html button.w,html button.ok,html button.no{border-radius:10px;background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#02222d;font-weight:800;box-shadow:0 8px 18px rgba(34,211,238,.28)}
+  html button.o,html a.bt{border-radius:10px;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.35);color:#a5f3fc}
+  html .hero button.g,html .wc button.g{background:#fff;color:#075985}
+  html .qa button{background:none;border:0;box-shadow:none;padding:6px 2px}
+  html .qa .ib{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#02222d}
+  html .acti{border-radius:50%;background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#02222d}
+  html .actt{border-radius:10px;border:0;border-left:4px solid #22d3ee;background:#06303f}
+  html .mc{border-radius:12px}
+  html .chip,html .tag,html .rw{border-radius:6px}
+  html .brand i{border-radius:50%;background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#02222d;box-shadow:none}
+  html body:not(.adm) nav{padding:0}
+  html body:not(.adm) nav div{max-width:none;width:100%;border-radius:26px 26px 0 0;border:0;border-top:1px solid rgba(34,211,238,.35);background:#052434;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 30px rgba(0,0,0,.4)}
+  html body:not(.adm) nav button.on{background:rgba(34,211,238,.18);color:#22d3ee;box-shadow:none;border-radius:16px}
+  html #fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+  `});
+
+ /* Theme 10: minimal black and white */
+ add({id:'mono',tc:'#0d0d0d',n:10,en:'Mono Slate',ur:'سادہ کالا سفید',de:'Minimal and serious: thin lines, sharp corners, white buttons, text-only menu',du:'سادہ اور سنجیدہ: باریک لکیریں، تیز کونے، سفید بٹن، صرف لکھائی والا مینو',sw:['#ffffff','#8a8a8a','#0d0d0d'],
+  imp:'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap',
+  bg:'#0d0d0d',card:'#151515',card2:'#151515',ink:'#f5f5f5',mute:'#8a8a8a',pri:'#ffffff',pd:'#d4d4d4',sec:'#bdbdbd',gold:'#e5c07b',cy:'#ffffff',line:'rgba(255,255,255,.12)',
+  g:'255,255,255',g2:'200,200,200',g3:'255,255,255',hero:['#222222','#161616','#0b0b0b'],nav:'#0d0d0d',grad2:'#ffffff',bt:'#0d0d0d',
+  fab:['#ffffff','#0d0d0d','255,255,255'],
+  x:`
+  html,html body{font-family:'DM Sans','Sora',system-ui,sans-serif}
+  body:before{background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/100% 36px}
+  html .card,html .stl,html .grp{border-radius:4px;background:#151515;border:1px solid rgba(255,255,255,.14);box-shadow:none}
+  html .hero,html .wc{border-radius:4px;border:1px solid rgba(255,255,255,.3);background:linear-gradient(135deg,#222,#111);box-shadow:none}
+  html .hero:after,html .wc:after{background:radial-gradient(closest-side,rgba(255,255,255,.07),transparent)}html .mc{border-radius:4px;border:1px solid rgba(255,255,255,.14)}
+  html .big{font-weight:300;letter-spacing:-.02em}
+  html .sec,html .hd{letter-spacing:.02em}
+  html .pb{height:2px;border-radius:0;background:rgba(255,255,255,.2)}html .pb i{border-radius:0;background:#fff}
+  html button.g,html button.w,html button.ok,html button.no{border-radius:2px;background:#fff;color:#0d0d0d;box-shadow:none;border:0;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12.5px}
+  html button.o,html a.bt{border-radius:2px;background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;box-shadow:none}
+  html .hero button.g,html .wc button.g{background:#fff;color:#0d0d0d}
+  html .qa{grid-template-columns:repeat(3,1fr);gap:0;border:1px solid rgba(255,255,255,.14);border-radius:4px}
+  html .qa button{border:0;border-radius:0;background:none;box-shadow:none;border-right:1px solid rgba(255,255,255,.14);text-transform:uppercase;letter-spacing:.08em;font-size:10.5px}
+  html .qa button:last-child{border-right:0}
+  html .qa .ib{background:none;color:#fff;border-radius:0}
+  html .acti{background:none;box-shadow:none;border-radius:0}
+  html .actt{border-radius:2px;background:#151515;border:1px solid rgba(255,255,255,.14)}
+  html .actt small{background:#fff;color:#0d0d0d;border-radius:2px}
+  html .chip,html .tag,html .rw,html .ic{border-radius:2px}
+  html .brand{letter-spacing:.2em;text-transform:uppercase;font-size:11px}html .brand i{border-radius:2px;background:#fff;color:#0d0d0d;box-shadow:none}
+  html body:not(.adm) nav{padding:0}
+  html body:not(.adm) nav div{max-width:none;width:100%;border-radius:0;border:0;border-top:1px solid rgba(255,255,255,.2);background:#0d0d0d;padding:4px 10px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:none}
+  html body:not(.adm) nav span{display:none}
+  html body:not(.adm) nav button{border-radius:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:14px 2px}
+  html body:not(.adm) nav button.on{background:none;color:#fff;box-shadow:inset 0 -2px 0 #fff}
+  html #fab{border-radius:2px!important}
+  `});
+
+ window.CE_THEMES=T;
+ window.CE_THEME_CSS=id=>{const t=T.find(x=>x.id===id);if(!t)return '';return t.css!==undefined?t.css:build(t)};
+ window.CE_THEME_BG=id=>{const t=T.find(x=>x.id===id);return t&&t.bg?t.bg:'#050a1a'};
+ window.CE_THEME_TC=id=>{const t=T.find(x=>x.id===id);return t?(t.tc||t.bg||'#050a1a'):'#050a1a'};
+})();
+;
+/* ===== chat.js ===== */
+/* CrownEarn chat: voice notes, edit, delete, ticks, live updates (shared by app and admin) */
+window.Chat=(()=>{
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $c=id=>document.getElementById(id);
+const ic=(p,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${p}"/></svg>`;
+const MIC=ic('M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z'),SEND=ic('M2 21l21-9L2 3v7l15 2-15 2z'),TRASH=ic('M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z'),PLAY=ic('M8 5v14l11-7z',18),CLIP=ic('M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6h-1.5z'),PAUSE=ic('M6 5h4v14H6zm8 0h4v14h-4z',18);
+let me='user',tid=null,ref='',list=[],rec=null,chunks=[],t0=0,tm=null,ch=null,busy=false,ED=null,stream=null,AU=null,pt=null,HRS=null;const cache={};
+const st=document.createElement('style');st.textContent=`.chw{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}#chl{height:46vh;overflow:auto;padding:8px 10px;background:var(--soft,var(--bg))}.chb{max-width:82%;margin:3px 0;padding:6px 10px 4px;border-radius:14px;font-size:15px;line-height:1.4;word-break:break-word;width:fit-content}.chb.me{margin-left:auto;background:var(--pri);color:#fff;border-bottom-right-radius:4px}.chb.th{margin-right:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:4px}.chm{font-size:11px;opacity:.75;text-align:right;margin-top:2px}.chd{text-align:center;margin:10px 0 4px}.chd span{font-size:12px;background:var(--card);color:var(--mute);padding:2px 10px;border-radius:99px}.chbar{display:flex;gap:8px;align-items:center;padding:8px;border-top:1px solid var(--line)}.chbar input{flex:1;border-radius:99px!important;margin:0!important}.chbar button{width:44px;height:44px;padding:0;border-radius:50%;border:0;display:grid;place-items:center;flex:none;background:var(--pri);color:#fff}.chbar button.gh{background:var(--line);color:var(--mute)}.chrec{flex:1;display:flex;align-items:center;gap:8px;font-weight:700}.chdot{width:10px;height:10px;border-radius:50%;background:#e0475b;animation:chp 1s infinite}@keyframes chp{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.chdot{animation:none}}.chhint{font-weight:400;font-size:13px;color:var(--mute)}.chv{display:flex;align-items:center;gap:8px;min-width:200px}.chv button{width:38px;height:38px;border-radius:50%;padding:0;border:0;display:grid;place-items:center;flex:none}.chb.me .chv button{background:#fff;color:var(--pri)}.chb.th .chv button{background:var(--pri);color:#fff}.chbars{display:flex;align-items:center;gap:2px;height:28px;flex:1}.chbars i{width:3px;border-radius:2px;background:currentColor;opacity:.35}.chbars i.on{opacity:1}.chbar button:focus-visible,.chv button:focus-visible{outline:3px solid var(--gold,#ffc83d);outline-offset:2px}.bdg{background:#25d366;color:#fff;border-radius:99px;font-size:11px;font-style:normal;padding:0 6px;margin-left:3px;font-weight:700}.chq{display:flex;gap:6px;overflow-x:auto;padding:8px 8px 2px;border-top:1px solid var(--line);scrollbar-width:none}.chq::-webkit-scrollbar{display:none}.chq button{flex:none;width:auto;height:auto;display:block;font-size:13px;line-height:1.3;padding:6px 12px;border-radius:99px;background:var(--soft,var(--bg));color:var(--pri);border:1.5px solid var(--line);border-bottom-width:1.5px;white-space:nowrap}.chq button:active{transform:none;background:var(--line)}.chk{vertical-align:-1px;margin-inline-start:3px}.chmed{min-width:150px;min-height:90px;display:grid;place-items:center;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.18)}.chmed img,.chmed video{max-width:100%;max-height:260px;display:block;border-radius:10px}.chmed img{cursor:zoom-in}`;document.head.appendChild(st);
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const clock=d=>new Date(d).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const day=d=>{const a=new Date(d).toDateString();return a===new Date().toDateString()?'Today':a===new Date(Date.now()-864e5).toDateString()?'Yesterday':new Date(d).toLocaleDateString([],{day:'numeric',month:'short'})};
+const wave=id=>Array.from({length:30},(_,i)=>`<i style="height:${5+((id*37+i*53)%19)}px"></i>`).join('');
+const TK=on=>`<svg class="chk" width="19" height="12" viewBox="0 0 19 12.5" fill="none" stroke="${on?'#4fd1ff':'currentColor'}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${on?'Seen':'Delivered'}"><path d="M1.2 6.8L4.6 10.2L11 2.6"/><path d="M9.2 9.6L9.8 10.2L16.4 2.6"/></svg>`;
+function bubble(m){const mine=m.sender===me;
+ const body=m.deleted?'<i style="opacity:.7">🚫 This message was deleted</i>':(m.kind==='image'||m.kind==='video')?`<div class="chmed" data-mid="${m.id}">⏳</div>`:m.kind==='voice'?`<div class="chv" data-vid="${m.id}"><button aria-label="Play voice message" onclick="event.stopPropagation();Chat.play(${m.id},this)">${PLAY}</button><div class="chbars">${wave(m.id)}</div><span class="chvd" style="font-size:12px;min-width:30px">${fmt(m.dur||0)}</span></div>`:E(m.body);
+ const tick=mine&&!m.deleted?' '+TK(m.seen):'';
+ return `<div class="chb ${mine?'me':'th'}" ${mine&&!m.deleted?`onclick="Chat.menu(${m.id})"`:''}>${m.ref?`<div style="font-size:11px;opacity:.75">${E(m.ref)}</div>`:''}${body}<div class="chm">${m.edited&&!m.deleted?'edited · ':''}${clock(m.created_at)}${tick}</div></div>`}
+function draw(stick){const l=$c('chl');if(!l)return;const near=stick||l.scrollHeight-l.scrollTop-l.clientHeight<80;let h='<div class="chd"><span>'+(me==='admin'?'Only you can clear this chat':'🔒 Messages are cleared after 24 hours')+'</span></div>',d='';list.forEach(m=>{const k=day(m.created_at);if(k!==d){d=k;h+=`<div class="chd"><span>${k}</span></div>`}h+=bubble(m)});l.innerHTML=h+(list.length?'':'<div class="chd"><span>No messages yet. Say hello 👋</span></div>');if(near)l.scrollTop=l.scrollHeight;
+ if(AU){const b=document.querySelector('[data-vid="'+AU.id+'"] button');if(b){AU.btn=b;b.innerHTML=AU.a.paused?PLAY:PAUSE}}hydrate()}
+async function load(stick){if(!tid)return;let q=sb.from('messages').select('*').eq('user_id',tid);if(me==='user')q=q.gte('created_at',new Date(Date.now()-864e5).toISOString());const{data}=await q.order('id');list=data||[];draw(stick);
+ if(list.some(m=>m.sender!==me&&!m.seen)&&!document.hidden){await sb.rpc('mark_read',{p_user:tid});if(window.onChatSeen)onChatSeen()}}
+function bar(){const b=$c('chb');if(!b)return;b.innerHTML=`<button class="gh" aria-label="Attach picture" onclick="document.getElementById('chf').click()">${CLIP}</button><input id="chf" type="file" accept="image/*" hidden onchange="Chat.pick(this)"><input id="chi" maxlength="500" placeholder="Message" oninput="Chat.typing()" onkeydown="if(event.key==='Enter')Chat.send()"><button id="cha" aria-label="Record voice message" onclick="Chat.act()">${MIC}</button>`}
+
+async function pick(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f||busy||!tid)return;
+ const isV=false,isI=f.type.startsWith('image/');if(!isI){toast('Only pictures can be sent');return}
+ busy=true;toast('Sending…');
+ try{let blob=f,type=f.type,ext=(f.name.split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5);
+  if(isI){const bm=await createImageBitmap(f),s=Math.min(1,1280/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));type='image/jpeg';ext='jpg'}
+  else{if(!['mp4','webm','mov','m4v'].includes(ext))ext=type.includes('webm')?'webm':'mp4'}
+  const path=tid+'/'+Date.now()+'.'+ext,up=await sb.storage.from('chatmedia').upload(path,blob,{contentType:type});
+  if(up.error){busy=false;toast(up.error.message);return}
+  const k=isV?'video':'image',x=me==='admin'?await sb.rpc('admin_media',{p_user:tid,p_path:path,p_kind:k,p_ref:ref||null}):await sb.rpc('send_media',{p_path:path,p_kind:k,p_ref:ref||null});
+  busy=false;if(x.error)toast(x.error.message);else load(true)}catch(e){busy=false;toast('Could not send this file')}}
+function view(u){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:70;display:flex;align-items:center;justify-content:center;padding:10px';d.onclick=()=>d.remove();d.innerHTML='<img src="'+E(u)+'" alt="" style="max-width:100%;max-height:100%;border-radius:10px">';document.body.appendChild(d)}
+async function hydrate(){document.querySelectorAll('#chl .chmed[data-mid]:not([data-ok])').forEach(async el=>{const id=+el.dataset.mid,m=list.find(x=>x.id===id);if(!m||!m.audio_path)return;el.dataset.ok='1';let url=cache[id];
+ if(!url){const{data,error}=await sb.storage.from('chatmedia').createSignedUrl(m.audio_path,3600);if(error){el.textContent='⚠️';return}url=cache[id]=data.signedUrl}
+ el.innerHTML=m.kind==='video'?'<video src="'+E(url)+'" controls playsinline preload="metadata" onclick="event.stopPropagation()"></video>':'<img src="'+E(url)+'" alt="" onclick="event.stopPropagation();Chat.view(\''+E(url)+'\')">'})}
+function typing(){const i=$c('chi'),a=$c('cha');if(i&&a&&!rec){const t=!!i.value.trim();a.innerHTML=t?SEND:MIC;a.setAttribute('aria-label',t?'Send message':'Record voice message')}}
+function stopAudio(){if(AU){AU.a.pause();const b=AU.btn;if(b)b.innerHTML=PLAY;mark(0);AU=null}}
+function mark(p){if(!AU)return;const v=AU.btn&&AU.btn.closest('.chv');if(!v)return;const bs=v.querySelectorAll('.chbars i'),n=Math.round(p*bs.length);bs.forEach((x,i)=>x.classList.toggle('on',i<n))}
+function close(){if(ch){sb.removeChannel(ch);ch=null}if(pt){clearInterval(pt);pt=null}if(rec)stop(false);stopAudio();tid=null}
+function open(el,t,who,r){close();me=who;tid=t;ref=r||'';ED=null;
+ el.innerHTML='<div class="chw"><div id="chl"></div>'+(who==='user'?'<div class="chq" id="chq"></div><div class="chhint" id="chh" style="padding:4px 12px 0"></div>':'')+'<div class="chbar" id="chb"></div></div>';bar();load(true);if(who==='user')chips();
+ ch=sb.channel('chat'+t+Date.now()).on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'user_id=eq.'+t},()=>load()).subscribe();
+ pt=setInterval(()=>{if(tid&&!document.hidden&&!rec&&list.some(m=>m.sender===me&&!m.seen))load()},4000)}
+async function send(){const i=$c('chi'),b=i&&i.value.trim();if(!b||busy)return;busy=true;let r;
+ if(ED){r=await sb.rpc('edit_message',{p_id:ED,p_body:b});ED=null;i.placeholder='Message'}
+ else r=me==='admin'?await sb.rpc('admin_reply',{p_user:tid,p_body:b,p_ref:ref||null}):await sb.rpc('send_message',{p_body:b,p_ref:ref||null});
+ busy=false;if(r.error){toast(r.error.message);return}i.value='';typing();await load(true)}
+function act(){const i=$c('chi');if(i&&i.value.trim())send();else start()}
+async function start(){stopAudio();try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('Please allow the microphone to send voice messages');return}
+ const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+ rec=new MediaRecorder(stream,mt?{mimeType:mt}:{});chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.start();t0=Date.now();
+ $c('chb').innerHTML=`<button class="gh" aria-label="Cancel recording" onclick="Chat.stop(false)">${TRASH}</button><div class="chrec"><i class="chdot"></i><span id="cht">0:00</span><span class="chhint">Recording… tap send when done</span></div><button aria-label="Send voice message" onclick="Chat.stop(true)">${SEND}</button>`;
+ tm=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000),t=$c('cht');if(t)t.textContent=fmt(s);if(s>=120)stop(true)},500)}
+function stop(sendIt){if(!rec)return;clearInterval(tm);const r=rec,dur=Math.round((Date.now()-t0)/1000),type=(r.mimeType||'audio/webm').split(';')[0];rec=null;
+ r.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());bar();if(!sendIt)return;if(dur<1){toast('Hold on a little longer');return}
+  const path=tid+'/'+Date.now()+'.'+(type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm'),up=await sb.storage.from('voice').upload(path,new Blob(chunks,{type}),{contentType:type});
+  if(up.error){toast(up.error.message);return}
+  const x=me==='admin'?await sb.rpc('admin_voice',{p_user:tid,p_path:path,p_dur:dur,p_ref:ref||null}):await sb.rpc('send_voice',{p_path:path,p_dur:dur,p_ref:ref||null});
+  if(x.error)toast(x.error.message);else load(true)};r.stop()}
+async function play(id,btn){
+ if(AU&&AU.id===id){if(AU.a.paused){AU.a.play();btn.innerHTML=PAUSE}else{AU.a.pause();btn.innerHTML=PLAY}return}
+ stopAudio();const m=list.find(x=>x.id===id);if(!m)return;let url=cache[id];
+ if(!url){const{data,error}=await sb.storage.from('voice').createSignedUrl(m.audio_path,3600);if(error){toast(error.message);return}url=cache[id]=data.signedUrl}
+ const a=new Audio(url);AU={id,a,btn};btn.innerHTML=PAUSE;
+ a.ontimeupdate=()=>{if(!AU)return;mark(a.duration?a.currentTime/a.duration:0);const v=AU.btn&&AU.btn.closest('.chv'),d=v&&v.querySelector('.chvd');if(d)d.textContent=fmt(Math.round(a.currentTime))};
+ a.onended=()=>{if(!AU)return;const v=AU.btn&&AU.btn.closest('.chv'),d=v&&v.querySelector('.chvd');AU.btn.innerHTML=PLAY;mark(0);if(d)d.textContent=fmt(m.dur||0);AU=null};
+ a.play().catch(()=>{toast('Could not play this message');stopAudio()})}
+const QS={withdraw:['How do I withdraw?','پیسے کیسے نکلوائیں؟'],deposit:['How do I deposit?','ڈیپازٹ کیسے کریں؟'],rejected:['My proof was rejected','میرا ثبوت رد ہو گیا'],referral:['How does referral work?','ریفرل کیسے کام کرتا ہے؟'],agent:['Talk to an agent','ایجنٹ سے بات کریں']};
+const lg=()=>{try{return localStorage.getItem('lang')==='ur'?1:0}catch(e){return 0}};
+async function chips(){const q=$c('chq');if(!q)return;q.innerHTML=Object.keys(QS).map(k=>`<button onclick="Chat.faq('${k}')">${QS[k][lg()]}</button>`).join('');
+ const h=$c('chh');if(!h)return;try{if(HRS===null){const{data}=await sb.from('settings').select('text_value').eq('key','support_hours').maybeSingle();HRS=(data&&data.text_value)||''}}catch(e){HRS=''}
+ if(HRS)h.textContent=(lg()?'⏰ سپورٹ کے اوقات: ':'⏰ Support hours: ')+HRS}
+async function faq(k){if(busy||me!=='user')return;busy=true;const r=await sb.rpc('bot_faq',{p_key:k,p_lang:lg()?'ur':'en'});busy=false;if(r.error){toast(r.error.message);return}await load(true)}
+function menu(id){const m=list.find(x=>x.id===id);if(!m)return;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:flex;align-items:flex-end;justify-content:center';o.onclick=e=>{if(e.target===o)o.remove()};
+ const can=m.kind==='text'&&Date.now()-new Date(m.created_at)<9e5;
+ o.innerHTML=`<div style="background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:16px;display:grid;gap:8px">${can?'<button class="o" id="mE">✏️ Edit (within 15 minutes)</button>':''}<button class="o" id="mD" style="color:#e0475b">🗑 Delete</button><button class="o" id="mC">Cancel</button></div>`;document.body.appendChild(o);
+ const e2=$c('mE');if(e2)e2.onclick=()=>{ED=id;o.remove();const i=$c('chi');i.value=m.body;i.placeholder='Editing message…';i.focus();typing()};
+ $c('mD').onclick=async()=>{o.remove();const r=await sb.rpc('delete_message',{p_id:id});if(r.error)toast(r.error.message);else load()};
+ $c('mC').onclick=()=>o.remove()}
+return{open,close,typing,act,send,stop,menu,play,pick,view,faq,ref:v=>{ref=v}}})();
+;
+/* ===== sfx.js ===== */
+/* CrownEarn sounds + vibration.
+   Only a few special moments make a sound (success popup, daily bonus, lucky draw join,
+   new notification, errors). Everything is synthesised with Web Audio, so there are no sound files.
+   One switch (the speaker button at the top) turns sound and vibration on or off. */
+(function () {
+  if (window.SFX) return;
+  var KEY = 'ce_sfx', on = true, ctx = null;
+  try { on = localStorage.getItem(KEY) !== '0'; } catch (e) {}
+  var AC = window.AudioContext || window.webkitAudioContext;
+
+  function ac() {
+    if (!AC) return null;
+    try {
+      if (!ctx) ctx = new AC();
+      if (ctx.state === 'suspended') ctx.resume();
+    } catch (e) { return null; }
+    return ctx;
+  }
+
+  /* one soft note: frequency, start offset, length, wave, loudness, optional glide-to frequency */
+  function note(c, f, at, len, type, vol, to) {
+    var t0 = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f, t0);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + len);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + len + 0.03);
+  }
+
+  var SND = {
+    /* happy popup (request sent, task sent) */
+    win: function (c) { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { note(c, f, i * 0.085, 0.32, 'triangle', 0.09); }); note(c, 1318.5, 0.36, 0.45, 'sine', 0.05); },
+    /* coin ping (daily bonus) */
+    coin: function (c) { note(c, 988, 0, 0.09, 'square', 0.035); note(c, 1319, 0.08, 0.38, 'square', 0.035); note(c, 1976, 0.08, 0.3, 'sine', 0.04); },
+    /* lucky draw joined: sparkling rise */
+    join: function (c) { [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach(function (f, i) { note(c, f, i * 0.07, 0.28, 'triangle', 0.075); }); note(c, 2093, 0.46, 0.5, 'sine', 0.04); },
+    /* small confirmation */
+    success: function (c) { note(c, 659.25, 0, 0.14, 'triangle', 0.08); note(c, 987.77, 0.1, 0.26, 'triangle', 0.08); },
+    /* new notification: two-note bell */
+    notify: function (c) { note(c, 880, 0, 0.35, 'sine', 0.09); note(c, 1318.5, 0.14, 0.55, 'sine', 0.07); },
+    /* something went wrong: soft low thud, not harsh */
+    error: function (c) { note(c, 220, 0, 0.18, 'sine', 0.09, 150); note(c, 165, 0.14, 0.24, 'sine', 0.08, 110); }
+  };
+
+  var VIB = {
+    win: [25, 40, 25, 40, 60], coin: [18, 30, 18], join: [20, 40, 20, 40, 20, 40, 70],
+    success: [20, 40, 20], notify: [30, 60, 30], error: [70, 50, 70]
+  };
+
+  function play(name) {
+    if (!on) return;
+    try { if (navigator.vibrate && VIB[name]) navigator.vibrate(VIB[name]); } catch (e) {}
+    try { var c = ac(); if (c && SND[name]) SND[name](c); } catch (e) {}
+  }
+
+  function label(b) { if (b) b.textContent = on ? '🔊' : '🔇'; }
+
+  window.SFX = {
+    play: play,
+    isOn: function () { return on; },
+    toggle: function (btn) {
+      on = !on;
+      try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
+      label(btn);
+      if (on) play('success');
+      return on;
+    }
+  };
+
+  /* Browsers only allow sound after the first tap: prepare the audio engine on the first touch */
+  var arm = function () { ac(); document.removeEventListener('pointerdown', arm, true); };
+  document.addEventListener('pointerdown', arm, true);
+})();
+;
+/* ===== app.js ===== */
 /* ===== app1 ===== */
 const SB_URL='https://moumogjmoawzxgdpilyl.supabase.co',SB_KEY='sb_publishable_qkWWMMgwtQV9SqvY3FcBKw_MsaNjdTt';
 window.addEventListener('error',e=>{const a=document.getElementById('app');if(a&&a.textContent.trim()==='Loading…')a.innerHTML='<div class="card">Something went wrong.<div class="mute">'+String(e.message).replace(/</g,'&lt;')+'</div></div>'});
@@ -887,3 +1476,658 @@ openHelp=function(){if(arguments.length||$('hp')||$('gdp'))return _openHelpChat.
  if(window.MutationObserver){let q=0;new MutationObserver(()=>{if(q||(!CE.texts().length&&!CE.hasLay()&&!window.CE_EDITING))return;q=1;requestAnimationFrame(()=>{q=0;CE.applyLayout();CE.applyTexts()})}).observe(document.body,{childList:true,subtree:true,characterData:false})}
  CE.refresh();
 })();
+;
+/* ===== alerts-ui.js ===== */
+/* CrownEarn - phone alerts UI
+   1) Pretty "Turn on alerts" card, permanently inside the bell (notifications) panel
+   2) Top banner after every app open / login / sign-up: install app + turn on alerts
+   3) Coin sound + "+points" pop when points are added while the app is open
+   Extra file only: everything is wrapped in try/catch, so if anything fails the site keeps working. */
+(function () {
+  try {
+    var $ = function (id) { return document.getElementById(id); };
+    var lg = function () { try { return localStorage.getItem('lang') === 'ur' ? 'ur' : 'en'; } catch (e) { return 'en'; } };
+
+    var TXT = {
+      en: {
+        ttl: 'Phone alerts',
+        sub: 'Get payments, approvals and offers even when the app is closed.',
+        on: 'Turn on alerts', off: 'Turn off', is: 'Alerts are on',
+        isSub: 'You will get alerts even when the app is closed.',
+        no: 'Alerts are blocked. Allow notifications for this app in your phone settings.',
+        ios: 'On iPhone: tap Share, then "Add to Home Screen". Open the app from there and turn on alerts.',
+        na: 'Phone alerts are not supported in this browser.',
+        inst: 'Install app', instSub: 'Add CrownEarn to your home screen.',
+        pts: 'points added'
+      },
+      ur: {
+        ttl: 'فون الرٹ',
+        sub: 'ایپ بند ہونے پر بھی ادائیگی، منظوری اور آفرز کے الرٹ ملیں۔',
+        on: 'الرٹ آن کریں', off: 'بند کریں', is: 'الرٹ آن ہیں',
+        isSub: 'ایپ بند ہونے پر بھی آپ کو الرٹ ملیں گے۔',
+        no: 'الرٹ بلاک ہیں۔ اپنے فون کی سیٹنگز میں اس ایپ کے نوٹیفکیشن کی اجازت دیں۔',
+        ios: 'آئی فون پر: Share دبائیں، پھر "Add to Home Screen" چنیں۔ ایپ وہاں سے کھولیں اور الرٹ آن کریں۔',
+        na: 'اس براؤزر میں فون الرٹ ممکن نہیں۔',
+        inst: 'ایپ انسٹال کریں', instSub: 'CrownEarn کو اپنی ہوم اسکرین پر لگائیں۔',
+        pts: 'پوائنٹس شامل ہوئے'
+      }
+    };
+
+    /* ---------- styles ---------- */
+    var css = '' +
+      '#ib{display:none!important}' + /* purana install banner chhupa dete hain, nayi banner mein install bhi hai */
+      '.ca-card{margin:10px 0;padding:14px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#6a4cf5,#9b5cff 60%,#c77dff);box-shadow:0 8px 22px rgba(106,76,245,.35)}' +
+      '.ca-card.ca-green{background:linear-gradient(135deg,#12994a,#2fd08a);box-shadow:0 8px 22px rgba(18,153,74,.3)}' +
+      '.ca-card.ca-grey{background:#8a87a3;box-shadow:none}' +
+      '.ca-row{display:flex;align-items:center;gap:12px}' +
+      '.ca-bell{flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:24px;transform-origin:50% 12%;animation:ca-ring 2.6s ease-in-out infinite}' +
+      '@keyframes ca-ring{0%,60%,100%{transform:rotate(0)}64%{transform:rotate(14deg)}68%{transform:rotate(-12deg)}72%{transform:rotate(9deg)}76%{transform:rotate(-6deg)}80%{transform:rotate(0)}}' +
+      '.ca-t{flex:1;min-width:0}.ca-t b{display:block;font-size:15px}.ca-t span{display:block;font-size:12.5px;opacity:.93;line-height:1.4;margin-top:2px}' +
+      '.ca-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}' +
+      '.ca-btn{flex:1;min-width:120px;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:800;background:#fff;color:#5a3de0;box-shadow:0 4px 12px rgba(0,0,0,.18);cursor:pointer}' +
+      '.ca-btn:active{transform:scale(.96)}.ca-btn[disabled]{opacity:.6}' +
+      '.ca-btn.ghost{background:rgba(255,255,255,.2);color:#fff;box-shadow:none;flex:none;min-width:0;padding:8px 14px;font-weight:700}' +
+      '#ca-top{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:45;max-width:520px;margin:0 auto;animation:ca-in .35s ease}' +
+      '#ca-top .ca-card{margin:0;position:relative}' +
+      '#ca-x{position:absolute;top:6px;right:8px;border:0;background:rgba(255,255,255,.2);color:#fff;width:26px;height:26px;border-radius:50%;font-size:14px;line-height:1;cursor:pointer}' +
+      '[dir=rtl] #ca-x{right:auto;left:8px}' +
+      '@keyframes ca-in{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}' +
+      '.ca-pop{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:70;padding:12px 20px;border-radius:999px;font-weight:800;font-size:16px;color:#4a3400;background:linear-gradient(135deg,#ffd86b,#ffb300);box-shadow:0 10px 26px rgba(255,179,0,.5);animation:ca-pop 2.6s ease forwards;pointer-events:none;white-space:nowrap}' +
+      '@keyframes ca-pop{0%{opacity:0;transform:translate(-50%,24px) scale(.8)}12%{opacity:1;transform:translate(-50%,0) scale(1.08)}22%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}' +
+      '@media (prefers-reduced-motion:reduce){.ca-bell,#ca-top,.ca-pop{animation:none}}';
+    var st = document.createElement('style');
+    st.textContent = css;
+    document.head.appendChild(st);
+
+    /* ---------- helpers ---------- */
+    var sup = function () { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; };
+    var standalone = function () { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+    var isIos = function () { return /iphone|ipad|ipod/i.test(navigator.userAgent); };
+    var appReady = function () { return typeof P !== 'undefined' && P && typeof sb !== 'undefined'; };
+    var canInstall = function () { return !standalone() && typeof dip !== 'undefined' && !!dip; };
+
+    function regReady() {
+      return Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise(function (_, rej) { setTimeout(rej, 4000); })
+      ]);
+    }
+    function alertState() {
+      if (!sup()) return Promise.resolve({ sup: false });
+      if (Notification.permission === 'denied') return Promise.resolve({ sup: true, denied: true });
+      return regReady().then(function (r) { return r.pushManager.getSubscription(); })
+        .then(function (s) { return { sup: true, on: !!s && Notification.permission === 'granted' }; })
+        .catch(function () { return { sup: true, on: false }; });
+    }
+    function mk(html, cls, id) {
+      var d = document.createElement('div');
+      if (cls) d.className = cls;
+      if (id) d.id = id;
+      d.innerHTML = html;
+      return d;
+    }
+    function bellHtml(icon) { return '<div class="ca-bell">' + icon + '</div>'; }
+
+    /* ---------- card inside the bell panel (always there) ---------- */
+    function drawCard() {
+      var box = $('ca-card');
+      if (!box) return;
+      var t = TXT[lg()];
+      alertState().then(function (s) {
+        if (!$('ca-card')) return;
+        var h, cls = 'ca-card';
+        if (!s.sup) {
+          if (isIos() && !standalone()) { h = '<div class="ca-row">' + bellHtml('📲') + '<div class="ca-t" dir="auto"><b>' + t.ttl + '</b><span>' + t.ios + '</span></div></div>'; }
+          else { cls += ' ca-grey'; h = '<div class="ca-row">' + bellHtml('🔕') + '<div class="ca-t" dir="auto"><b>' + t.ttl + '</b><span>' + t.na + '</span></div></div>'; }
+        } else if (s.denied) {
+          cls += ' ca-grey';
+          h = '<div class="ca-row">' + bellHtml('🔕') + '<div class="ca-t" dir="auto"><b>' + t.ttl + '</b><span>' + t.no + '</span></div></div>';
+        } else if (s.on) {
+          cls += ' ca-green';
+          h = '<div class="ca-row">' + bellHtml('✅') + '<div class="ca-t" dir="auto"><b>' + t.is + '</b><span>' + t.isSub + '</span></div><button class="ca-btn ghost" id="ca-off">' + t.off + '</button></div>';
+        } else {
+          h = '<div class="ca-row">' + bellHtml('🔔') + '<div class="ca-t" dir="auto"><b>' + t.ttl + '</b><span>' + t.sub + '</span></div></div>' +
+              '<div class="ca-btns"><button class="ca-btn" id="ca-on">🔔 ' + t.on + '</button></div>';
+        }
+        box.className = cls;
+        box.innerHTML = h;
+        var bOn = $('ca-on'), bOff = $('ca-off');
+        if (bOn) bOn.onclick = function () { turnOn(bOn, drawCard); };
+        if (bOff) bOff.onclick = function () { turnOff(bOff, drawCard); };
+      });
+    }
+    function turnOn(btn, done) {
+      btn.disabled = true;
+      var p;
+      try { p = window.Alerts && Alerts.on ? Alerts.on() : null; } catch (e) { p = null; }
+      Promise.resolve(p).catch(function () { }).then(function () { btn.disabled = false; done(); hideTopIfDone(); });
+    }
+    function turnOff(btn, done) {
+      btn.disabled = true;
+      var p;
+      try { p = window.Alerts && Alerts.off ? Alerts.off() : null; } catch (e) { p = null; }
+      Promise.resolve(p).catch(function () { }).then(function () { btn.disabled = false; done(); });
+    }
+
+    var raf = 0;
+    new MutationObserver(function () {
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        var sh = document.querySelector('#nl .sh');
+        if (sh && sh.firstElementChild && !$('ca-card')) {
+          var d = document.createElement('div');
+          d.id = 'ca-card';
+          sh.firstElementChild.insertAdjacentElement('afterend', d);
+          drawCard();
+        }
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+
+    /* ---------- top banner: install + alerts (every app open / login / sign-up) ---------- */
+    var topEl = null, topTimer = 0;
+    function hideTop() { if (topTimer) { clearTimeout(topTimer); topTimer = 0; } if (topEl) { topEl.remove(); topEl = null; } }
+    function hideTopIfDone() { if (!topEl) return; alertState().then(function (s) { if (s.on || s.denied) hideTop(); }); }
+
+    function showTop() {
+      if (topEl || !appReady()) return;
+      alertState().then(function (s) {
+        if (topEl) return;
+        var t = TXT[lg()];
+        var needAlerts = s.sup && !s.on && !s.denied;
+        var needInstall = canInstall();
+        var iosHint = isIos() && !standalone() && !s.sup;
+        if (!needAlerts && !needInstall && !iosHint) return;
+
+        var title = needAlerts ? t.ttl : (needInstall ? t.inst : t.ttl);
+        var sub = needAlerts ? t.sub : (needInstall ? t.instSub : t.ios);
+        var btns = '';
+        if (needAlerts) btns += '<button class="ca-btn" id="ca-t-on">🔔 ' + t.on + '</button>';
+        if (needInstall) btns += '<button class="ca-btn' + (needAlerts ? ' ghost' : '') + '" id="ca-t-inst">📲 ' + t.inst + '</button>';
+        var html = '<div class="ca-card"><button id="ca-x" aria-label="Close">✕</button>' +
+          '<div class="ca-row">' + bellHtml(needAlerts ? '🔔' : '📲') + '<div class="ca-t" dir="auto"><b>' + title + '</b><span>' + sub + '</span></div></div>' +
+          (btns ? '<div class="ca-btns">' + btns + '</div>' : '') + '</div>';
+        topEl = mk(html, '', 'ca-top');
+        document.body.appendChild(topEl);
+
+        $('ca-x').onclick = hideTop;
+        var bOn = $('ca-t-on'), bIn = $('ca-t-inst');
+        if (bOn) bOn.onclick = function () { turnOn(bOn, function () { }); };
+        if (bIn) bIn.onclick = function () {
+          try { var e = dip; e.prompt(); Promise.resolve(e.userChoice).catch(function () { }).then(hideTop); } catch (x) { hideTop(); }
+        };
+        topTimer = setTimeout(hideTop, 25000); /* khud hat jata hai, tang nahi karta */
+      });
+    }
+    addEventListener('appinstalled', hideTop);
+
+    /* ---------- coin sound ---------- */
+    var AC = null;
+    function ctx() {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      if (!AC) AC = new C();
+      if (AC.state === 'suspended') { try { AC.resume(); } catch (e) { } }
+      return AC;
+    }
+    /* browser pehle touch ke baad hi awaaz allow karta hai */
+    ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+      addEventListener(ev, function () { try { ctx(); } catch (e) { } }, { once: true, passive: true });
+    });
+    function coin() {
+      try {
+        var a = ctx();
+        if (!a) return;
+        var t0 = a.currentTime + 0.02;
+        var note = function (f, s, d, type, v) {
+          var o = a.createOscillator(), g = a.createGain();
+          o.type = type; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t0 + s);
+          g.gain.exponentialRampToValueAtTime(v, t0 + s + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + s + d);
+          o.connect(g); g.connect(a.destination);
+          o.start(t0 + s); o.stop(t0 + s + d + 0.05);
+        };
+        /* teen sikkon ki khanak (har ek pichhli se oonchi) phir chamak */
+        [[0, 0], [0.14, 3], [0.28, 7]].forEach(function (x) {
+          var k = Math.pow(2, x[1] / 12);
+          note(988 * k, x[0], 0.10, 'square', 0.05);
+          note(1319 * k, x[0] + 0.07, 0.40, 'triangle', 0.16);
+          note(2637 * k, x[0] + 0.07, 0.30, 'sine', 0.05);
+        });
+        [2093, 2637, 3136, 4186].forEach(function (f, i) { note(f, 0.5 + i * 0.05, 0.25, 'sine', 0.04); });
+        if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+      } catch (e) { }
+    }
+    function coinPop(n) {
+      var d = document.createElement('div');
+      d.className = 'ca-pop';
+      d.textContent = '🪙 +' + n + ' ' + TXT[lg()].pts;
+      document.body.appendChild(d);
+      setTimeout(function () { d.remove(); }, 2700);
+    }
+
+    /* points milte hi (notification aate hi) awaaz + pop */
+    var listening = false;
+    function listen() {
+      if (listening || !appReady()) return;
+      listening = true;
+      try {
+        sb.channel('coins' + Date.now()).on('postgres_changes',
+          { event: 'INSERT', schema: 'public', table: 'notifications' },
+          function (p) {
+            var n = (p && p.new) || {}, d = n.data || {};
+            if (n.kind === 'proof_ok' && +d.pts > 0) { coin(); coinPop(d.pts); }
+          }).subscribe();
+      } catch (e) { listening = false; }
+    }
+
+    /* ---------- when to show ---------- */
+    var lastUser = null;
+    setInterval(function () {
+      try {
+        if (!appReady()) { lastUser = null; return; }
+        listen();
+        if (lastUser !== P.id) { lastUser = P.id; setTimeout(showTop, 1200); }
+      } catch (e) { }
+    }, 1500);
+
+    window.CEAlerts = { coin: coin, showTop: showTop, hideTop: hideTop };
+  } catch (e) { try { console.warn('alerts-ui', e); } catch (x) { } }
+})();
+;
+/* ===== terms-default.js ===== */
+/* CrownEarn - default Terms & Conditions (English + Urdu).
+   Used on the login screen until you save your own text in the admin panel.
+   Format: a line starting with "# " is a heading, "- " is a bullet. */
+window.CE_TERMS = {
+en: `# Terms & Conditions
+Please read these terms carefully. By creating an account or logging in to CrownEarn, you agree to follow them.
+
+# 1. About CrownEarn
+CrownEarn is a platform where members complete simple tasks and offers and earn points. Points can be withdrawn in PKR according to the rules shown in the app.
+
+# 2. Your account
+- You must give real and correct information.
+- One person may have only one account. Only a limited number of accounts is allowed on one device.
+- Keep your password private. Never share it or any code you receive. You are responsible for everything done from your account.
+
+# 3. Fair use (what is not allowed)
+- Do not use a VPN, proxy, emulator, cloned app or any tool that hides your real location or device.
+- Do not create multiple or fake accounts, and do not refer yourself.
+- Do not upload fake, edited, copied or reused screenshots.
+- Do not use bots, scripts or automation of any kind.
+- Each task can be done only once per person. Follow the task instructions exactly.
+- Do not abuse, threaten or spam other members, Customer Service or the admin.
+
+# 4. Tasks and rewards
+- Every proof is checked by the admin. Points are added only after approval.
+- Rejected or incomplete work earns no points.
+- Rewards, task lists and rules can change at any time.
+- Tasks may open third-party apps or websites. Use them at your own risk and never share sensitive details such as bank PINs.
+
+# 5. Withdrawals
+- Withdrawals are sent to the account number you enter. Check it carefully. Money sent to a wrong number cannot be recovered.
+- A fee may apply. The fee and the amount you will receive are shown before you send the request.
+- Requests are processed during support hours and may take time. We may ask for extra verification before paying.
+
+# 6. Deposits (task credit)
+- Send money only to the number shown in the app and enter the correct transaction ID.
+- Deposits that cannot be verified are rejected.
+
+# 7. Referrals
+- Invite real people only. Commissions and bonuses from fake, self-made or duplicate accounts are cancelled.
+
+# 8. Lucky draw
+- Entries are made with points. Draw results are final and prizes are given as announced in the app.
+
+# 9. Breaking the rules
+If we find a violation, we may warn you, remove points, block your account, refuse withdrawals and ban you permanently, without refund.
+
+# 10. Privacy
+We keep your name, email and activity only to run the service and keep it safe. Proof screenshots are used for review. We do not sell your personal data. Chat messages are cleared automatically after a short time.
+
+# 11. No guarantee
+Earnings are not guaranteed. Points have no cash value until they are successfully withdrawn. The service can change, pause or stop at any time.
+
+# 12. Changes to these terms
+We may update these terms. If you keep using CrownEarn after an update, you accept the new terms.
+
+# 13. Contact
+For any question, use Customer Service inside the app.`,
+ur: `# شرائط و ضوابط
+براہ کرم یہ شرائط غور سے پڑھیں۔ کراؤن ارن میں اکاؤنٹ بنانے یا لاگ اِن کرنے کا مطلب ہے کہ آپ ان کی پابندی کریں گے۔
+
+# 1. کراؤن ارن کیا ہے
+کراؤن ارن ایک پلیٹ فارم ہے جہاں ممبرز آسان ٹاسک اور آفرز مکمل کر کے پوائنٹس کماتے ہیں۔ پوائنٹس ایپ میں دیے گئے اصولوں کے مطابق روپوں میں نکلوائے جا سکتے ہیں۔
+
+# 2. آپ کا اکاؤنٹ
+- درست اور سچی معلومات دیں۔
+- ایک شخص کا صرف ایک اکاؤنٹ ہو سکتا ہے۔ ایک موبائل پر محدود تعداد میں ہی اکاؤنٹ بنائے جا سکتے ہیں۔
+- اپنا پاس ورڈ کسی کو نہ بتائیں، نہ ہی کوئی کوڈ شیئر کریں۔ آپ کے اکاؤنٹ سے ہونے والے ہر کام کے آپ خود ذمہ دار ہیں۔
+
+# 3. منصفانہ استعمال (کیا منع ہے)
+- VPN، پراکسی، ایمولیٹر، کلون ایپ یا ایسا کوئی ٹول استعمال نہ کریں جو آپ کی اصل لوکیشن یا ڈیوائس چھپائے۔
+- ایک سے زیادہ یا جعلی اکاؤنٹ نہ بنائیں اور خود کو ریفر نہ کریں۔
+- جعلی، ایڈٹ شدہ، نقل کیے ہوئے یا دوبارہ استعمال ہونے والے اسکرین شاٹ اپ لوڈ نہ کریں۔
+- بوٹ، اسکرپٹ یا کسی بھی قسم کی آٹومیشن استعمال نہ کریں۔
+- ہر ٹاسک ایک شخص صرف ایک بار کر سکتا ہے۔ ٹاسک کی ہدایات پر پوری طرح عمل کریں۔
+- دوسرے ممبرز، کسٹمر سروس یا ایڈمن کو گالی، دھمکی یا اسپیم نہ بھیجیں۔
+
+# 4. ٹاسک اور انعام
+- ہر ثبوت ایڈمن چیک کرتا ہے۔ پوائنٹس منظوری کے بعد ہی ملتے ہیں۔
+- رد یا ادھورے کام پر کوئی پوائنٹ نہیں ملتا۔
+- انعام، ٹاسک کی فہرست اور اصول کسی بھی وقت بدل سکتے ہیں۔
+- ٹاسک میں تیسری پارٹی کی ایپ یا ویب سائٹ کھل سکتی ہے۔ انہیں اپنی ذمہ داری پر استعمال کریں اور بینک پن جیسی حساس معلومات کبھی شیئر نہ کریں۔
+
+# 5. ودڈرا
+- ودڈرا اسی اکاؤنٹ نمبر پر بھیجا جاتا ہے جو آپ درج کرتے ہیں۔ اسے احتیاط سے دیکھ لیں۔ غلط نمبر پر گئی رقم واپس نہیں آ سکتی۔
+- فیس لگ سکتی ہے۔ فیس اور آپ کو ملنے والی رقم درخواست بھیجنے سے پہلے دکھائی جاتی ہے۔
+- درخواستیں سپورٹ کے اوقات میں نمٹائی جاتی ہیں اور وقت لگ سکتا ہے۔ ادائیگی سے پہلے ہم اضافی تصدیق مانگ سکتے ہیں۔
+
+# 6. ڈپازٹ (ٹاسک کریڈٹ)
+- رقم صرف ایپ میں دکھائے گئے نمبر پر بھیجیں اور صحیح ٹرانزیکشن آئی ڈی لکھیں۔
+- جس ڈپازٹ کی تصدیق نہ ہو سکے وہ رد کر دیا جاتا ہے۔
+
+# 7. ریفرل
+- صرف حقیقی لوگوں کو بلائیں۔ جعلی، خود بنائے ہوئے یا دہرائے گئے اکاؤنٹس کا کمیشن اور بونس منسوخ ہو جاتا ہے۔
+
+# 8. لکی ڈرا
+- انٹری پوائنٹس سے ہوتی ہے۔ ڈرا کا نتیجہ حتمی ہے اور انعام ایپ میں اعلان کے مطابق دیا جاتا ہے۔
+
+# 9. خلاف ورزی
+خلاف ورزی ملنے پر ہم تنبیہ کر سکتے ہیں، پوائنٹس ختم کر سکتے ہیں، اکاؤنٹ بلاک کر سکتے ہیں، ودڈرا روک سکتے ہیں اور مستقل پابندی لگا سکتے ہیں، بغیر کسی واپسی کے۔
+
+# 10. پرائیویسی
+ہم آپ کا نام، ای میل اور سرگرمی صرف سروس چلانے اور اسے محفوظ رکھنے کے لیے رکھتے ہیں۔ ثبوت کے اسکرین شاٹ جانچ کے لیے استعمال ہوتے ہیں۔ ہم آپ کا ذاتی ڈیٹا فروخت نہیں کرتے۔ چیٹ کے پیغام کچھ وقت بعد خود بخود صاف ہو جاتے ہیں۔
+
+# 11. کوئی ضمانت نہیں
+کمائی کی کوئی ضمانت نہیں۔ پوائنٹس کی کوئی نقد قیمت نہیں جب تک وہ کامیابی سے نکلوا نہ لیے جائیں۔ سروس کسی بھی وقت بدل، رک یا بند ہو سکتی ہے۔
+
+# 12. شرائط میں تبدیلی
+ہم یہ شرائط بدل سکتے ہیں۔ تبدیلی کے بعد کراؤن ارن استعمال کرتے رہنے کا مطلب ہے کہ آپ نئی شرائط مانتے ہیں۔
+
+# 13. رابطہ
+کسی بھی سوال کے لیے ایپ کے اندر کسٹمر سروس استعمال کریں۔`
+};
+;
+/* ===== ui-patch.js ===== */
+/* CrownEarn - UI patch (extra file, app.js is NOT changed)
+   1) The Settings (gear) button no longer disappears and comes back when you change pages
+   2) Language button moved from the top row into Settings
+   3) Settings sheet redesigned with nicer icons
+   4) Lucky Draw: slot-machine icon replaced with a ticket
+   Everything is wrapped in try/catch: if something fails, the site keeps working as before. */
+(function () {
+  try {
+    var $ = function (id) { return document.getElementById(id); };
+    var isUr = function () { try { return localStorage.getItem('lang') === 'ur'; } catch (e) { return false; } };
+    var escH = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+
+    /* ---------- styles ---------- */
+    var css = '' +
+      '#lt button[onclick*="Lang.toggle"]{display:none!important}' + /* language button now lives in Settings */
+      '.ce-set{display:flex;flex-direction:column;gap:10px;margin-top:14px}' +
+      '.ce-row{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;cursor:pointer;color:inherit;background:rgba(127,127,170,.13);border:1px solid rgba(127,127,170,.18);-webkit-tap-highlight-color:transparent;transition:transform .12s,background .12s}' +
+      '.ce-row:active{transform:scale(.98);background:rgba(127,127,170,.22)}' +
+      '.ce-ic{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 6px 14px rgba(0,0,0,.18)}' +
+      '.ce-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
+      '.ce-tx{flex:1;min-width:0;display:block}' +
+      '.ce-tx b{display:block;font-size:15px;font-weight:700}' +
+      '.ce-tx small{display:block;font-size:12px;opacity:.7;margin-top:2px}' +
+      '.ce-ch{flex:none;font-size:22px;opacity:.5;line-height:1}' +
+      '[dir=rtl] .ce-ch{transform:scaleX(-1)}' +
+      '.ce-row.ce-danger .ce-tx b{color:#ff6b6b}' +
+      /* customer service: purana hamesha-chalne wala hara nuqta band; sirf unread par nishan */
+      '#fab .dot-live{display:none!important}' +
+      '#fbd{min-width:12px;height:12px;padding:0!important;border:2px solid #fff;box-sizing:content-box}' +
+      /* WhatsApp / Email buttons */
+      '.ce-ct{display:flex;flex-direction:column;gap:8px}' +
+      '.ce-ct.ce-ct-top{flex-direction:row;margin:10px 0 4px}' +
+      '.ce-cbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;border-radius:999px;font-weight:800;font-size:14.5px;text-decoration:none;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.22);-webkit-tap-highlight-color:transparent}' +
+      '.ce-cbtn:active{transform:scale(.97)}' +
+      '.ce-cbtn svg{flex:none;width:22px;height:22px;fill:currentColor}' +
+      '.ce-ct-top .ce-cbtn{padding:10px 12px;font-size:13px;gap:7px}' +
+      '.ce-wa{background:linear-gradient(135deg,#25d366,#128c7e)}' +
+      '.ce-em{background:linear-gradient(135deg,#3b82f6,#6366f1)}' +
+      /* login screen: terms line */
+      '.ce-terms{margin-top:12px;font-size:12.5px;opacity:.85;text-align:center;line-height:1.6}' +
+      '.ce-terms a{color:var(--pri,#6a4cf5);font-weight:700;text-decoration:underline}' +
+      '.ce-tbody{max-height:62vh;overflow:auto;text-align:start;margin-top:10px}';
+    var st = document.createElement('style');
+    st.textContent = css;
+    document.head.appendChild(st);
+
+    /* ---------- 1) gear button: put it back immediately, before the screen is painted ---------- */
+    new MutationObserver(function () {
+      try {
+        if ($('lt') && !$('acctb') && window.CE && typeof CE.mountAcct === 'function') CE.mountAcct();
+      } catch (e) { }
+    }).observe(document.body, { childList: true, subtree: true });
+
+    /* ---------- 2+3) Settings sheet ---------- */
+    var I = {
+      globe: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/></svg>',
+      lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1" fill="currentColor"/></svg>',
+      bell: '<svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7.5 2 7.5H4S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+      down: '<svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 11 12 15.5 16.5 11"/><path d="M5 20h14"/></svg>',
+      out: '<svg viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/></svg>'
+    };
+    function row(icon, c1, c2, title, sub, onclick, extra) {
+      return '<button class="ce-row' + (extra ? ' ' + extra : '') + '" style="--c1:' + c1 + ';--c2:' + c2 + '" onclick="' + onclick + '">' +
+        '<span class="ce-ic">' + icon + '</span>' +
+        '<span class="ce-tx"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' +
+        '<span class="ce-ch">›</span></button>';
+    }
+    function soundRow(u) {
+      var on = !(window.SFX && !SFX.isOn());
+      return '<div class="ce-row ce-snd" role="switch" tabindex="0" aria-checked="' + on + '" style="--c1:#ec4899;--c2:#f59e0b" onclick="window.SFX&&SFX.toggle();var o=window.SFX?SFX.isOn():false;this.setAttribute(\'aria-checked\',o);this.querySelector(\'.ce-sw\').classList.toggle(\'on\',o)">' +
+        '<span class="ce-ic"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>' +
+        '<span class="ce-tx"><b>' + (u ? 'آواز اور وائبریشن' : 'Sound & vibration') + '</b><small>' + (u ? 'انعام، لکی ڈرا اور نوٹیفکیشن کی آواز' : 'Prize, lucky draw and alert sounds') + '</small></span>' +
+        '<span class="ce-sw' + (on ? ' on' : '') + '"><i></i></span></div>';
+    }
+    function openSettings() {
+      var u = isUr();
+      var who = '';
+      try {
+        who = escH((typeof P !== 'undefined' && P && P.name) || '') + ((typeof U !== 'undefined' && U && U.email) ? ' \u00b7 ' + escH(U.email) : '');
+      } catch (e) { }
+      var h = '<div class="ce-set">' +
+        row(I.globe, '#3b82f6', '#22d3ee', u ? 'زبان' : 'Language', u ? 'Switch to English' : 'اردو میں تبدیل کریں', "Lang.toggle()") +
+        soundRow(u) +
+        row(I.lock, '#7c4dff', '#c77dff', u ? 'پاس ورڈ بدلیں' : 'Change password', '', "closeW();openChangePw()") +
+        row(I.bell, '#f59e0b', '#fbbf24', u ? 'فون الرٹ' : 'Phone alerts', u ? 'الرٹ آن یا بند کریں' : 'Turn alerts on or off', "closeW();window.Notify&&Notify.open()") +
+        ((window.CE && CE.bip) ? row(I.down, '#12994a', '#2fd08a', u ? 'ایپ انسٹال کریں' : 'Install app', u ? 'ہوم اسکرین پر لگائیں' : 'Add to your home screen', "closeW();CE.install()") : '') +
+        row(I.out, '#e11d48', '#fb7185', u ? 'لاگ آؤٹ' : 'Log out', '', "closeW();logout()", 'ce-danger') +
+        '</div>';
+      sheet(u ? 'سیٹنگز' : 'Settings', who, h, '', '');
+    }
+    function install() { window.openAcct = openSettings; }
+    install();
+    /* agar app.js ne baad mein purana wala wapas rakh diya to dobara laga dete hain */
+    setTimeout(install, 1000); setTimeout(install, 3000); setTimeout(install, 8000);
+
+    /* ---------- 5) customer service: WhatsApp + Email buttons (set by admin) ---------- */
+    var WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>';
+    var MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.6 2L12 12.6 19.4 7H4.6zM4 8.6V17h16V8.6l-8 6-8-6z"/></svg>';
+    var CT = { t: 0, wa: '', em: '' };
+    function loadContacts() {
+      if (Date.now() - CT.t < 300000 || typeof sb === 'undefined') return Promise.resolve();
+      return Promise.resolve(sb.from('settings').select('key,text_value').in('key', ['support_whatsapp', 'support_email']))
+        .then(function (r) {
+          var m = {};
+          ((r && r.data) || []).forEach(function (x) { m[x.key] = (x.text_value || '').trim(); });
+          CT = { t: Date.now(), wa: m.support_whatsapp || '', em: m.support_email || '' };
+        }).catch(function () { });
+    }
+    function waLink(v) {
+      v = (v || '').trim();
+      if (!v) return '';
+      if (/^https:\/\/(wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)\//i.test(v)) return v;
+      var d = v.replace(/[^0-9]/g, '');
+      return d.length >= 7 ? 'https://wa.me/' + d : '';
+    }
+    function mailLink(v) {
+      v = (v || '').trim();
+      return /^[^@\s<>"']+@[^@\s<>"']+\.[^@\s<>"']+$/.test(v) ? 'mailto:' + v : '';
+    }
+    function contactHtml() {
+      var u = isUr(), w = waLink(CT.wa), e = mailLink(CT.em), h = '';
+      if (w) h += '<a class="ce-cbtn ce-wa" href="' + escH(w) + '" target="_blank" rel="noopener">' + WA + '<span>' + (u ? 'واٹس ایپ پر رابطہ کریں' : 'Contact on WhatsApp') + '</span></a>';
+      if (e) h += '<a class="ce-cbtn ce-em" href="' + escH(e) + '">' + MAIL + '<span>' + (u ? 'ای میل پر رابطہ کریں' : 'Contact by Email') + '</span></a>';
+      return h;
+    }
+    function mountContacts() {
+      if (!$('gdp') && !$('hp')) return;
+      loadContacts().then(function () {
+        var html = contactHtml();
+        if (!html) return;
+        var g = $('gdp');
+        if (g && !g.querySelector('.ce-ct')) {
+          var b = g.querySelector('button[onclick*="_openHelpChat"]');
+          if (b && b.parentNode) {
+            var p = b.parentNode, d = document.createElement('div');
+            p.style.display = 'flex'; p.style.flexDirection = 'column'; p.style.gap = '8px';
+            d.className = 'ce-ct'; d.innerHTML = html;
+            p.appendChild(d);
+          }
+        }
+        var h = $('hp');
+        if (h && !h.querySelector('.ce-ct')) {
+          var row = h.querySelector('.sh > .row');
+          if (row) {
+            var d2 = document.createElement('div');
+            d2.className = 'ce-ct ce-ct-top'; d2.innerHTML = html;
+            row.insertAdjacentElement('afterend', d2);
+          }
+        }
+      });
+    }
+    var craf = 0;
+    new MutationObserver(function () {
+      if (craf) return;
+      craf = requestAnimationFrame(function () { craf = 0; try { mountContacts(); } catch (e) { } });
+    }).observe(document.body, { childList: true, subtree: true });
+
+    /* ---------- 6) guide pages after login/register: admin controls them (edit, add, delete, pictures) ---------- */
+    var GPG = { t: 0, v: undefined };
+    function pagesGet() {
+      if (GPG.v !== undefined && Date.now() - GPG.t < 60000) return Promise.resolve(GPG.v);
+      if (typeof sb === 'undefined') return Promise.resolve(null);
+      return Promise.resolve(sb.from('settings').select('text_value').eq('key', 'guide_pages').maybeSingle())
+        .then(function (r) {
+          var v = null, tv = r && r.data && r.data.text_value;
+          if (typeof tv === 'string' && tv.trim()) { try { var a = JSON.parse(tv); if (Array.isArray(a)) v = a; } catch (e) { } }
+          GPG = { t: Date.now(), v: v };
+          return v;
+        }).catch(function () { return GPG.v === undefined ? null : GPG.v; });
+    }
+    function pgPick(p, ur) {
+      var useUr = ur && (p.tu || p.bu);
+      return { t: String((useUr ? (p.tu || p.t) : p.t) || '').trim(), b: String((useUr ? (p.bu || '') : (p.b || '')) || '').trim() };
+    }
+    function pgText(pages, ur) {
+      return pages.map(function (p) { var x = pgPick(p, ur); return (x.t ? '# ' + x.t + '\n' : '') + x.b; })
+        .filter(function (t) { return t.trim(); }).join('\n\n');
+    }
+    function pgImg(v) {
+      v = String(v || '').trim();
+      if (!v) return '';
+      if (/^https:\/\/[^\s"'<>]+$/.test(v)) return v;
+      if (/^[\w][\w.\/-]*$/.test(v) && typeof logoUrl === 'function') return logoUrl(v);
+      return '';
+    }
+    function pgHtml(p) {
+      var x = pgPick(p, isUr()), h = '', im = pgImg(p.img);
+      if (im) h += '<img src="' + escH(im) + '" alt="" style="width:100%;border-radius:16px;display:block;margin-bottom:10px" loading="lazy">';
+      var body = (x.t ? '# ' + x.t + '\n' : '') + x.b;
+      if (body.trim() && typeof guideHtml === 'function') h += guideHtml(body);
+      return h;
+    }
+    function installGuide() {
+      if (window.__ceGuide) return;
+      if (typeof guideGet !== 'function' || typeof guideSlides !== 'function') return;
+      var og = guideGet, os = guideSlides;
+      window.guideGet = async function () {
+        var g = await og(), p = await pagesGet();
+        if (!p) return g; /* admin ne pages set nahi kiye: purana tareeqa */
+        return Object.assign({}, g, { pages: p, mode: 'text', en: pgText(p, false), ur: pgText(p, true) });
+      };
+      window.guideSlides = function (g) {
+        if (g && g.pages) return g.pages.map(pgHtml).filter(function (h) { return h; });
+        return os(g);
+      };
+      window.__ceGuide = 1;
+    }
+    installGuide(); setTimeout(installGuide, 500); setTimeout(installGuide, 2000); setTimeout(installGuide, 6000);
+
+    /* ---------- 7) Terms & Conditions on the login screen ---------- */
+    var TM = { t: 0, en: '', ur: '' };
+    function termsGet() {
+      if (Date.now() - TM.t < 60000 || typeof sb === 'undefined') return Promise.resolve();
+      return Promise.resolve(sb.from('settings').select('key,text_value').in('key', ['terms_text', 'terms_text_ur']))
+        .then(function (r) {
+          var m = {};
+          ((r && r.data) || []).forEach(function (x) { m[x.key] = (x.text_value || '').trim(); });
+          TM = { t: Date.now(), en: m.terms_text || '', ur: m.terms_text_ur || '' };
+        }).catch(function () { });
+    }
+    window.CE_openTerms = function () {
+      termsGet().then(function () {
+        var u = isUr(), d = window.CE_TERMS || {};
+        var txt = u ? (TM.ur || d.ur || TM.en || d.en || '') : (TM.en || d.en || '');
+        if (!txt) return;
+        var body = '<div class="ce-tbody gd">' + (typeof guideHtml === 'function' ? guideHtml(txt) : escH(txt)) + '</div>';
+        if (typeof sheet === 'function') sheet(u ? 'شرائط و ضوابط' : 'Terms & Conditions', '', body, u ? 'بند کریں' : 'Close', 'closeW()');
+      });
+    };
+    function mountTerms() {
+      var pr = $('proof');
+      if (!pr || document.querySelector('.ce-terms')) return;
+      var u = isUr(), signup = (typeof mode !== 'undefined' && mode === 'signup');
+      var line = u
+        ? (signup ? 'اکاؤنٹ بنانے کا مطلب ہے کہ آپ ہماری ' : 'لاگ اِن کرنے کا مطلب ہے کہ آپ ہماری ') + '<a href="#" onclick="CE_openTerms();return false">شرائط و ضوابط</a> سے متفق ہیں۔'
+        : (signup ? 'By creating an account you agree to our ' : 'By logging in you agree to our ') + '<a href="#" onclick="CE_openTerms();return false">Terms &amp; Conditions</a>.';
+      var d = document.createElement('div');
+      d.className = 'ce-terms'; d.innerHTML = line;
+      pr.parentNode.insertBefore(d, pr);
+    }
+    var traf = 0;
+    new MutationObserver(function () {
+      if (traf) return;
+      traf = requestAnimationFrame(function () { traf = 0; try { mountTerms(); } catch (e) { } });
+    }).observe(document.body, { childList: true, subtree: true });
+
+    /* ---------- 4) lucky draw icon: slot machine -> ticket ---------- */
+    function swapIcon(root) {
+      try {
+        var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, hit = [];
+        while ((n = w.nextNode())) if (n.nodeValue.indexOf('\uD83C\uDFB0') !== -1) hit.push(n);
+        hit.forEach(function (t) { t.nodeValue = t.nodeValue.split('\uD83C\uDFB0').join('\uD83C\uDF9F\uFE0F'); });
+      } catch (e) { }
+    }
+    new MutationObserver(function (list) {
+      try {
+        list.forEach(function (m) {
+          m.addedNodes.forEach(function (nd) { if (nd.nodeType === 1) swapIcon(nd); });
+        });
+      } catch (e) { }
+    }).observe(document.body, { childList: true, subtree: true });
+    swapIcon(document.body);
+  } catch (e) { try { console.warn('ui-patch', e); } catch (x) { } }
+})();
+/* Close (X) button in the corner of every bottom sheet */
+(function(){
+  function addX(sh){
+    if(!sh||sh.querySelector(':scope>.xcl')||sh.querySelector('button[aria-label="Close"]'))return;
+    var ov=sh.closest('.ov');if(!ov)return;
+    var b=document.createElement('button');b.type='button';b.className='xcl';b.setAttribute('aria-label','Close');b.textContent='\u2715';
+    b.onclick=function(e){e.stopPropagation();if(ov.parentNode&&ov.parentNode.id==='sheet'&&typeof closeW==='function')closeW();else ov.click()};
+    sh.insertBefore(b,sh.firstChild);
+  }
+  function scan(){document.querySelectorAll('.ov>.sh').forEach(addX)}
+  try{new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var x=document.querySelector('.ov>.sh>.xcl');if(x)x.click()}});
+  scan();
+})();
+;

@@ -1,18 +1,19 @@
 /* CrownEarn service worker: network-first for the app's own files, with an offline fallback.
    Supabase and other sites are never cached, so balances and chat are always live. */
-const V='crownearn-v18',SHELL=['./','index.html','theme.css','themes.js','manifest.json','icon-192.png','logo-mark.svg','offline.html'];
+const V='crownearn-v19',SHELL=['./','index.html','app.js','theme.css','manifest.json','icon-192.png','logo-mark.svg'];
+const OFFLINE='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050a1a"><title>CrownEarn - Offline</title><style>html,body{margin:0;height:100%;background:#050a1a;color:#eaf0ff;font-family:system-ui,sans-serif}body{display:grid;place-items:center;text-align:center;padding:24px}img{width:96px;height:96px;border-radius:24px}h1{font-size:22px;margin:16px 0 6px}p{margin:4px 0;color:#8d9abd;line-height:1.7}button{margin-top:18px;padding:12px 26px;border:0;border-radius:14px;font-size:16px;font-weight:700;background:#f3c969;color:#2a1d00}</style></head><body><div><img src="icon-192.png" alt=""><h1>You are offline</h1><p>Check your internet connection and try again.</p><p dir="rtl">انٹرنیٹ بند ہے۔ کنکشن چیک کر کے دوبارہ کوشش کریں۔</p><button onclick="location.reload()">Retry / دوبارہ کوشش</button></div></body></html>';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);
  if(r.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('admin.html')||u.pathname.endsWith('admin.js'))return;
  e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res})
-  .catch(()=>r.mode==='navigate'?caches.match('offline.html'):caches.match(r).then(m=>m||Response.error())))});
+  .catch(()=>r.mode==='navigate'?new Response(OFFLINE,{headers:{'content-type':'text/html;charset=utf-8'}}):caches.match(r).then(m=>m||Response.error())))});
 
 /* ---- Phone push alerts (app band hone par bhi) ---- */
 self.addEventListener('push',e=>{
  let d={};try{d=e.data?e.data.json():{}}catch(_){d={title:'CrownEarn',body:e.data?e.data.text():''}}
- e.waitUntil(self.registration.showNotification(d.title||'CrownEarn',{body:d.body||'',icon:'icon-192.png',badge:'icon-96.png',tag:d.tag||undefined,data:{url:d.url||'./'}}));
+ e.waitUntil(self.registration.showNotification(d.title||'CrownEarn',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||undefined,data:{url:d.url||'./'}}));
 });
 self.addEventListener('notificationclick',e=>{
  e.notification.close();
