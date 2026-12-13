@@ -631,7 +631,7 @@ let U=null,P=null,D={cfg:{},refs:[]},tab='home',M='JazzCash',T='App install',mod
 const rate=()=>+(D.cfg.pkr_per_point??0.01),rs=p=>Math.round(p*rate()),MINW=()=>{const t=window.CE&&CE.tiers&&CE.tiers.length?CE.tiers.filter(x=>+x.a>0):[];return t.length?Math.min(...t.map(x=>Math.ceil(((+x.a||0)+(+x.f||0))/rate()))):(D.cfg.min_withdraw_points||1000)};
 const ICON={'App install':'📲','Sign up':'📝','Survey':'📋','Other':'⭐'};
 const KIND={daily_bonus:'Daily bonus',task_reward:'Task reward',deposit:'Deposit',withdraw_request:'Withdrawal',withdraw_refund:'Withdrawal refund',task_created:'Task created',task_refund:'Task refund',referral:'Friend commission',referral_bonus:'Friend bonus'};
-const mascotSvg=s=>`<img src="logo-mark.svg?v=13" width="${s}" height="${s}" class="mas" alt="" style="object-fit:contain">`;
+const mascotSvg=s=>`<img src="logo-mark.svg?v=14" width="${s}" height="${s}" class="mas" alt="" style="object-fit:contain">`;
 const mascot=(s,k)=>{const u=window.CE&&CE.logo?CE.logo(k||'main'):'';return u?`<img src="${esc(u)}" width="${s}" height="${s}" class="mas" alt="" style="object-fit:contain;border-radius:22%">`:mascotSvg(s)};
 function toast(m){
  const bad=/error|not enough|invalid|cannot|can't|fail|reject|already|wrong|must|blocked|please enter|please tick|enter a|do not match/i.test(m);
@@ -774,6 +774,7 @@ function guideSlides(g){
  const parts=t.split(/\n(?=# )/).map(x=>x.trim()).filter(Boolean);
  return (parts.length?parts:[t]).map(p=>guideHtml(p));
 }
+function _obOpen(){try{if(sessionStorage.getItem('ce_ob'))return;sessionStorage.setItem('ce_ob','1')}catch(e){}showOnboarding()}
 async function showOnboarding(){
  try{
   const g=await guideGet();const slides=guideSlides(g);if(!slides.length)return;
@@ -827,7 +828,7 @@ async function doAuth(){const em=$('em').value.trim(),pw=$('pw').value;
   if(error){toast(error.message);return}
   if(!data.session){toast('Check your email to confirm, then log in');mode='login';auth();return}U=data.user}
  else{const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error){toast(error.message);return}U=data.user}
- await load();showOnboarding()}
+ await load();try{sessionStorage.setItem('ce_ob','1')}catch(e){}showOnboarding()}
 /* ---------- tasks ---------- */
 const avail=()=>D.tasks.filter(t=>t.status==='live'&&t.owner!==U.id&&t.done_count<t.slots);
 function taskCard(t,k){const s=D.subs.find(x=>x.task_id===t.id&&x.user_id===U.id);
@@ -837,11 +838,11 @@ const openS=id=>sheet('Submit proof','Do the task first, then paste a screenshot
 async function sendS(id){const v=$('pf').value.trim();if(v.length<3){toast('Enter your proof');return}
  if(await rpc('submit_task',{p_task:id,p_proof:v})){closeW();try{window.SFX&&SFX.play('success')}catch(e){}toast('Proof sent. Points arrive after review.')}}
 /* ---------- views ---------- */
-function homeView(){const today=new Date().toISOString().slice(0,10),yest=new Date(Date.now()-864e5).toISOString().slice(0,10);
+function homeView(){const today=new Date(Date.now()+18e6).toISOString().slice(0,10),yest=new Date(Date.now()+18e6-864e5).toISOString().slice(0,10);
  const cl=P.last_claim===today,alive=cl||P.last_claim===yest,n=cl?P.streak:(alive?P.streak+1:1),filled=cl?((n-1)%7+1):((n-1)%7),bonus=n%7===0?200:(D.cfg.daily_bonus||50);
  const left=Math.max(0,MINW()-P.points),pct=Math.min(100,P.points/MINW()*100),av=avail();
  const days=[...Array(7)].map((_,i)=>`<b class="${i<filled?'d':(i===filled&&!cl?'t':'')}">${i<filled?'✔':(i===6?'🎁':i+1)}</b>`).join('');
- return `<div class="top"><div><div class="brand" aria-label="CrownEarn"><i class="lg"><img src="logo-mark.svg?v=13" alt="" width="40" height="43"></i><span class="bn">CrownEarn</span></div><div class="hd">Hello, ${esc(P.name)} 👋</div><div class="mute">How much will you earn today?</div></div><span class="chip">🪙 ${P.points}</span></div>
+ return `<div class="top"><div><div class="brand" aria-label="CrownEarn"><i class="lg"><img src="logo-mark.svg?v=14" alt="" width="40" height="43"></i><span class="bn">CrownEarn</span></div><div class="hd">Hello, ${esc(P.name)} 👋</div><div class="mute">How much will you earn today?</div></div><span class="chip">🪙 ${P.points}</span></div>
 <div class="hero"><div class="hr"><div><small>Your earnings</small><div class="big"><span style="font-size:20px">PKR </span><span id="cnt">0</span></div></div>${mascot(92)}</div><div class="pb"><i style="width:${pct}%"></i></div><div class="bub">${left>0?`CrownEarn says: Great job! Only ${left} points left to withdraw 💪`:'CrownEarn says: Wow! You can withdraw now 🎉'}</div></div>
 <div class="card"><div class="row"><b>Daily bonus 🎁</b><span class="tag">${alive?P.streak:0}-day streak 🔥</span></div><div class="days">${days}</div><button class="${cl?'o':'g'} w" ${cl?'disabled':''} onclick="claim()">${cl?'Come back tomorrow':'Claim daily bonus +'+bonus}</button></div>
 <div class="qa"><button onclick="go('wallet')"><span class="ib"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>Withdraw</button><button onclick="go('refer')"><span class="ib"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14c2 .8 3 2.8 3 6"/></svg></span>Referral</button><button onclick="window.LuckyDraw&&LuckyDraw.open()"><span class="ib"><svg viewBox="0 0 24 24"><path d="M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9c-3 0-4-4-1-4 2 0 1 4 1 4zm0 0c3 0 4-4 1-4-2 0-1 4-1 4z"/></svg></span>Lucky Draw</button></div>
@@ -888,7 +889,7 @@ const tabs=[['home','🏠','Home'],['tasks','📋','Tasks'],['create','➕','Add
 function draw(){if(!P)return;$('app').innerHTML={home:homeView,tasks:tasksView,create:createView,wallet:walletView}[tab]();
  const c=$('cnt');if(c)countTo(c,rs(P.points));
  $('nav').innerHTML='<div>'+tabs.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('')+'</div>'}
-(async()=>{try{const{data}=await Promise.race([sb.auth.getSession(),new Promise((_,r)=>setTimeout(()=>r(new Error('Timed out reaching the database. Check your internet.')),10000))]);if(data.session){U=data.session.user;await applyRef();await load()}else auth()}
+(async()=>{try{const{data}=await Promise.race([sb.auth.getSession(),new Promise((_,r)=>setTimeout(()=>r(new Error('Timed out reaching the database. Check your internet.')),10000))]);if(data.session){U=data.session.user;await applyRef();await load();_obOpen()}else auth()}
 catch(e){$('app').innerHTML=`<div class="card">Cannot reach the database.<div class="mute">${esc(e.message)}</div></div>`}})();
 
 /* ===== app3 ===== */
@@ -1018,7 +1019,40 @@ ${ws.some(w=>w.me)?'<div class="sum">🎉 Congratulations! You won a lucky draw.
 <div class="sec">Open draws</div>${ds.map(card).join('')||'<div class="card mute">No draws right now. Check back soon!</div>'}
 <div class="sec">Past winners</div>${ws.map(wn).join('')||'<div class="card mute">No winners yet.</div>'}
 <div class="sum" style="margin-top:14px"><b>How it works</b><div class="mute">Tap Join. When entries close, the winner is chosen and the prize points are added to their account.</div></div>`}
-async function loadB(silent){try{const{data,error}=await sb.rpc('draw_board');if(error)throw error;B=data||{draws:[],winners:[]};inject(true);paint()}catch(e){if(!silent)toast(e.message||'Error')}}
+/* --- winner celebration: shown once when the site is opened after winning --- */
+(function(){const st=document.createElement('style');st.textContent=`#cewin{position:fixed;inset:0;z-index:97;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 35%,rgba(48,34,0,.93),rgba(2,6,20,.97));overflow:hidden;animation:cwIn .5s ease}
+#cewin .rays{position:absolute;width:140vmax;height:140vmax;left:50%;top:38%;margin:-70vmax 0 0 -70vmax;background:repeating-conic-gradient(rgba(255,200,60,.17) 0 8deg,transparent 8deg 20deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 55%);mask-image:radial-gradient(circle,#000 0,transparent 55%);animation:cwSpin 26s linear infinite;pointer-events:none}
+#cewin .box{position:relative;text-align:center;max-width:340px;width:100%;padding:26px 20px 22px;border-radius:28px;border:1.5px solid #f3c969;background:linear-gradient(160deg,rgba(20,32,76,.96),rgba(6,12,36,.98));box-shadow:0 0 60px rgba(243,201,105,.35),0 22px 50px rgba(0,0,0,.6);animation:cwPop .7s cubic-bezier(.2,1.4,.4,1)}
+#cewin img.cl{width:92px;height:auto;animation:cwBob 2.2s ease-in-out infinite;filter:drop-shadow(0 0 22px rgba(255,200,60,.85))}
+#cewin .vip{display:inline-block;margin-top:6px;padding:3px 14px;border-radius:99px;font:800 12px/1.6 system-ui,sans-serif;letter-spacing:2px;color:#4a3200;background:linear-gradient(135deg,#ffe9ad,#f3c969)}
+#cewin h2{margin:10px 0 4px;font-size:29px;font-weight:900;background:linear-gradient(90deg,#ffe9ad,#f3c969,#fff3c4,#f3c969);-webkit-background-clip:text;background-clip:text;color:transparent}
+#cewin .nm{font-weight:800;font-size:17px;color:#eaf0ff;overflow-wrap:anywhere}
+#cewin .pz{margin:14px 0 6px;padding:12px;border-radius:16px;background:rgba(243,201,105,.12);border:1px dashed rgba(243,201,105,.6);color:#ffe9a6;font-weight:800;font-size:18px;overflow-wrap:anywhere}
+#cewin .sb{color:#9fb0d8;font-size:13px;line-height:1.7;margin:6px 0 14px}
+#cewin button{width:100%;border:0;border-radius:14px;padding:13px 0;font:800 16px inherit;cursor:pointer;color:#4a3200;background:linear-gradient(135deg,#ffe9ad,#f3c969)}
+@keyframes cwIn{from{opacity:0}to{opacity:1}}@keyframes cwPop{from{opacity:0;transform:scale(.6) translateY(30px)}to{opacity:1;transform:none}}
+@keyframes cwBob{0%,100%{transform:translateY(2px) scale(1)}50%{transform:translateY(-7px) scale(1.06)}}@keyframes cwSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#cewin,#cewin .box,#cewin img.cl,#cewin .rays{animation:none}}`;document.head.appendChild(st)})();
+function seenWin(id){try{return(localStorage.getItem('ceWon')||'').split(',').includes(String(id))}catch(e){return false}}
+function markWin(id){try{const a=(localStorage.getItem('ceWon')||'').split(',').filter(Boolean);a.push(String(id));localStorage.setItem('ceWon',a.slice(-30).join(','))}catch(e){}}
+function checkWin(tries){
+ if(!ready()||document.getElementById('cewin'))return;
+ const w=((B&&B.winners)||[]).find(x=>x.me&&!seenWin(x.id)&&(!x.drawn_at||Date.now()-new Date(x.drawn_at)<12096e5));
+ if(!w)return;
+ if(document.getElementById('vob')){if((tries||0)<30)setTimeout(()=>checkWin((tries||0)+1),2000);return}
+ markWin(w.id);
+ const it=IT(w),nm=esc(it?it.n:String(w.title).split('|')[0].trim()),pts=+w.prize_points||0;
+ const prize=pts>0?'🏆 +'+pts+' '+L('points','پوائنٹس'):'🎁 '+nm;
+ const sub=pts>0?L('Your prize points have been added to your account.','آپ کے انعام کے پوائنٹس آپ کے اکاؤنٹ میں شامل ہو چکے ہیں۔'):L('Please contact Customer Service in Help to receive your prize.','انعام وصول کرنے کے لیے ہیلپ میں کسٹمر سروس سے رابطہ کریں۔');
+ const o=document.createElement('div');o.id='cewin';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.innerHTML='<div class="rays"></div><div class="box"><img class="cl" src="logo-mark.svg?v=14" alt=""><div><span class="vip">VIP WINNER</span></div><h2>'+L('Congratulations!','مبارک ہو!')+'</h2><div class="nm">'+esc((P&&P.name)||'')+'</div><div class="mute" style="margin-top:6px">'+L('You won the Lucky Draw','آپ لکی ڈرا جیت گئے ہیں')+(pts>0?' · '+nm:'')+'</div>'+(it&&it.img?'<img src="'+esc(it.img)+'" alt="" onerror="this.style.display=\'none\'" style="width:100%;max-height:170px;object-fit:cover;border-radius:14px;margin-top:12px;border:2px solid #f3c969">':'')+'<div class="pz">'+prize+'</div><div class="sb">'+sub+'</div><button id="cewinx">'+L('Awesome! 🎉','شکریہ! 🎉')+'</button></div>';
+ document.body.appendChild(o);
+ try{window.SFX?SFX.play('join'):(navigator.vibrate&&navigator.vibrate([30,60,30]))}catch(e){}
+ try{boom();setTimeout(boom,800);setTimeout(boom,1700)}catch(e){}
+ const x=document.getElementById('cewinx');if(x)x.onclick=()=>o.remove();
+ try{if(typeof load==='function')load()}catch(e){}
+}
+async function loadB(silent){try{const{data,error}=await sb.rpc('draw_board');if(error)throw error;B=data||{draws:[],winners:[]};inject(true);paint();try{checkWin()}catch(e){}}catch(e){if(!silent)toast(e.message||'Error')}}
 function open(){if(document.getElementById('ld'))return;const d=document.createElement('div');d.id='ld';d.className='ov';d.style.zIndex=40;d.onclick=e=>{if(e.target===d)close()};d.innerHTML='<div class="sh" id="ldb" style="padding:14px"></div>';document.body.appendChild(d);paint();loadB()}
 function close(){const d=document.getElementById('ld');if(d)d.remove()}
 async function join(id){const d=((B&&B.draws)||[]).find(x=>x.id===id);if(!d)return;
@@ -1177,6 +1211,7 @@ task_live:{en:d=>['Your task is live ⭐',`"${d.title}" was approved and is now 
 task_no:{en:d=>['Task rejected ❌',`"${d.title}" was not approved. PKR ${d.amt} was returned to your task credit.`],ur:d=>['ٹاسک رد ❌',`"${d.title}" منظور نہیں ہوا۔ ${d.amt} روپے آپ کے ٹاسک کریڈٹ میں واپس آ گئے۔`]},
 blocked:{en:()=>['Account blocked 🚫','Please contact Customer Service.'],ur:()=>['اکاؤنٹ بلاک 🚫','براہ کرم کسٹمر سروس سے رابطہ کریں۔']},
 unblocked:{en:()=>['Account unblocked ✅','You can use the app again.'],ur:()=>['اکاؤنٹ بحال ✅','اب آپ ایپ دوبارہ استعمال کر سکتے ہیں۔']},
+draw_win:{en:d=>['You won the Lucky Draw! 🏆',d.pts>0?`"${d.title}": +${d.pts} points were added to your account.`:`"${d.title}": please contact Customer Service to receive your prize.`],ur:d=>['آپ لکی ڈرا جیت گئے! 🏆',d.pts>0?`"${d.title}": ${d.pts} پوائنٹس آپ کے اکاؤنٹ میں شامل ہو گئے۔`:`"${d.title}": انعام وصول کرنے کے لیے کسٹمر سروس سے رابطہ کریں۔`]},
 announcement:{en:d=>['Announcement 📢',d.text],ur:d=>['اعلان 📢',d.text]}};
 const fmt=n=>{const t=TPL[n.kind];return t?t[lg()](n.data||{}):['Notification','']};
 const ready=()=>typeof P!=='undefined'&&P&&typeof sb!=='undefined';
@@ -1289,7 +1324,7 @@ function panel(k,items,empty,on){
  return `<div id="tp_${k}" ${on?'':'hidden'}>${items.slice(0,FIRST).map(h=>`<div>${h}</div>`).join('')||emptyCard(ic,empty)}${items.length>FIRST?`<button class="o w tdm" onclick="Tidy.viewAll('${k}')">${L('View all','سب دیکھیں')} (${items.length})</button>`:''}</div>`}
 const ACCT_BTNS=()=>`<button class="actt acc" onclick="openChangePw()"><span class="acti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><b>${L('Change password','پاس ورڈ بدلیں')}</b></button><button class="actt acc out" onclick="logout()"><span class="acti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span><b>${L('Log out','لاگ آؤٹ')}</b></button>`;
 function wallet(){
- const can=P.points>=MINW(),pct=Math.min(100,P.points/MINW()*100),done=D.subs.filter(s=>s.user_id===U.id&&s.status==='approved').length,today=new Date().toISOString().slice(0,10),yest=new Date(Date.now()-864e5).toISOString().slice(0,10),alive=P.last_claim===today||P.last_claim===yest,st=alive?P.streak:0,lv=1+Math.floor((done*100+st*20)/200);
+ const can=P.points>=MINW(),pct=Math.min(100,P.points/MINW()*100),done=D.subs.filter(s=>s.user_id===U.id&&s.status==='approved').length,today=new Date(Date.now()+18e6).toISOString().slice(0,10),yest=new Date(Date.now()+18e6-864e5).toISOString().slice(0,10),alive=P.last_claim===today||P.last_claim===yest,st=alive?P.streak:0,lv=1+Math.floor((done*100+st*20)/200);
  const wd=D.wds.map(x=>row('Withdraw',x)),dp=D.deps.map(x=>row('Deposit',x)),rc=D.wds.filter(w=>w.status==='paid').map(rcpt),tx=D.led.map(led);
  const T=[['wd','📤','Withdrawals',wd,'No withdrawals yet.'],['dp','📥','Deposits',dp,'No deposits yet.'],['rc','✅','Receipts',rc,'No receipts yet.'],['tx','📒','History',tx,'No transactions yet.']];
  const cur=(window.__wt&&T.some(t=>t[0]===window.__wt))?window.__wt:(wd.length?'wd':rc.length?'rc':dp.length?'dp':'tx');
