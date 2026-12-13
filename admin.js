@@ -459,6 +459,7 @@ const NUM={pkr_per_point:'PKR per point (0.01 means PKR 10 per 1000 pts)',fee_pe
 const nm=id=>esc(D.name[id]||'User');
 const B=(c,t,fn)=>`<button class="${c}" onclick="${fn}">${t}</button>`;
 const empty='<div class="mute">Nothing pending</div>';
+var OWNER_RPC=/^(admin_adjust|admin_reset_all|admin_add_task|admin_create_draw|admin_cancel_draw|admin_clear_chat|admin_set_public|cleanup_old|set_(?!task_info$)[a-z_]+|staff_[a-z_]+)$/;
 const RBUSY={};
 const RCONF={
  review_deposit:a=>a.p_ok?['Approve this deposit?','Task credit will be added to the user.','Approve',false]:['Reject this deposit?','The user will not receive any credit.','Reject',true],
@@ -468,6 +469,8 @@ const RCONF={
  admin_close_draw:()=>['Close entries?','No one can join this draw after this.','Close entries',true]
 };
 async function rpc(n,a,msg){const k=n+JSON.stringify(a||{});if(RBUSY[k])return;
+ if(window.ROLE==='viewer'){toast('View only: this role cannot change anything');return}
+ if(window.ROLE==='manager'&&OWNER_RPC.test(n)){toast('Only the owner can do this');return}
  const c=RCONF[n]&&RCONF[n](a||{});if(c&&!await uiConfirm(c[0],c[1],c[2],c[3]))return;
  if(RBUSY[k])return;RBUSY[k]=1;
  try{const{error}=await sb.rpc(n,a);if(error){toast(error.message);return}toast(msg||'Done');await load()}finally{delete RBUSY[k]}}
@@ -512,8 +515,9 @@ function draw(){$('app').innerHTML={inbox,tasks:tasksV,users:usersV,msgs:msgsV,s
  sb=supabase.createClient(SB_URL,SB_KEY);
  const{data:{session}}=await sb.auth.getSession();
  if(!session){$('app').innerHTML='<div class="card"><b>Please log in first.</b><p class="mute">Open the main app, log in with your admin account, then come back here.</p><a class="b" href="index.html">Open the app</a></div>';return}
- const{data:me}=await sb.from('profiles').select('is_admin').eq('id',session.user.id).single();
- if(!me||!me.is_admin){$('app').innerHTML='<div class="card"><b>Admins only.</b><p class="mute">This account is not an admin yet.</p></div>';return}
+ let role=null;{const rr=await sb.rpc('staff_role');if(!rr.error)role=rr.data||null;else{const{data:me}=await sb.from('profiles').select('is_admin').eq('id',session.user.id).single();role=(me&&me.is_admin)?'owner':null}}
+ if(!role){$('app').innerHTML='<div class="card"><b>Team members only.</b><p class="mute">This account is not an admin, manager or viewer. If the owner invited you, open the main app with this Gmail and press Accept first.</p><a class="b" href="index.html">Open the app</a></div>';return}
+ window.ROLE=role;document.body.classList.add('role-'+role);
  await load()}catch(e){$('app').innerHTML=`<div class="card">${esc(e.message)}</div>`}})();
 
 /* ===== chat ===== */
@@ -652,7 +656,7 @@ async function blk(u,b){if(!await uiConfirm(b?'Block this user?':'Unblock this u
 async function rejW(id){const r=prompt('Reason for rejecting this proof (the user will see it):');if(r===null)return;await rpc('review_submission',{p_id:id,p_ok:false,p_reason:r.trim()||null},'Rejected')}
 function statsHtml(){const r=+((D.st.find(x=>x.key==='pkr_per_point')||{}).value||0.01),s=ST||{},owed=Math.round((s.points||0)*r),sur=Math.round((s.dep_total||0)-(s.paid_total||0)-(s.credit||0)-owed);
  return `<div class="card"><b>Dashboard</b><div class="mute">Users: <b>${s.users||0}</b> (blocked ${s.blocked||0}) · Approved tasks (24h): <b>${s.done_today||0}</b></div><div class="mute">Deposited: <b>PKR ${s.dep_total||0}</b> · Paid out: <b>PKR ${s.paid_total||0}</b></div><div class="mute">Owed to users: points <b>PKR ${owed}</b> + task credit <b>PKR ${Math.round(s.credit||0)}</b></div><div class="mute">Waiting: deposits PKR ${s.pend_dep||0} · withdrawals PKR ${s.pend_wd||0}</div><div style="margin-top:6px;font-weight:700;color:${sur<0?'var(--bad)':'var(--ok)'}">Balance after paying everyone: PKR ${sur}${sur<0?' (more is owed than deposited)':''}</div></div>`}
-const _inbox=inbox;inbox=function(){return _inbox()+statsHtml()};
+const _inbox=inbox;inbox=function(){return statsHtml()+_inbox()};
 function payCards(){return [['jazz','JazzCash'],['easy','Easypaisa']].map(([k,t])=>`<div class="card"><b>${t} account (shown to users when they deposit)</b><label>Number</label><input id="s_${k}n" inputmode="numeric" maxlength="11" value="${esc(sv('pay_'+k+'_number').text_value||'')}" placeholder="03XXXXXXXXX"><label>Account name</label><input id="s_${k}m" maxlength="60" value="${esc(sv('pay_'+k+'_name').text_value||'')}" placeholder="Name on your ${t} account"><div style="margin-top:8px">${B('ok','Save',`savePay2('${k}')`)}</div></div>`).join('')}
 async function savePay2(k){const n=$('s_'+k+'n').value.trim(),m=$('s_'+k+'m').value.trim();for(const[key,val]of[['pay_'+k+'_number',n],['pay_'+k+'_name',m]]){const{error}=await sb.rpc('set_text_setting',{p_key:key,p_text:val});if(error){toast(error.message);return}}toast('Saved');await load()}
 function announceCard(){return `<div class="card"><label style="margin-top:0">Announcement shown on every user's Home (leave empty to hide)</label><input id="s_an" maxlength="1000" value="${esc(sv('announcement').text_value||'')}" placeholder="e.g. New tasks added today!"><div style="margin-top:8px">${B('ok','Save','saveAnn()')}</div></div>`}
@@ -1292,7 +1296,6 @@ async function rstStart(){
  }finally{window.RSTBUSY=0}}
 {const _dR=draw;draw=function(){const mine=tab==='reset';if(mine)tab='inbox';_dR.apply(this,arguments);
   if(mine){tab='reset';$('app').innerHTML=resetV();const n=$('nav');if(n)n.querySelectorAll('button.on').forEach(b=>b.classList.remove('on'));rstCounts()}}}
-{const h=document.querySelector('.ah');if(h&&!document.getElementById('rsb')){h.insertAdjacentHTML('beforeend','<button id="rsb" class="no" aria-label="Website reset page" style="padding:6px 12px;font-size:13px" onclick="tab=\'reset\';draw();scrollTo(0,0)">⚠ Reset</button>')}}
 
 /* ===== admin v22: help (i): Urdu usage for EVERY button, only while the (i) switch is on ===== */
 Object.assign(CE_HELP,{
@@ -1316,14 +1319,14 @@ Object.assign(CE_HELP,{
  'hide':'اس حصے کو بند کریں یا چھپائیں۔'
 });
 {const k=Object.keys(CE_HELP).sort((a,b)=>b.length-a.length);CE_HELP_KEYS.length=0;k.forEach(x=>CE_HELP_KEYS.push(x))}
-const CE_TABHELP={inbox:'ان باکس: یہاں ڈپازٹ، ودڈرا، ٹاسک اور ثبوت منظوری کے لیے آتے ہیں۔ سب سے نیچے ویب سائٹ کا حساب (ڈیش بورڈ) ہے۔',
+const CE_TABHELP={inbox:'ان باکس: یہاں ڈپازٹ، ودڈرا، ٹاسک اور ثبوت منظوری کے لیے آتے ہیں۔ سب سے اوپر ویب سائٹ کا حساب (ڈیش بورڈ) ہے۔',
  tasks:'ٹاسک: نیا ٹاسک شائع کریں اور پرانے ٹاسک بند کریں۔',users:'یوزرز: صارف ڈھونڈیں، ان کا حساب دیکھیں، پوائنٹس جمع یا کم کریں، بلاک کریں۔',
  msgs:'میسجز: صارفین کے ساتھ چیٹ۔',settings:'سیٹنگز: پوائنٹ کی قیمت، ودڈرا، لوگو، ڈیزائن، ہدایات اور دوسرے اختیارات۔',
  draws:'ڈرا: لکی ڈرا بنائیں، شرکاء دیکھیں اور فاتح چنیں۔',reset:'ری سیٹ: پوری ویب سائٹ شروع سے کرنے کا خطرناک صفحہ۔ احتیاط کریں۔'};
 {const _h=ceHelp;ceHelp=function(){_h.apply(this,arguments);try{const on=localStorage.getItem('adm_help')==='1',old=document.querySelector('.uh.ban');
   if(!on){if(old)old.remove();return}
   const app=document.getElementById('app');if(!app)return;
-  const t=(CE_TABHELP[tab]||'')+' نیچے کی پٹی کے بٹن: ان باکس، ٹاسک، یوزرز، میسجز، سیٹنگز، ڈرا۔ اوپر ⚠ Reset بٹن ویب سائٹ ری سیٹ کے الگ صفحے پر لے جاتا ہے۔ ہر بٹن کے نیچے اس کا استعمال اردو میں لکھا ہے۔ ℹ️ دوبارہ دبائیں تو اردو ہٹ جائے گی۔';
+  const t=(CE_TABHELP[tab]||'')+' نیچے کی پٹی کے بٹن: ان باکس، ٹاسک، یوزرز، میسجز، سیٹنگز، ڈرا۔ ویب سائٹ ری سیٹ کا بٹن سیٹنگز کے سب سے نیچے ہے۔ ہر بٹن کے نیچے اس کا استعمال اردو میں لکھا ہے۔ ℹ️ دوبارہ دبائیں تو اردو ہٹ جائے گی۔';
   if(old){if(old.textContent!==t)old.textContent=t;return}
   const d=document.createElement('div');d.className='uh ban';d.dir='rtl';d.textContent=t;d.style.cssText='background:var(--soft);border-radius:14px;padding:10px 12px;margin:8px 0';app.insertBefore(d,app.firstChild)}catch(e){}}}
 {const hb=document.getElementById('uhb');if(hb){hb.setAttribute('aria-label','Help');hb.title='Help'}ceHelpBtn()}
@@ -1354,3 +1357,61 @@ const CE_TABHELP={inbox:'ان باکس: یہاں ڈپازٹ، ودڈرا، ٹا�
  try{new MutationObserver(function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;try{scan()}catch(e){}})}).observe(document.body||document.documentElement,{childList:true,subtree:true})}catch(e){}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
 })();
+
+/* ===== Team: owner / manager / viewer (YouTube-style roles) ===== */
+var TEAM=null,TEAMDRAFT={email:'',role:'manager'};
+function teamLoad(){return sb.rpc('staff_list').then(r=>{if(r.error){TEAM={staff:[],invites:[],err:r.error.message}}else TEAM=r.data||{staff:[],invites:[]};teamPaint()})}
+function teamPaint(){const c=document.getElementById('teamc');if(!c)return;const d=teamDraftRead();c.innerHTML=teamHtml();const e=document.getElementById('tm_email'),r=document.getElementById('tm_role');if(e)e.value=d.email;if(r)r.value=d.role;if(typeof ceHelp==='function')ceHelp()}
+function teamDraftRead(){const e=document.getElementById('tm_email'),r=document.getElementById('tm_role');if(e)TEAMDRAFT.email=e.value;if(r)TEAMDRAFT.role=r.value;return TEAMDRAFT}
+function teamHtml(){
+ const t=TEAM,mem=(t&&t.staff)||[],all=(t&&t.invites)||[],pend=all.filter(i=>i.status==='pending'),dec=all.filter(i=>i.status==='declined');
+ let h='<b>👥 Team</b><div class="mute" style="margin:4px 0 10px">Invite a Gmail as Manager or Viewer. The person sees Accept or Decline inside the app when they log in with that Gmail.</div>';
+ h+='<div class="mute" style="margin-bottom:10px"><b>Manager:</b> approves deposits, withdrawals and proofs, replies to chats, blocks users, closes tasks. <b>Viewer:</b> only looks, changes nothing. Settings, points, new tasks, draws and reset stay with you.</div>';
+ if(!t)h+='<div class="mute">Loading…</div>';
+ else if(t.err)h+='<div class="mute">Team could not load: '+esc(t.err)+'. Run the latest security_fixes.sql in Supabase first.</div>';
+ else{
+  h+=mem.map(m=>`<div class="row" style="margin-top:8px"><div><b>${esc(m.name||'')}</b> <span class="tag">${esc(m.role)}</span><div class="mute">${esc(m.email||'')}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${m.role==='manager'?B('o','Make viewer',`teamRole('${m.id}','viewer')`):B('o','Make manager',`teamRole('${m.id}','manager')`)}${B('no','Remove member',`teamRemove('${m.id}')`)}</div></div>`).join('');
+  h+=pend.map(i=>`<div class="row" style="margin-top:8px"><div><b>${esc(i.email)}</b> <span class="tag">${esc(i.role)}</span><div class="mute">Waiting for Accept</div></div>${B('no','Revoke',`teamRevoke(${+i.id})`)}</div>`).join('');
+  h+=dec.slice(0,3).map(i=>`<div class="row mute" style="margin-top:8px"><span>${esc(i.email)} declined (${esc(i.role)})</span></div>`).join('');
+  if(!mem.length&&!pend.length)h+='<div class="mute" style="margin-top:6px">No team members yet.</div>'}
+ h+='<label>Gmail to invite</label><input id="tm_email" type="email" inputmode="email" autocomplete="off" placeholder="name@gmail.com" oninput="teamDraftRead()"><label>Role</label><select id="tm_role" onchange="teamDraftRead()"><option value="manager">Manager</option><option value="viewer">Viewer (view only)</option></select><div style="margin-top:10px">'+B('ok','Send invite','teamInvite()')+'</div>';
+ return h}
+function teamCard(){const app=document.getElementById('app');if(!app||document.getElementById('teamc'))return;const c=document.createElement('div');c.className='card';c.id='teamc';c.innerHTML=teamHtml();const h=app.querySelector('h1');if(h)h.insertAdjacentElement('afterend',c);else app.insertBefore(c,app.firstChild);
+ const e=document.getElementById('tm_email'),r=document.getElementById('tm_role');if(e)e.value=TEAMDRAFT.email;if(r)r.value=TEAMDRAFT.role;if(!TEAM)teamLoad()}
+async function teamInvite(){const d=teamDraftRead(),em=(d.email||'').trim().toLowerCase();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Enter a valid Gmail');return}
+ if(!await uiConfirm('Send this invite?',em+'\nRole: '+(d.role==='manager'?'Manager':'Viewer (view only)')+'\n\nThe person must log in to the app with this exact Gmail and press Accept.','Send invite'))return;
+ const k='staff_invite'+em;if(RBUSY[k])return;RBUSY[k]=1;
+ try{const{error}=await sb.rpc('staff_invite',{p_email:em,p_role:d.role});if(error){toast(error.message);return}TEAMDRAFT.email='';toast('Invite sent');await teamLoad()}finally{delete RBUSY[k]}}
+async function teamRole(id,role){if(!await uiConfirm('Change role?','New role: '+(role==='manager'?'Manager':'Viewer (view only)'),'Change'))return;
+ const{error}=await sb.rpc('staff_set_role',{p_user:id,p_role:role});if(error){toast(error.message);return}toast('Role changed');await teamLoad()}
+async function teamRemove(id){if(!await uiConfirm('Remove from team?','This person loses all access to the admin panel at once.','Remove',true))return;
+ const{error}=await sb.rpc('staff_remove',{p_user:id});if(error){toast(error.message);return}toast('Removed');await teamLoad()}
+async function teamRevoke(id){if(!await uiConfirm('Cancel this invite?','The person will no longer see it.','Cancel invite',true))return;
+ const{error}=await sb.rpc('staff_revoke',{p_id:id});if(error){toast(error.message);return}toast('Invite cancelled');await teamLoad()}
+function teamUI(){
+ const r=window.ROLE;if(!r)return;const app=document.getElementById('app');if(!app)return;
+ if(r!=='owner'){
+  const nav=document.getElementById('nav');if(nav)nav.querySelectorAll('button').forEach(b=>{if(/tab='(settings|reset)'/.test(b.getAttribute('onclick')||''))b.remove()});
+  const rs=document.getElementById('rsb');if(rs)rs.remove();
+  ['tt','dt','adj_p'].forEach(id=>{const e=document.getElementById(id),c=e&&e.closest('.card');if(c)c.remove()});
+  app.querySelectorAll('button').forEach(b=>{if(/clearChat|cancelDraw/.test(b.getAttribute('onclick')||''))b.remove()});
+  const sub=document.querySelector('.ah .as');if(sub&&!sub.dataset.rl){sub.dataset.rl=1;sub.textContent='Control room · '+(r==='manager'?'Manager':'Viewer')}
+  const h=document.querySelector('.ah');if(h&&!document.getElementById('lgo'))h.insertAdjacentHTML('beforeend','<button id="lgo" class="o" aria-label="Log out" style="padding:6px 12px;font-size:13px" onclick="sb.auth.signOut().then(()=>location.href=\'index.html\')">Log out</button>');
+  if(r==='viewer'&&!document.getElementById('vwb'))app.insertAdjacentHTML('afterbegin','<div id="vwb" class="card" style="padding:10px 12px;margin:0 0 10px"><b>👁 View only</b><div class="mute">You can look at everything here but cannot change anything.</div></div>')}
+ else if(tab==='settings'){teamCard();if(!document.getElementById('rstz'))app.insertAdjacentHTML('beforeend','<div class="card" id="rstz" style="border-color:var(--bad)"><b>⚠ Danger zone</b><div class="mute" style="margin:4px 0 10px">Wipe every user and all their data and start the website from zero. Only your owner account and your settings stay.</div><button class="no" onclick="tab=\'reset\';draw();scrollTo(0,0)">⚠ Reset the whole website</button></div>')}}
+{const _dT=draw;draw=function(){const r=window.ROLE;if(r&&r!=='owner'&&(tab==='settings'||tab==='reset'))tab='inbox';_dT.apply(this,arguments);try{teamUI()}catch(e){}}}
+/* viewer: any button that would change something just says "view only" (the server refuses too) */
+document.addEventListener('click',function(e){if(window.ROLE!=='viewer')return;const b=e.target&&e.target.closest&&e.target.closest('#app button,#app a.b');if(!b)return;const o=b.getAttribute('onclick')||'';
+ if(/rpc\(|payDlg|blk\(|pub|save|clearChat|ce(Save|Set|Up|Gp|Add|Reset)|cleanNow|createDraw|closeDraw|cancelDraw|pickW|rstStart|applyAdj|setAdj|Chat\.(send|act|pick)|review|team[A-Z]|markPaid|hide|show/.test(o)&&!/showEntries|openU|openT/.test(o)){e.preventDefault();e.stopImmediatePropagation();toast('View only: this role cannot change anything')}},true);
+{const st=document.createElement('style');st.textContent='body.role-viewer #chb{display:none!important}';document.head.appendChild(st)}
+
+Object.assign(CE_HELP,{
+ 'send invite':'اس جی میل کو دعوت بھیجیں۔ وہ شخص ایپ میں اسی جی میل سے لاگ اِن کرے گا تو اسے قبول یا رد کرنے کا آپشن ملے گا۔',
+ 'make viewer':'اس ممبر کو صرف دیکھنے والا بنا دیں۔ وہ کچھ بدل نہیں سکے گا۔',
+ 'make manager':'اس ممبر کو مینیجر بنا دیں۔ وہ ڈپازٹ، ودڈرا اور ثبوت منظور کر سکے گا اور چیٹ کا جواب دے سکے گا۔',
+ 'remove member':'اس ممبر کی ایڈمن پینل تک رسائی فوراً ختم کر دیں۔',
+ 'revoke':'بھیجی ہوئی دعوت واپس لے لیں۔',
+ 'log out':'اس اکاؤنٹ سے باہر نکلیں۔'});
+['send invite','make viewer','make manager','remove member','revoke','log out'].forEach(k=>{if(CE_HELP_KEYS.indexOf(k)<0)CE_HELP_KEYS.push(k)});CE_HELP_KEYS.sort((a,b)=>b.length-a.length);
+CE_TABHELP.settings+=' ٹیم: یہاں سے جی میل پر مینیجر یا ویور کی دعوت بھیجیں۔';

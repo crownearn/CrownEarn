@@ -1294,12 +1294,12 @@ function wallet(){
  return `<div class="card gr" style="margin-top:4px">${mascot(64)}<div style="flex:1"><div class="hd" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${esc(P.name)} <span class="mute" style="font-size:13px;font-weight:600">Level ${lv}</span> ${tierBadge(lv)}</div><div class="mute">${done} tasks done · ${D.wds.length} withdrawals</div></div></div>
 <div class="wc" style="margin-top:14px"><small>My earnings (withdrawable)</small><div class="big"><span style="font-size:20px">PKR </span><span id="cnt">0</span></div><small>${P.points} pts · ${Math.round(1/rate())} pts = PKR 1</small>${(()=>{const pp=D.subs.filter(x=>x.user_id===U.id&&x.status==='pending').reduce((a,x)=>{const tk=D.tasks.find(y=>y.id===x.task_id);return a+(tk?tk.reward_points:0)},0);return (pp?`<small style="display:block;margin-top:4px">⏳ ${L('Under review','جانچ جاری')}: +${pp} pts (PKR ${rs(pp)})</small>`:'')+(CE.eta?`<small style="display:block;margin-top:2px">⏱ ${esc(CE.eta)}</small>`:'')})()}<div class="pb"><i style="width:${pct}%"></i></div><button class="g w" style="margin-top:12px" ${can?'':'disabled'} onclick="openW()">Withdraw</button>${can?'':`<div style="font-size:13px;margin-top:6px;text-align:center">Earn ${MINW()-P.points} more points to withdraw</div>`}</div>
 <div class="mc"><small>Task credit (deposit)</small><div class="big"><span style="font-size:20px">PKR </span>${P.credit_pkr}</div><small>Use it to give tasks to others</small><div class="two" style="margin-top:12px"><button class="g" onclick="openD()">Deposit</button><button class="o" onclick="go('create')">Add task</button></div></div>
-<div class="sec">${L('Revenue details','آمدنی کی تفصیل')}</div>
-${(window.__tidyData=window.__tidyData||{},window.__tidyEmpty=window.__tidyEmpty||{},window.__tidyData.tx=tx,window.__tidyEmpty.tx='No transactions yet.','')}<div id="rvd">${tx.slice(0,6).map(h=>`<div>${h}</div>`).join('')||emptyCard('📒','No transactions yet.')}${tx.length>6?`<button class="o w tdm" onclick="Tidy.viewAll('tx')">${L('View all','سب دیکھیں')} (${tx.length})</button>`:''}</div>
 <div class="sec">${L('Withdrawals & deposits','رقم نکلوانا اور ڈپازٹ')}</div>
 ${(()=>{const c2=window.__wt==='dp'?'dp':window.__wt==='wd'?'wd':((wd.length||!dp.length)?'wd':'dp');return `<div class="tp tdtabs" id="tdtabs"><button class="${c2==='wd'?'on':''}" onclick="Tidy.show('wd')">${L('Withdrawals','رقم نکلوانا')} <i>${wd.length}</i></button><button class="${c2==='dp'?'on':''}" onclick="Tidy.show('dp')">${L('Deposits','ڈپازٹ')} <i>${dp.length}</i></button></div>${panel('wd',wd,'No withdrawals yet.',c2==='wd')}${panel('dp',dp,'No deposits yet.',c2==='dp')}`})()}
+<div class="sec">${L('Revenue details','آمدنی کی تفصیل')}</div>
+${(window.__tidyData=window.__tidyData||{},window.__tidyEmpty=window.__tidyEmpty||{},window.__tidyData.tx=tx,window.__tidyEmpty.tx='No transactions yet.','')}<div id="rvd">${tx.slice(0,6).map(h=>`<div>${h}</div>`).join('')||emptyCard('📒','No transactions yet.')}${tx.length>6?`<button class="o w tdm" onclick="Tidy.viewAll('tx')">${L('View all','سب دیکھیں')} (${tx.length})</button>`:''}</div>
 ${inviteCard()}
-${P.is_admin?'<a class="bt" style="display:block;text-align:center;margin-top:14px" href="admin.html">Open Admin Panel</a>':''}`}
+${(P.is_admin||window.__staff)?'<a class="bt" style="display:block;text-align:center;margin-top:14px" href="admin.html">Open Admin Panel</a>':''}`}
 window.walletView=wallet;
 function show(k){window.__wt=k;document.querySelectorAll('[id^="tp_"]').forEach(p=>{p.hidden=p.id!=='tp_'+k});
  const b=document.querySelectorAll('#tdtabs button'),ks=['wd','dp'];b.forEach((x,i)=>x.classList.toggle('on',ks[i]===k))}
@@ -2193,4 +2193,50 @@ ur: `# شرائط و ضوابط
  var raf=0;
  try{new MutationObserver(function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;try{scan()}catch(e){}})}).observe(document.body||document.documentElement,{childList:true,subtree:true})}catch(e){}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
+})();
+
+/* ===== Admin team invitations (Manager / Viewer): Accept or Decline inside the app ===== */
+(function(){
+ var ST={uid:null,t:0,busy:0};
+ try{
+  TPL.staff_invite={en:function(d){return['Admin team invitation 👥','You were invited to be '+(d.role==='viewer'?'a Viewer':'a Manager')+' of the CrownEarn admin panel. Open the app to accept or decline.']},ur:function(d){return['ایڈمن ٹیم کی دعوت 👥','آپ کو کراؤن ارن ایڈمن پینل کا '+(d.role==='viewer'?'ویور':'مینیجر')+' بننے کی دعوت ملی ہے۔ قبول یا رد کرنے کے لیے ایپ کھولیں۔']}};
+  TPL.staff_reply={en:function(d){return[d.ok?'Invitation accepted ✅':'Invitation declined',(d.email||'')+' '+(d.ok?'accepted':'declined')+' the '+(d.role==='viewer'?'Viewer':'Manager')+' invitation.']},ur:function(d){return[d.ok?'دعوت قبول ہو گئی ✅':'دعوت رد ہو گئی',(d.email||'')+(d.ok?' نے ':' نے ')+(d.role==='viewer'?'ویور':'مینیجر')+' کی دعوت '+(d.ok?'قبول کر لی۔':'رد کر دی۔')]}};
+ }catch(e){}
+ function close(){var w=document.getElementById('stfm');if(w)w.remove()}
+ function modal(inv){
+  if(document.getElementById('stfm'))return;
+  var vw=inv.role==='viewer',roleTxt=vw?L('Viewer','ویور'):L('Manager','مینیجر'),who=inv.invited_by_name?esc(inv.invited_by_name):L('The owner','مالک');
+  var can=vw?L('You will be able to look at the admin panel but not change anything.','آپ ایڈمن پینل دیکھ سکیں گے مگر کچھ بدل نہیں سکیں گے۔'):L('You will be able to approve deposits, withdrawals and proofs, reply to chats and block users.','آپ ڈپازٹ، ودڈرا اور ثبوت منظور کر سکیں گے، چیٹ کا جواب دے سکیں گے اور یوزر بلاک کر سکیں گے۔');
+  var w=document.createElement('div');w.id='stfm';
+  w.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(2,6,20,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px';
+  w.innerHTML='<div role="dialog" aria-modal="true" aria-label="Admin team invitation" style="width:100%;max-width:350px;background:var(--card,#0c1530);color:var(--ink,#fff);border:1px solid var(--gold,#f3c969);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 16px 46px rgba(0,0,0,.55)"><div id="stfb"><div style="font-size:38px;line-height:1">👥</div><div style="font-weight:800;font-size:19px;margin:10px 0 6px">'+L('Admin team invitation','ایڈمن ٹیم کی دعوت')+'</div><div style="font-size:15px;line-height:1.6">'+who+' '+L('invited you to be a','نے آپ کو')+' <b>'+roleTxt+'</b> '+L('of the CrownEarn admin panel.','بننے کی دعوت دی ہے۔')+'</div><div class="mute" style="margin-top:8px;font-size:13px;line-height:1.6">'+can+'</div><div style="display:flex;gap:10px;margin-top:18px"><button id="stfn" style="flex:1;padding:13px 8px;border-radius:14px;border:1px solid var(--line,#31406b);background:transparent;color:inherit;font-weight:700;font-size:15px">'+L('Decline','رد کریں')+'</button><button id="stfy" style="flex:1;padding:13px 8px;border-radius:14px;border:0;background:linear-gradient(135deg,#ffe9ad,#f3c969);color:#4a3200;font-weight:800;font-size:15px">'+L('Accept','قبول کریں')+'</button></div><button id="stfl" style="margin-top:12px;background:none;border:0;color:inherit;opacity:.7;font-size:13px;padding:6px">'+L('Decide later','بعد میں')+'</button></div></div>';
+  document.body.appendChild(w);
+  var busy=0;
+  function answer(ok){
+   if(busy)return;busy=1;var y=document.getElementById('stfy'),n=document.getElementById('stfn');if(y)y.disabled=true;if(n)n.disabled=true;(ok?y:n).style.opacity='.6';
+   sb.rpc('staff_respond',{p_id:inv.id,p_accept:ok}).then(function(r){
+    if(r.error){busy=0;if(y)y.disabled=false;if(n)n.disabled=false;(ok?y:n).style.opacity='1';toast(r.error.message);return}
+    if(!ok){close();toast(L('Invitation declined','دعوت رد کر دی گئی'));return}
+    window.__staff=inv.role;
+    var b=document.getElementById('stfb');if(b)b.innerHTML='<div style="font-size:42px;line-height:1">✅</div><div style="font-weight:800;font-size:19px;margin:10px 0 6px">'+L('You are now a','آپ اب')+' '+roleTxt+'</div><div class="mute" style="font-size:14px;line-height:1.6">'+L('Open the admin panel from the button below, or from your Wallet.','نیچے والے بٹن سے یا والیٹ سے ایڈمن پینل کھولیں۔')+'</div><a href="admin.html" style="display:block;margin-top:16px;padding:13px;border-radius:14px;background:linear-gradient(135deg,#ffe9ad,#f3c969);color:#4a3200;font-weight:800;text-decoration:none">'+L('Open Admin Panel','ایڈمن پینل کھولیں')+'</a><button id="stfc" style="margin-top:10px;background:none;border:0;color:inherit;opacity:.7;font-size:13px;padding:6px">'+L('Close','بند کریں')+'</button>';
+    var c=document.getElementById('stfc');if(c)c.onclick=close;
+    try{draw()}catch(e){}
+   },function(){busy=0;if(y)y.disabled=false;if(n)n.disabled=false;toast(L('No connection. Try again.','کنکشن نہیں ہے۔ دوبارہ کوشش کریں۔'))})}
+  document.getElementById('stfy').onclick=function(){answer(true)};
+  document.getElementById('stfn').onclick=function(){answer(false)};
+  document.getElementById('stfl').onclick=close}
+ window.staffInit=function(){
+  try{
+   if(!P||typeof sb==="undefined"||ST.busy)return;
+   if(ST.uid===P.id&&Date.now()-ST.t<60000)return;
+   ST.busy=1;ST.uid=P.id;ST.t=Date.now();
+   Promise.all([sb.rpc('staff_role'),sb.rpc('staff_my_invites')]).then(function(a){
+    ST.busy=0;var role=a[0]&&!a[0].error?a[0].data:null,inv=a[1]&&!a[1].error?(a[1].data||[]):[];
+    var was=window.__staff;window.__staff=(role&&role!=='owner')?role:null;
+    if(was!==window.__staff){try{draw()}catch(e){}}
+    if(inv.length&&!P.is_admin)modal(inv[0])
+   },function(){ST.busy=0})
+  }catch(e){ST.busy=0}};
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)try{staffInit()}catch(e){}});
+ if(typeof mountFab==='function'){var _mf=mountFab;mountFab=function(){_mf.apply(this,arguments);try{staffInit()}catch(e){}}}
 })();
