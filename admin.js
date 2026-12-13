@@ -611,6 +611,7 @@ let TH=null,TR='',MG=[],EM={},ST={},BL={};
 function unreadA(){return MG.filter(m=>m.sender==='user'&&!m.seen).length}
 const unreadOf=id=>MG.filter(m=>m.user_id===id&&m.sender==='user'&&!m.seen).length;
 async function loadX(){const[m,e]=await Promise.all([sb.from('messages').select('*').order('id').limit(1500),sb.from('profiles').select('id,email,is_blocked')]);MG=m.data||[];EM=Object.fromEntries((e.data||[]).map(x=>[x.id,x.email||'']));BL=Object.fromEntries((e.data||[]).map(x=>[x.id,!!x.is_blocked]));try{ST=(await sb.rpc('admin_stats')).data||{}}catch(x){}}
+const shrinkPng=async(f,mx)=>{const b=await createImageBitmap(f),k=Math.min(1,mx/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/png'))};
 const shrink=async(f,mx=320,q=.8)=>{const b=await createImageBitmap(f),s=Math.min(1,mx/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',q))};
 const logoUrl=p=>sb.storage.from('logos').getPublicUrl(p).data.publicUrl;
 const IT=d=>{const p=String((d&&d.title)||'').split('|');if(p.length<2)return null;const im=(p[1]||'').trim();const ok=/^(https:\/\/[^\s"'<>]+|[\w][\w./-]*)$/.test(im);return{n:p[0].trim(),img:ok?(im.startsWith('http')?im:logoUrl(im)):''}};
@@ -656,7 +657,7 @@ async function blk(u,b){if(!await uiConfirm(b?'Block this user?':'Unblock this u
 async function rejW(id){const r=prompt('Reason for rejecting this proof (the user will see it):');if(r===null)return;await rpc('review_submission',{p_id:id,p_ok:false,p_reason:r.trim()||null},'Rejected')}
 function statsHtml(){const r=+((D.st.find(x=>x.key==='pkr_per_point')||{}).value||0.01),s=ST||{},owed=Math.round((s.points||0)*r),sur=Math.round((s.dep_total||0)-(s.paid_total||0)-(s.credit||0)-owed);
  return `<div class="card"><b>Dashboard</b><div class="mute">Users: <b>${s.users||0}</b> (blocked ${s.blocked||0}) · Approved tasks (24h): <b>${s.done_today||0}</b></div><div class="mute">Deposited: <b>PKR ${s.dep_total||0}</b> · Paid out: <b>PKR ${s.paid_total||0}</b></div><div class="mute">Owed to users: points <b>PKR ${owed}</b> + task credit <b>PKR ${Math.round(s.credit||0)}</b></div><div class="mute">Waiting: deposits PKR ${s.pend_dep||0} · withdrawals PKR ${s.pend_wd||0}</div><div style="margin-top:6px;font-weight:700;color:${sur<0?'var(--bad)':'var(--ok)'}">Balance after paying everyone: PKR ${sur}${sur<0?' (more is owed than deposited)':''}</div></div>`}
-const _inbox=inbox;inbox=function(){return statsHtml()+_inbox()};
+const _inbox=inbox;inbox=function(){return statsHtml()+ibxView(_inbox())};
 function payCards(){return [['jazz','JazzCash'],['easy','Easypaisa']].map(([k,t])=>`<div class="card"><b>${t} account (shown to users when they deposit)</b><label>Number</label><input id="s_${k}n" inputmode="numeric" maxlength="11" value="${esc(sv('pay_'+k+'_number').text_value||'')}" placeholder="03XXXXXXXXX"><label>Account name</label><input id="s_${k}m" maxlength="60" value="${esc(sv('pay_'+k+'_name').text_value||'')}" placeholder="Name on your ${t} account"><div style="margin-top:8px">${B('ok','Save',`savePay2('${k}')`)}</div></div>`).join('')}
 async function savePay2(k){const n=$('s_'+k+'n').value.trim(),m=$('s_'+k+'m').value.trim();for(const[key,val]of[['pay_'+k+'_number',n],['pay_'+k+'_name',m]]){const{error}=await sb.rpc('set_text_setting',{p_key:key,p_text:val});if(error){toast(error.message);return}}toast('Saved');await load()}
 function announceCard(){return `<div class="card"><label style="margin-top:0">Announcement shown on every user's Home (leave empty to hide)</label><input id="s_an" maxlength="1000" value="${esc(sv('announcement').text_value||'')}" placeholder="e.g. New tasks added today!"><div style="margin-top:8px">${B('ok','Save','saveAnn()')}</div></div>`}
@@ -724,14 +725,16 @@ usersV=function(){return `<h1>Users${ST.users?' ('+ST.users+')':''}</h1><div cla
 function entriesV(d){const l=EN[d.id]||[],done=d.status==='drawn';
  return `<div style="margin-top:8px">${l.map(e=>`<div class="card row"><div><b>${esc(e.uname)}</b><div class="mute">${esc(e.uemail||'')}</div></div>${!done?B('ok','Winner',`pickW(${d.id},'${e.uid}')`):d.winner_id===e.uid?'<span class="tag">🏆 Winner</span>':''}</div>`).join('')||'<div class="mute">No entries yet</div>'}</div>`}
 function drawsV(){
- return `<h1>Lucky Draw</h1><div class="card"><label style="margin-top:0">Prize name (shown to users)</label><input id="dt" placeholder="Weekend lucky draw"><label>Prize picture (optional)</label><input id="di" type="file" accept="image/*"><label>Prize (points)</label><input id="dp" inputmode="numeric" placeholder="5000"><label>Entry cost (points, 0 = free)</label><input id="dc" inputmode="numeric" value="0"><label>Entries close at (optional)</label><input id="de" type="datetime-local"><div style="margin-top:10px">${B('ok','Create draw','createDraw()')}</div></div>`
+ return `<h1>Lucky Draw</h1><div class="card"><label style="margin-top:0">Prize name (shown to users)</label><input id="dt" placeholder="Weekend lucky draw"><label>Prize type</label><select id="dk" onchange="drKind()"><option value="pts">💰 Money prize (points)</option><option value="item">🎁 Item prize (phone, voucher... no points)</option></select><label>Prize picture (optional, wide 16:9 works best)</label><input id="di" type="file" accept="image/*"><div id="dpw"><label>Prize (points)</label><input id="dp" inputmode="numeric" placeholder="5000"></div><div id="dpn" class="mute" style="display:none;margin-top:6px">Item prize: the winner gets no points. You hand over the item yourself.</div><label>Entry cost (points, 0 = free)</label><input id="dc" inputmode="numeric" value="0"><label>Entries close at (optional)</label><input id="de" type="datetime-local"><div style="margin-top:10px">${B('ok','Create draw','createDraw()')}</div></div>`
  +(DR.map(d=>{const st=d.status==='drawn'?'Winner: '+nm(d.winner_id):d.status==='closed'?'Entries closed':'Open';const it=IT(d);
-  return `<div class="card"><div class="row"><span class="gr" style="gap:8px">${it&&it.img?`<img src="${esc(it.img)}" alt="" onerror="this.style.display='none'" style="width:32px;height:32px;border-radius:9px;object-fit:cover;border:1px solid var(--gold)">`:''}<b>${esc(it?it.n:d.title)}</b></span><span class="tag">${st}</span></div><div class="mute">Prize ${d.prize_points} pts · Entry ${d.entry_cost} pts · ${DC[d.id]||0} joined${d.ends_at?' · closes '+new Date(d.ends_at).toLocaleString():''}</div><div class="row" style="margin-top:8px">${B('o',OPEN===d.id?'Hide entries':'Entries','showEntries('+d.id+')')}${d.status==='open'?B('o','Close entries','closeDraw('+d.id+')'):''}${d.status!=='drawn'?B('no','Cancel','cancelDraw('+d.id+')'):''}</div>${OPEN===d.id?entriesV(d):''}</div>`}).join('')||'<div class="mute" style="margin-top:10px">No draws yet</div>')}
-async function createDraw(){const t=$('dt').value.trim(),p=+$('dp').value,c=+($('dc').value||0),e=$('de').value,f=$('di')&&$('di').files[0];
- if(t.length<3){toast('Enter a title');return}if(!(p>0)){toast('Enter the prize points');return}
+  return `<div class="card"><div class="row"><span class="gr" style="gap:8px">${it&&it.img?`<img src="${esc(it.img)}" alt="" onerror="this.style.display='none'" style="width:32px;height:32px;border-radius:9px;object-fit:cover;border:1px solid var(--gold)">`:''}<b>${esc(it?it.n:d.title)}</b></span><span class="tag">${st}</span></div><div class="mute">${d.prize_points>0?'Prize '+d.prize_points+' pts':'🎁 Item prize'} · Entry ${d.entry_cost} pts · ${DC[d.id]||0} joined${d.ends_at?' · closes '+new Date(d.ends_at).toLocaleString():''}</div><div class="row" style="margin-top:8px">${B('o',OPEN===d.id?'Hide entries':'Entries','showEntries('+d.id+')')}${d.status==='open'?B('o','Close entries','closeDraw('+d.id+')'):''}${d.status!=='drawn'?B('no','Cancel','cancelDraw('+d.id+')'):''}</div>${OPEN===d.id?entriesV(d):''}</div>`}).join('')||'<div class="mute" style="margin-top:10px">No draws yet</div>')}
+function drKind(){const it=$('dk').value==='item';$('dpw').style.display=it?'none':'block';$('dpn').style.display=it?'block':'none'}
+async function createDraw(){const it=$('dk')&&$('dk').value==='item',t=$('dt').value.trim(),p=it?0:+$('dp').value,c=+($('dc').value||0),e=$('de').value,f=$('di')&&$('di').files[0];
+ if(t.length<3){toast('Enter a title');return}if(!it&&!(p>0)){toast('Enter the prize points');return}
  let title=t;
- if(f){const{data:{session}}=await sb.auth.getSession(),path=session.user.id+'/'+Date.now()+'.jpg',up=await sb.storage.from('logos').upload(path,await shrink(f),{contentType:'image/jpeg'});if(up.error){toast(up.error.message);return}title=t+' | '+path}
- await rpc('admin_create_draw',{p_title:title,p_prize:p,p_cost:c,p_ends:e?new Date(e).toISOString():null},'Draw created');$('di').value=''}
+ if(f){const{data:{session}}=await sb.auth.getSession(),path=session.user.id+'/'+Date.now()+'.jpg',up=await sb.storage.from('logos').upload(path,await shrink(f,960,.85),{contentType:'image/jpeg'});if(up.error){toast(up.error.message);return}title=t+' | '+path}
+ if(!await uiConfirm('Create this draw?',(it?'🎁 Item prize: ':'💰 Prize: ')+t+(it?'':'\n'+p+' points')+'\nEntry: '+(c>0?c+' pts':'free'),'Create'))return;
+ await rpc('admin_create_draw',{p_title:title,p_prize:p,p_cost:c,p_ends:e?new Date(e).toISOString():null},'Draw created');$('di').value='';if($('dt'))$('dt').value=''}
 async function showEntries(id){if(OPEN===id){OPEN=null;draw();return}
  const{data,error}=await sb.rpc('admin_draw_entries',{p_draw:id});if(error){toast(error.message);return}EN[id]=data||[];OPEN=id;draw()}
 async function closeDraw(id){await rpc('admin_close_draw',{p_id:id},'Entries closed')}
@@ -755,7 +758,7 @@ settingsV=function(){return `<h1>Settings</h1>`
  +grp('bonus','🎁','c3','Daily bonus','Points users get for the daily claim',numC('daily_bonus'))
  +grp('pay','💳','c0','Payment accounts','Numbers shown to users when they deposit',payCards())
  +grp('news','📢','c1','Announcement &amp; support','Home announcement and support hours',announceCard()+`<div class="card"><label style="margin-top:0">Support hours shown to users</label><input id="s_sh" value="${esc(sv('support_hours').text_value||'')}" placeholder="Daily 6 PM to 10 PM"><div style="margin-top:8px">${B('ok','Save','saveSH()')}</div></div>`)
- +`<div class="card"><button class="o" onclick="sb.auth.signOut().then(()=>location.href='index.html')">Log out</button> <a class="b o" href="index.html">Back to app</a></div>`};
+};
 const _d3=draw;
 draw=function(){const mine=tab==='draws';if(mine)tab='inbox';_d3();if(mine){tab='draws';$('app').innerHTML=drawsV()}
  const n=$('nav');if(n){if(mine)n.querySelectorAll('button.on').forEach(b=>b.classList.remove('on'));n.insertAdjacentHTML('beforeend',`<button class="${mine?'on':''}" onclick="tab='draws';draw();scrollTo(0,0)">Draw</button>`)}};
@@ -1079,7 +1082,7 @@ ur: `# شرائط و ضوابط
     };
 
     /* ---------- 2) guide pages manager ---------- */
-    var GPA = null, fromOld = false;
+    var GPA = null, fromOld = false, GPD = 0;
     function normPage(p) {
       p = p || {};
       return { t: String(p.t || ''), b: String(p.b || ''), tu: String(p.tu || ''), bu: String(p.bu || ''), img: String(p.img || '') };
@@ -1095,6 +1098,7 @@ ur: `# شرائط و ضوابط
       for (var i = 0; i < n; i++) {
         out.push(normPage({ t: (en[i] || {}).t, b: (en[i] || {}).b, tu: (ur[i] || {}).t, bu: (ur[i] || {}).b }));
       }
+      if (!out.length && window.CE_GUIDE_DEF) out = window.CE_GUIDE_DEF.map(normPage);
       return out;
     }
     function initPages() {
@@ -1116,7 +1120,7 @@ ur: `# شرائط و ضوابط
         '<label>Title</label><input data-f="t" value="' + A(p.t) + '" placeholder="For example: How to earn">' +
         '<label>Text</label><textarea data-f="b" rows="4" style="width:100%" placeholder="Write the page text. A line starting with - becomes a bullet.">' + A(p.b) + '</textarea>';
       if (p.img) {
-        h += '<img src="' + A(imgSrc(p.img)) + '" alt="" style="max-width:100%;border-radius:12px;margin:10px 0 6px;display:block">' +
+        h += '<div style="padding:4px;border-radius:16px;background:linear-gradient(145deg,var(--gold,#f3c969),rgba(243,201,105,.25));margin:10px 0 6px"><img src="' + A(imgSrc(p.img)) + '" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;display:block"></div>' +
           '<div>' + B('o', 'Remove picture', 'gpImgDel(' + i + ')') + '</div>';
       }
       h += '<label>' + (p.img ? 'Replace picture' : 'Picture (optional)') + '</label>' +
@@ -1131,10 +1135,11 @@ ur: `# شرائط و ضوابط
       return '<div class="card" id="ce-gp">' +
         '<label style="margin-top:0">Guide pages shown after login / register</label>' +
         '<div class="hlp mute" style="margin:6px 0 4px">Each page is one step of the guide. Edit any page, add a picture, move it up or down, or delete it. Delete every page and press Save to hide the guide completely.</div>' +
-        (fromOld ? '<div class="hlp" style="margin:8px 0;color:#f59e0b">These are the current default pages. Change what you like, then press Save pages to take control.</div>' : '') +
+        (fromOld ? '<div class="hlp" style="margin:8px 0;color:#f59e0b">These are the built-in pages users see now. Change anything, add your own pages or pictures, then press Save pages. Until you save, users keep seeing these.</div>' : '') +
         GPA.map(pageEditor).join('') +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + B('o', '+ Add page', 'gpAdd()') + B('ok', 'Save pages', 'gpSave()') + '</div>' +
-        '<div style="margin-top:12px">' + B('o', 'Go back to the old text guide', 'gpReset()') + '</div></div>';
+        '<div id="gp-dirty" style="display:' + (GPD ? 'block' : 'none') + ';margin-top:10px;color:#f59e0b;font-weight:700">● Unsaved changes. Press Save pages to make them live.</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + B('o', '+ Add page', 'gpAdd()') + B('o', 'Preview', 'gpPreview()') + B('ok', 'Save pages', 'gpSave()') + '</div>' +
+        '<div style="margin-top:12px">' + B('o', 'Back to the built-in guide', 'gpReset()') + '</div></div>';
     }
     function gpRender() { var c = $x('ce-gp'); if (c) c.outerHTML = pagesCard(); }
     document.addEventListener('input', function (e) {
@@ -1142,38 +1147,61 @@ ur: `# شرائط و ضوابط
         var t = e.target, box = t && t.closest && t.closest('[data-gp]');
         if (!box || !t.dataset || !t.dataset.f || !GPA) return;
         var i = +box.dataset.gp;
-        if (GPA[i]) GPA[i][t.dataset.f] = t.value;
+        if (GPA[i]) { GPA[i][t.dataset.f] = t.value; GPD = 1; var u = $x('gp-dirty'); if (u) u.style.display = 'block'; }
       } catch (x) { }
     });
     window.gpAdd = function () {
       if (GPA === null) initPages();
       GPA.push(normPage({ t: 'New page' }));
-      gpRender();
+      GPD = 1; gpRender();
       var cards = document.querySelectorAll('[data-gp]');
       if (cards.length) cards[cards.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
-    window.gpDel = function (i) {
+    window.gpDel = async function (i) {
       if (!GPA || !GPA[i]) return;
-      if (!confirm('Delete page ' + (i + 1) + '? Press Save pages afterwards to apply.')) return;
-      GPA.splice(i, 1); gpRender();
+      if (!await uiConfirm('Delete page ' + (i + 1) + '?', 'Press Save pages afterwards to make it live.', 'Delete', true)) return;
+      GPA.splice(i, 1); GPD = 1; gpRender();
     };
     window.gpMove = function (i, d) {
       var j = i + d;
       if (!GPA || j < 0 || j >= GPA.length) return;
-      var t = GPA[i]; GPA[i] = GPA[j]; GPA[j] = t; gpRender();
+      var t = GPA[i]; GPA[i] = GPA[j]; GPA[j] = t; GPD = 1; gpRender();
     };
-    window.gpImgDel = function (i) { if (GPA && GPA[i]) { GPA[i].img = ''; gpRender(); } };
+    window.gpPreview = function () {
+      if (!GPA || !GPA.length) { toast('No pages to preview'); return; }
+      var i = 0, w = document.createElement('div');
+      w.style.cssText = 'position:fixed;inset:0;z-index:98;background:rgba(2,6,20,.9);display:flex;align-items:center;justify-content:center;padding:18px';
+      function body(t) {
+        var out = '', list = false;
+        String(t || '').split('\n').forEach(function (l) {
+          if (/^\s*-\s+/.test(l)) { if (!list) { out += '<ul style="margin:6px 0;padding-left:20px">'; list = true; } out += '<li>' + A(l.replace(/^\s*-\s+/, '')) + '</li>'; }
+          else { if (list) { out += '</ul>'; list = false; } if (l.trim()) out += '<p style="margin:6px 0">' + A(l) + '</p>'; }
+        });
+        return out + (list ? '</ul>' : '');
+      }
+      function paint() {
+        var p = GPA[i];
+        w.innerHTML = '<div style="width:100%;max-width:380px;max-height:86vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--gold,#f3c969);border-radius:26px;overflow:hidden"><div style="padding:14px 18px;font-weight:800">Preview (' + (i + 1) + '/' + GPA.length + ')</div><div style="flex:1;overflow:auto;padding:0 18px 12px">' +
+          (p.img ? '<div style="padding:5px;border-radius:20px;background:linear-gradient(145deg,var(--gold,#f3c969),rgba(243,201,105,.25));margin-bottom:12px"><img src="' + A(imgSrc(p.img)) + '" alt="" style="width:100%;max-height:260px;object-fit:cover;border-radius:15px;display:block"></div>' : '') +
+          (p.t ? '<h3 style="margin:4px 0 6px">' + A(p.t) + '</h3>' : '') + body(p.b) + '</div><div style="display:flex;gap:8px;padding:12px 18px 18px">' +
+          '<button class="o" id="gpv-b" style="flex:1"' + (i ? '' : ' disabled') + '>Back</button><button class="o" id="gpv-n" style="flex:1"' + (i < GPA.length - 1 ? '' : ' disabled') + '>Next</button><button class="ok" id="gpv-x" style="flex:1">Close</button></div></div>';
+        $x('gpv-b').onclick = function () { i--; paint(); }; $x('gpv-n').onclick = function () { i++; paint(); }; $x('gpv-x').onclick = function () { w.remove(); };
+      }
+      document.body.appendChild(w); paint();
+    };
+    window.gpImgDel = function (i) { if (GPA && GPA[i]) { GPA[i].img = ''; GPD = 1; gpRender(); } };
     window.gpUpload = async function (i, input) {
       try {
         var f = input.files && input.files[0];
         if (!f || !GPA || !GPA[i]) return;
         toast('Uploading picture...');
         var s = await sb.auth.getSession();
-        var path = s.data.session.user.id + '/guide_' + Date.now() + '.jpg';
-        var blob = await shrink(f, 900, .82);
-        var up = await sb.storage.from('logos').upload(path, blob, { contentType: 'image/jpeg' });
+        var isPng = f.type === 'image/png';
+        var path = s.data.session.user.id + '/guide_' + Date.now() + (isPng ? '.png' : '.jpg');
+        var blob = isPng ? await shrinkPng(f, 1100) : await shrink(f, 1100, .85);
+        var up = await sb.storage.from('logos').upload(path, blob, { contentType: isPng ? 'image/png' : 'image/jpeg' });
         if (up.error) { toast(up.error.message); return; }
-        GPA[i].img = path;
+        GPA[i].img = path; GPD = 1;
         toast('Picture added. Press Save pages to apply.');
         gpRender();
       } catch (e) { toast('Could not upload the picture'); }
@@ -1185,13 +1213,14 @@ ur: `# شرائط و ضوابط
       }).filter(function (p) { return p.t || p.b || p.img; });
       var json = JSON.stringify(clean);
       if (json.length > 19000) { toast('The guide is too long. Shorten some pages.'); return; }
-      GPA = clean.map(normPage); fromOld = false;
-      return rpc('set_guide_pages', { p_json: json }, clean.length ? 'Guide saved' : 'Guide hidden (no pages)');
+      GPA = clean.map(normPage); fromOld = false; GPD = 0;
+      var du = $x('gp-dirty'); if (du) du.style.display = 'none';
+      return rpc('set_guide_pages', { p_json: json }, clean.length ? 'Guide saved. Users see it now ✓' : 'Guide hidden (no pages)');
     };
-    window.gpReset = function () {
-      if (!confirm('Go back to the old text guide? Your pages will be removed.')) return;
-      GPA = null;
-      return rpc('set_guide_pages', { p_json: '' }, 'The old text guide is active again');
+    window.gpReset = async function () {
+      if (!await uiConfirm('Back to the built-in guide?', 'Your own pages will be removed and users will see the built-in guide again.', 'Yes, go back', true)) return;
+      GPA = null; GPD = 0;
+      return rpc('set_guide_pages', { p_json: '' }, 'Built-in guide is active again');
     };
 
     /* ---------- 3) Terms & Conditions editor ---------- */
@@ -1211,31 +1240,22 @@ ur: `# شرائط و ضوابط
       var t = ($x(l === 'ur' ? 'tm_ur' : 'tm_en').value || '').trim();
       return rpc('set_terms', { p_lang: l, p_text: t }, 'Saved');
     };
-    window.tmReset = function (l) {
-      if (!confirm('Reset to the default text?')) return;
+    window.tmReset = async function (l) {
+      if (!await uiConfirm('Reset to the default text?', 'Your own wording will be replaced by the built-in Terms.', 'Reset', true)) return;
       return rpc('set_terms', { p_lang: l, p_text: '' }, 'Default text restored');
     };
 
     /* ---------- put everything into the Settings page ---------- */
     function mount() {
-      var sh = $x('s_sh');
-      if (sh && !$x('ce-contact')) {
-        var c = sh.closest('.card');
-        if (c) c.insertAdjacentHTML('afterend', contactCard());
-      }
-      var gm = $x('gmode');
-      if (gm) {
-        var gc = gm.closest('.card');
-        if (gc && !$x('ce-gp')) {
-          gc.insertAdjacentHTML('beforebegin', pagesCard());
-          if (!$x('ce-terms-ed')) $x('ce-gp').insertAdjacentHTML('afterend', termsCard());
-        }
-        /* purane guide ke teen card ab zaroorat nahi: naya manager un ki jagah leta hai */
-        ['g_en', 'g_ur', 'gmode'].forEach(function (id) {
-          var el = $x(id), cd = el && el.closest('.card');
-          if (cd && cd.style.display !== 'none') cd.style.display = 'none';
-        });
-      }
+      /* Settings page marker: the support-hours input. The three editors are direct children of #app. */
+      if (!$x('s_sh') || $x('ce-gp')) return;
+      var g = $x('app') && $x('app').querySelector('.grp');
+      if (!g) return;
+      g.insertAdjacentHTML('beforebegin', pagesCard() + termsCard() + contactCard());
+      ['g_en', 'g_ur', 'gmode'].forEach(function (id) {
+        var el = $x(id), cd = el && el.closest('.card');
+        if (cd && cd.style.display !== 'none') cd.style.display = 'none';
+      });
     }
     var raf = 0;
     new MutationObserver(function () {
@@ -1247,6 +1267,7 @@ ur: `# شرائط و ضوابط
 ;
 
 /* ===== admin v22: full website RESET (own page, 3 steps with 5 second waits) ===== */
+function notice(title,msg,okTxt,bad){return new Promise(function(res){var w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:99;background:rgba(2,6,20,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px';w.innerHTML='<div role="alertdialog" aria-modal="true" style="width:100%;max-width:360px;background:var(--card);color:var(--ink);border:1px solid '+(bad?'var(--bad,#e5484d)':'var(--gold,#f3c969)')+';border-radius:22px;padding:22px 18px;text-align:center"><div style="font-size:38px;line-height:1">'+(bad?'⚠️':'✅')+'</div><b style="font-size:18px;display:block;margin:10px 0 8px">'+esc(title)+'</b><div class="mute" style="white-space:pre-wrap;text-align:left;line-height:1.6;font-size:14px">'+esc(msg)+'</div><button class="ok" style="width:100%;margin-top:16px">'+esc(okTxt||'OK')+'</button></div>';document.body.appendChild(w);w.querySelector('button').onclick=function(){w.remove();res()}})}
 function holdConfirm(title,msg,okTxt,secs,word){
  return new Promise(res=>{
   const id='hc'+Date.now();const wrap=document.createElement('div');wrap.id=id;
@@ -1289,10 +1310,13 @@ async function rstStart(){
   if(!await holdConfirm('Final step 3 of 3','Type RESET in the box and press the red button.\nAfter this only your admin account is left.','Delete everything now',5,true))return;
   toast('Resetting... please wait');
   const{data,error}=await sb.rpc('admin_reset_all',{p_confirm:'RESET'});
-  if(error){toast(error.message);return}
+  if(error){const m=error.message||String(error),miss=/could not find|schema cache|permission denied|not found|does not exist|404/i.test(m);
+   await notice('Reset did NOT run',m+(miss?'\n\nThe reset function is not installed in your Supabase yet.\nOpen Supabase > SQL Editor, paste the whole latest security_fixes.sql, press Run, then try the reset again.':''),'OK',true);return}
   let files=0;try{files=await rstFiles()}catch(e){}
-  RSTC=null;toast('Website reset. Users removed: '+((data&&data.users_removed)||0)+(files?' · files removed: '+files:''));
-  tab='inbox';await load();scrollTo(0,0)
+  let left='?';try{const r=await sb.from('profiles').select('id',{count:'exact',head:true});if(!r.error&&r.count!=null)left=r.count}catch(e){}
+  RSTC=null;tab='inbox';try{await load()}catch(e){}scrollTo(0,0);
+  const d=data||{};
+  await notice('Website reset done ✓','Users removed: '+(d.users_removed||0)+'\nDeposits removed: '+(d.deposits||0)+'\nWithdrawals removed: '+(d.withdrawals||0)+'\nMessages removed: '+(d.messages||0)+(files?'\nFiles removed: '+files:'')+'\n\nAccounts left now: '+left,'OK')
  }finally{window.RSTBUSY=0}}
 {const _dR=draw;draw=function(){const mine=tab==='reset';if(mine)tab='inbox';_dR.apply(this,arguments);
   if(mine){tab='reset';$('app').innerHTML=resetV();const n=$('nav');if(n)n.querySelectorAll('button.on').forEach(b=>b.classList.remove('on'));rstCounts()}}}
@@ -1415,3 +1439,70 @@ Object.assign(CE_HELP,{
  'log out':'اس اکاؤنٹ سے باہر نکلیں۔'});
 ['send invite','make viewer','make manager','remove member','revoke','log out'].forEach(k=>{if(CE_HELP_KEYS.indexOf(k)<0)CE_HELP_KEYS.push(k)});CE_HELP_KEYS.sort((a,b)=>b.length-a.length);
 CE_TABHELP.settings+=' ٹیم: یہاں سے جی میل پر مینیجر یا ویور کی دعوت بھیجیں۔';
+
+
+/* ===== Inbox hub: tiles with counts; each tile opens its own page ===== */
+var IBX='';
+const IBX_DEF=[['dep','📥','Deposits','Money users sent you'],['wd','📤','Withdrawals','Users asking to be paid'],['rev','🧩','Tasks to review','Tasks users want published'],['proof','🧾','Proofs','Proofs for your own tasks']];
+function ibx(k){IBX=k;draw();scrollTo(0,0)}
+function ibxView(html){
+ try{
+  const parts=html.split('<h2>'),head=parts[0],secs=parts.slice(1);
+  if(secs.length!==4)return html;
+  const body=secs.map(x=>x.slice(x.indexOf('</h2>')+5)),cnt=secs.map(x=>{const m=/\((\d+)\)/.exec(x.slice(0,x.indexOf('</h2>')));return m?+m[1]:0});
+  const i=IBX_DEF.findIndex(d=>d[0]===IBX);
+  if(i>=0){const d=IBX_DEF[i];
+   return `<div class="row" style="margin-top:6px"><button class="o" onclick="ibx('')">← Back</button>${B('o','Refresh','load()')}</div><h1 style="margin:10px 0 4px">${d[1]} ${d[2]} (${cnt[i]})</h1>`+(cnt[i]?body[i]:`<div class="card" style="text-align:center;padding:26px 14px"><div style="font-size:34px">✅</div><b>All clear</b><div class="mute">Nothing is waiting here.</div></div>`)}
+  const tot=cnt.reduce((a,b)=>a+b,0);
+  return head+`<div class="ibx">${IBX_DEF.map((d,k)=>`<button class="ibt${cnt[k]?' has':''}" onclick="ibx('${d[0]}')"><span class="ic">${d[1]}</span> <b>${d[2]}</b> <i class="cn">${cnt[k]}</i> <span class="mute">${cnt[k]?'Tap to review':'All clear ✓'}</span></button>`).join('')}</div>`+(tot?'':'<div class="mute" style="text-align:center;margin:4px 0 12px">Nothing is waiting for you right now. 🎉</div>')
+ }catch(e){return html}}
+{const _dI=draw;draw=function(){if(tab!=='inbox')IBX='';_dI.apply(this,arguments)}}
+{const st=document.createElement('style');st.textContent='.ibx{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 14px}.ibt{position:relative;display:flex!important;flex-direction:column;align-items:flex-start;gap:3px;padding:16px 14px!important;min-height:112px;border-radius:18px!important;border:1px solid var(--line)!important;background:var(--card)!important;color:var(--ink)!important;text-align:left;font:inherit;box-shadow:none!important;transition:transform .12s}.ibt:active{transform:scale(.97)}.ibt .ic{font-size:28px;line-height:1}.ibt b{font-size:15px;margin-top:6px}.ibt .mute{font-size:12px}.ibt .cn{position:absolute;top:12px;right:12px;min-width:28px;height:28px;padding:0 8px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--ink);font-style:normal;font-weight:800;font-size:14px}.ibt.has{border-color:var(--gold,#f3c969)!important}.ibt.has .cn{background:var(--bad,#e5484d);color:#fff}';document.head.appendChild(st)}
+Object.assign(CE_HELP,{
+ 'deposits':'ڈپازٹ کا صفحہ کھولیں۔ یہاں صارفین کے بھیجے ہوئے پیسے منظور یا مسترد کریں۔',
+ 'withdrawals':'ودڈرا کا صفحہ کھولیں۔ یہاں صارفین کی رقم نکلوانے کی درخواستیں ہیں۔',
+ 'tasks to review':'صارفوں کے بنائے ہوئے ٹاسک کا صفحہ کھولیں۔ منظور ہونے پر ٹاسک سب کو نظر آتا ہے۔',
+ 'proofs':'آپ کے اپنے ٹاسک کے ثبوتوں کا صفحہ کھولیں۔ منظوری پر صارف کو پوائنٹس ملتے ہیں۔',
+ '← back':'اس صفحے سے واپس ان باکس کے بٹنوں پر جائیں۔'});
+['deposits','withdrawals','tasks to review','proofs','← back'].forEach(k=>{if(CE_HELP_KEYS.indexOf(k)<0)CE_HELP_KEYS.push(k)});CE_HELP_KEYS.sort((a,b)=>b.length-a.length);
+CE_TABHELP.inbox='ان باکس: سب سے اوپر ویب سائٹ کا حساب (ڈیش بورڈ)، اس کے نیچے ڈپازٹ، ودڈرا، ٹاسک اور ثبوت کے بٹن جن پر ہندسہ بتاتا ہے کتنے کام باقی ہیں۔ بٹن دبائیں تو الگ صفحہ کھلتا ہے۔';
+
+/* ===== guide-default.js: built-in guide pages (English + Urdu). The admin can edit, add, delete and add pictures. ===== */
+window.CE_GUIDE_DEF=[
+ {t:'Welcome to CrownEarn 👑',b:'Complete simple tasks, collect points and withdraw your earnings to JazzCash or Easypaisa.\nThis short guide shows you how everything works. It takes one minute.',tu:'کراؤن ارن میں خوش آمدید 👑',bu:'آسان ٹاسک مکمل کریں، پوائنٹس جمع کریں اور اپنی کمائی جاز کیش یا ایزی پیسہ میں نکلوائیں۔\nیہ مختصر گائیڈ بتاتی ہے کہ سب کچھ کیسے چلتا ہے۔ اس میں صرف ایک منٹ لگتا ہے۔'},
+ {t:'1. Do tasks ✅',b:'- Open the Tasks tab and pick a task.\n- Follow the steps exactly as written.\n- Send your proof, for example a screenshot.\n- When your proof is approved, the points are added to your wallet.',tu:'1. ٹاسک کریں ✅',bu:'- ٹاسک والا ٹیب کھولیں اور کوئی ٹاسک چنیں۔\n- جو مراحل لکھے ہیں بالکل ویسے کریں۔\n- اپنا ثبوت بھیجیں، مثلاً اسکرین شاٹ۔\n- ثبوت منظور ہوتے ہی پوائنٹس آپ کے والیٹ میں آ جاتے ہیں۔'},
+ {t:'2. Daily bonus 🎁',b:'Open the app every day and claim your daily bonus.\nKeep your streak going to earn more.',tu:'2. روزانہ بونس 🎁',bu:'ہر روز ایپ کھولیں اور اپنا روزانہ بونس لیں۔\nلگاتار آتے رہیں گے تو زیادہ ملے گا۔'},
+ {t:'3. Invite friends 🤝',b:'Share your referral code from the Refer tab.\nYou earn a bonus when your friend joins with your code. The exact reward is shown in the Refer tab.',tu:'3. دوستوں کو بلائیں 🤝',bu:'ریفر والے ٹیب سے اپنا ریفرل کوڈ شیئر کریں۔\nآپ کا دوست آپ کے کوڈ سے شامل ہو تو آپ کو بونس ملتا ہے۔ اصل انعام ریفر والے ٹیب میں لکھا ہوتا ہے۔'},
+ {t:'4. Lucky draw 🎟️',b:'Join a lucky draw from the Draw tab.\nWhen the draw closes, a winner is picked and gets a notification.',tu:'4. لکی ڈرا 🎟️',bu:'ڈرا والے ٹیب سے کسی لکی ڈرا میں شامل ہوں۔\nڈرا بند ہونے پر ایک فاتح چنا جاتا ہے اور اسے نوٹیفکیشن ملتی ہے۔'},
+ {t:'5. Wallet and withdrawals 💳',b:'- Your points are worth the PKR amount shown at the top of the Withdraw screen.\n- Open Wallet, press Withdraw, choose the amount and JazzCash or Easypaisa.\n- Check the summary, then confirm.\n- Our team reviews every request. The expected time is shown on the screen.',tu:'5. والیٹ اور رقم نکلوانا 💳',bu:'- آپ کے پوائنٹس کی رقم ودڈرا اسکرین کے اوپر لکھی ہوتی ہے۔\n- والیٹ کھولیں، ودڈرا دبائیں، رقم اور جاز کیش یا ایزی پیسہ چنیں۔\n- خلاصہ دیکھیں، پھر تصدیق کریں۔\n- ہماری ٹیم ہر درخواست جانچتی ہے۔ متوقع وقت اسکرین پر لکھا ہوتا ہے۔'},
+ {t:'6. Stay safe 🔒',b:'- Never share your password or any code you receive.\n- Use one account per person.\n- Fake or copied proofs lead to a ban.\n- Need help? Tap the customer service button in the app.',tu:'6. محفوظ رہیں 🔒',bu:'- اپنا پاس ورڈ یا موصول ہونے والا کوئی کوڈ کسی کو نہ بتائیں۔\n- ہر شخص کا صرف ایک اکاؤنٹ ہو۔\n- جعلی یا نقل شدہ ثبوت پر اکاؤنٹ بند ہو سکتا ہے۔\n- مدد چاہیے؟ ایپ میں کسٹمر سروس کا بٹن دبائیں۔'}
+];
+
+/* ===== admin v24: header nav (App / Log out), role badge, Settings hub ===== */
+var SSEC='';
+const SS_DEF=[['team','👥','Team','Managers and viewers'],['guide','📖','Guide pages','What users see after login'],['terms','📜','Terms &amp; Conditions','Rules users accept'],['contact','💬','Support contacts','WhatsApp and email']];
+{const st=document.createElement('style');st.textContent=
+'.ah{flex-wrap:wrap}#hnav{display:flex;gap:6px;margin-inline-start:auto;align-items:center}#hnav button{padding:6px 11px;font-size:13px;white-space:nowrap}#hnav #uhb{margin:0}'
++'.rb{display:inline-block;margin-inline-start:6px;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:800;background:linear-gradient(135deg,var(--gold),var(--gd));color:#2b1c00;vertical-align:middle}.rb.m{background:linear-gradient(135deg,#6a4cf5,#4b33c4);color:#fff}.rb.v{background:var(--soft);color:var(--ink);border:1px solid var(--line)}'
++'.ssg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.sst{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;padding:14px;border-radius:20px;background:var(--card);border:2px solid var(--line);color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.12)}.sst .i{font-size:24px}.sst b{font-size:15px}.sst span.m{font-size:12px;color:var(--mute)}'
++'.ssb{display:flex;align-items:center;gap:10px;margin:10px 0}'
++'#app:not([data-ss])>#teamc,#app:not([data-ss])>#ce-gp,#app:not([data-ss])>#ce-terms-ed,#app:not([data-ss])>#ce-contact{display:none!important}'
++['team:#teamc','guide:#ce-gp','terms:#ce-terms-ed','contact:#ce-contact'].map(x=>{const[k,i]=x.split(':');return '#app[data-ss="'+k+'"]>:not(h1):not(#ssb):not('+i+'){display:none!important}'}).join('');
+document.head.appendChild(st)}
+function ssOpen(k){SSEC=k;ssApply();scrollTo(0,0)}
+function ssApply(){const app=document.getElementById('app');if(!app)return;
+ if(tab!=='settings'||(window.ROLE&&window.ROLE!=='owner')){delete app.dataset.ss;['sshub','ssb'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()});return}
+ const h=app.querySelector('h1');if(!h)return;['sshub','ssb'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()});
+ if(SSEC){app.dataset.ss=SSEC;const d=SS_DEF.find(x=>x[0]===SSEC)||SS_DEF[0];h.insertAdjacentHTML('afterend','<div id="ssb" class="ssb"><button class="o" onclick="ssOpen(\'\')">← Settings</button><b>'+d[1]+' '+d[2]+'</b></div>')}
+ else{delete app.dataset.ss;h.insertAdjacentHTML('afterend','<div id="sshub" class="ssg">'+SS_DEF.map(d=>'<button class="sst" aria-label="'+d[2].replace(/&amp;/g,'&')+'" onclick="ssOpen(\''+d[0]+'\')"><span class="i">'+d[1]+'</span><b>'+d[2]+'</b><span class="m">'+d[3]+'</span></button>').join('')+'</div>')}}
+function hdrNav(){const h=document.querySelector('.ah');if(!h)return;let n=document.getElementById('hnav');
+ if(!n){n=document.createElement('div');n.id='hnav';h.appendChild(n)}
+ const u=document.getElementById('uhb');if(u&&u.parentNode!==n)n.appendChild(u);
+ const old=document.getElementById('lgo');if(old)old.remove();
+ if(!document.getElementById('happ'))n.insertAdjacentHTML('afterbegin','<button id="happ" class="o" aria-label="Back to app" onclick="location.href=\'index.html\'">← App</button>');
+ if(!document.getElementById('hout'))n.insertAdjacentHTML('beforeend','<button id="hout" class="o" aria-label="Log out" onclick="sb.auth.signOut().then(()=>location.href=\'index.html\')">Log out</button>');
+ const r=window.ROLE,sub=document.querySelector('.ah .as');
+ if(r&&sub&&!sub.querySelector('.rb')){if(r!=='owner')sub.textContent='Control room';sub.insertAdjacentHTML('beforeend','<span class="rb '+(r==='manager'?'m':r==='viewer'?'v':'')+'">'+(r==='owner'?'👑 Owner':r==='manager'?'🛡 Manager':'👁 Viewer')+'</span>')}}
+{const _d24=draw;draw=function(){if(tab!=='settings')SSEC='';_d24.apply(this,arguments);try{hdrNav();ssApply();const a=document.getElementById('app');if(a){[...a.querySelectorAll('.card')].forEach(c=>{if(c.querySelector(':scope>button[onclick*="signOut"]')&&c.querySelector('a[href="index.html"]'))c.remove()})}}catch(e){}}}
+Object.assign(CE_HELP,{'← app':'ایپ پر واپس جائیں۔ آپ لاگ اِن ہی رہتے ہیں۔','log out':'ایڈمن پینل سے لاگ آؤٹ ہوں۔','team':'ٹیم کا صفحہ: مینیجر یا ویور کو دعوت بھیجیں، ان کا درجہ بدلیں یا انہیں ہٹائیں۔','guide pages':'لاگ اِن کے بعد صارفین کو دکھائی جانے والی گائیڈ کے صفحے بدلیں، نئے صفحے اور تصویر جوڑیں۔','terms & conditions':'رجسٹریشن پر صارفین جو شرائط مانتے ہیں ان کا متن بدلیں۔','support contacts':'کسٹمر سروس کے لیے وٹس ایپ نمبر اور ای میل بدلیں۔','← settings':'سیٹنگز کے بٹنوں پر واپس جائیں۔'});
+['← app','log out','team','guide pages','terms & conditions','support contacts','← settings'].forEach(k=>{if(CE_HELP_KEYS.indexOf(k)<0)CE_HELP_KEYS.push(k)});CE_HELP_KEYS.sort((a,b)=>b.length-a.length);

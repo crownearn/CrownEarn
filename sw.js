@@ -1,14 +1,20 @@
 /* CrownEarn service worker: network-first for the app's own files, with an offline fallback.
    Supabase and other sites are never cached, so balances and chat are always live. */
-const V='crownearn-v21',SHELL=['./','index.html','app.js','theme.css','manifest.json','icon-192.png','logo-mark.svg'];
+const V='crownearn-v23',SHELL=['./','index.html','app.js?v=64','theme.css?v=28','manifest.json?v=6','icon-192.png?v=15','icon-512.png?v=15','logo-mark.svg'],CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
 const OFFLINE='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050a1a"><title>CrownEarn - Offline</title><style>html,body{margin:0;height:100%;background:#050a1a;color:#eaf0ff;font-family:system-ui,sans-serif}body{display:grid;place-items:center;text-align:center;padding:24px}img{width:96px;height:96px;border-radius:24px}h1{font-size:22px;margin:16px 0 6px}p{margin:4px 0;color:#8d9abd;line-height:1.7}button{margin-top:18px;padding:12px 26px;border:0;border-radius:14px;font-size:16px;font-weight:700;background:#f3c969;color:#2a1d00}</style></head><body><div><img src="icon-192.png" alt=""><h1>You are offline</h1><p>Check your internet connection and try again.</p><p dir="rtl">انٹرنیٹ بند ہے۔ کنکشن چیک کر کے دوبارہ کوشش کریں۔</p><button onclick="location.reload()">Retry / دوبارہ کوشش</button></div></body></html>';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})).concat([c.add(new Request(CDN,{mode:'cors'})).catch(()=>{})]))).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);
- if(r.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('admin.html')||u.pathname.endsWith('admin.js'))return;
+ if(r.method!=='GET')return;
+ /* the Supabase library never changes for a given version: serve it from the cache at once */
+ if(r.url===CDN){e.respondWith(caches.match(CDN).then(m=>m||fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(CDN,c))}return res})));return}
+ if(u.origin!==location.origin||u.pathname.endsWith('admin.html')||u.pathname.endsWith('admin.js'))return;
+ const asset=/\.(js|css|png|jpe?g|svg|webp|json)$/.test(u.pathname)&&u.searchParams.has('v');
+ /* versioned files open instantly from the cache and refresh quietly in the background; pages are always fetched fresh first */
+ if(asset){e.respondWith(caches.match(r).then(m=>{const net=fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res}).catch(()=>m||Response.error());return m||net}));return}
  e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res})
-  .catch(()=>r.mode==='navigate'?new Response(OFFLINE,{headers:{'content-type':'text/html;charset=utf-8'}}):caches.match(r).then(m=>m||Response.error())))});
+  .catch(()=>r.mode==='navigate'?new Response(OFFLINE,{headers:{'content-type':'text/html;charset=utf-8'}}):caches.match(r,{ignoreSearch:true}).then(m=>m||Response.error())))});
 
 /* ---- Phone push alerts (app band hone par bhi) ---- */
 self.addEventListener('push',e=>{

@@ -516,7 +516,7 @@ return{open,close,typing,act,send,stop,menu,play,pick,view,faq,ref:v=>{ref=v}}})
 (function () {
   if (window.SFX) return;
   var KEY = 'ce_sfx', on = true, ctx = null;
-  try { on = localStorage.getItem(KEY) !== '0'; } catch (e) {}
+  on = true; /* sound is always on (device volume / silent mode decides) */
   var AC = window.AudioContext || window.webkitAudioContext;
 
   function ac() {
@@ -528,6 +528,13 @@ return{open,close,typing,act,send,stop,menu,play,pick,view,faq,ref:v=>{ref=v}}})
     return ctx;
   }
 
+  var mst = null;
+  function master(c) {
+    if (mst && mst.c === c) return mst.n;
+    var g = c.createGain(); g.gain.value = 2.1;
+    var k = c.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 4; k.attack.value = 0.003; k.release.value = 0.2;
+    g.connect(k); k.connect(c.destination); mst = { c: c, n: g }; return g;
+  }
   /* one soft note: frequency, start offset, length, wave, loudness, optional glide-to frequency */
   function note(c, f, at, len, type, vol, to) {
     var t0 = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
@@ -537,7 +544,7 @@ return{open,close,typing,act,send,stop,menu,play,pick,view,faq,ref:v=>{ref=v}}})
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
-    o.connect(g); g.connect(c.destination);
+    o.connect(g); g.connect(master(c));
     o.start(t0); o.stop(t0 + len + 0.03);
   }
 
@@ -572,13 +579,7 @@ return{open,close,typing,act,send,stop,menu,play,pick,view,faq,ref:v=>{ref=v}}})
   window.SFX = {
     play: play,
     isOn: function () { return on; },
-    toggle: function (btn) {
-      on = !on;
-      try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
-      label(btn);
-      if (on) play('success');
-      return on;
-    }
+    toggle: function () { return true; }
   };
 
   /* Browsers only allow sound after the first tap: prepare the audio engine on the first touch */
@@ -633,7 +634,7 @@ const KIND={daily_bonus:'Daily bonus',task_reward:'Task reward',deposit:'Deposit
 const mascotSvg=s=>`<img src="logo-mark.svg?v=13" width="${s}" height="${s}" class="mas" alt="" style="object-fit:contain">`;
 const mascot=(s,k)=>{const u=window.CE&&CE.logo?CE.logo(k||'main'):'';return u?`<img src="${esc(u)}" width="${s}" height="${s}" class="mas" alt="" style="object-fit:contain;border-radius:22%">`:mascotSvg(s)};
 function toast(m){
- const bad=/error|not enough|invalid|cannot|can't|fail|reject|already|wrong|must|blocked|please enter|enter a|do not match/i.test(m);
+ const bad=/error|not enough|invalid|cannot|can't|fail|reject|already|wrong|must|blocked|please enter|please tick|enter a|do not match/i.test(m);
  const ic=bad?'✕':'✓';
  const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');
  d.style.cssText='display:flex;align-items:center;gap:10px;text-align:left';
@@ -814,13 +815,14 @@ async function proofLoad(){try{const[a,b,c]=await Promise.all([sb.rpc('public_st
 function auth(){$('nav').innerHTML='';$('app').innerHTML=`<div class="card" style="text-align:center;margin-top:30px">${mascot(96,'login')}<div class="hd" style="font-size:30px">CrownEarn</div><div class="mute">Complete tasks. Earn rewards. Withdraw to PKR.</div><div style="text-align:start">${mode==='signup'?`<label>Your name</label><input id="nm" placeholder="Name"><label>Referral code (optional)</label><input id="rf" value="${esc(REF)}" placeholder="Optional">`:''}<label>Email</label><input id="em" type="email" placeholder="you@email.com" autocomplete="email"><label>Password</label>${PWF('pw',mode==='signup'?'8+ characters':'Password',mode==='signup'?'new-password':'current-password')}${mode==='signup'?'<label>Confirm password</label>'+PWF('pw2','Re-enter your password','new-password'):'<div style="text-align:end;margin-top:6px"><a onclick="openForgotPw()" style="font-size:13px;color:var(--pri)">'+L('Forgot password?','پاس ورڈ بھول گئے؟')+'</a></div>'}</div><button class="g w" style="margin-top:16px" onclick="doAuth()">${mode==='signup'?'Create account':'Log in'}</button><p class="mute" style="margin-top:12px">${mode==='signup'?'Already have an account?':'New here?'} <a href="#" onclick="mode='${mode==='signup'?'login':'signup'}';auth();return false" style="color:var(--pri);font-weight:700">${mode==='signup'?'Log in':'Create account'}</a></p><div id="proof"></div></div>`;proofLoad();googleBtn()}
 const GSVG='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 async function googleBtn(){try{const{data}=await sb.from('settings').select('value').eq('key','google_login').maybeSingle();if(!data||+data.value!==1)return;const b=document.querySelector('#app button.g.w');if(!b||document.getElementById('gb'))return;b.insertAdjacentHTML('afterend','<div id="gb"><div class="orsep"><span>'+L('or','یا')+'</span></div><button type="button" class="gbtn" onclick="googleLogin()">'+GSVG+'<span>'+L('Continue with Google','گوگل کے ساتھ جاری رکھیں')+'</span></button></div>')}catch(e){}}
-async function googleLogin(){try{if(mode==='signup'&&REF)localStorage.setItem('ce_ref',REF)}catch(e){}const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast(error.message)}
+async function googleLogin(){{const ag=$('ce_agree');if(mode==='signup'&&ag&&!ag.checked){toast(L('Please tick "I agree" to the Terms & Conditions','براہِ کرم شرائط و ضوابط پر اتفاق کا نشان لگائیں'));return}}try{if(mode==='signup'&&REF)localStorage.setItem('ce_ref',REF)}catch(e){}const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast(error.message)}
 async function applyRef(){try{const r=localStorage.getItem('ce_ref');if(r){localStorage.removeItem('ce_ref');await sb.rpc('apply_referral',{p_ref:r})}}catch(e){}}
 async function doAuth(){const em=$('em').value.trim(),pw=$('pw').value;
  if(!em||pw.length<6){toast('Enter your email and a password of 6+ characters');return}
  if(mode==='signup'){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Enter a valid email');return}
   if(pw.length<8){toast(L('Password must be at least 8 characters','پاس ورڈ کم از کم 8 حروف کا ہو'));return}
   if(pw!==$('pw2').value){toast('Passwords do not match');return}
+  {const ag=$('ce_agree');if(ag&&!ag.checked){toast(L('Please tick "I agree" to the Terms & Conditions','براہِ کرم شرائط و ضوابط پر اتفاق کا نشان لگائیں'));ag.focus();return}}
   const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:($('nm').value.trim()||'Friend').slice(0,40),ref:($('rf').value||'').trim(),dev:devId()}}});
   if(error){toast(error.message);return}
   if(!data.session){toast('Check your email to confirm, then log in');mode='login';auth();return}U=data.user}
@@ -996,19 +998,19 @@ const IT=d=>{const p=String((d&&d.title)||'').split('|');if(p.length<2)return nu
 const EM=['🍒','7️⃣','💎','🍀','👑','🎁'];
 const reel=(o,s)=>{const l=[...EM.slice(o),...EM.slice(0,o)];return `<div class="lkr"><div style="animation-duration:${s}s">${[...l,...l].map(e=>`<span>${e}</span>`).join('')}</div></div>`};
 function homeHtml(){const d=((B&&B.draws)||[]).filter(isOpen).sort((a,b)=>b.prize_points-a.prize_points)[0],w=((B&&B.winners)||[])[0];
- const it=d?IT(d):null;const body=d?`<div class="lkp">🏆 ${d.prize_points} pts</div><div class="lkn">≈ PKR ${rsF(d.prize_points)}</div><div class="lkd">${esc(it?it.n:d.title)}</div><div class="lkm2"><span>${d.entry_cost>0?'Entry: '+d.entry_cost+' pts':'Free entry'}</span> · <span>${d.entries} joined</span></div>`:'<div class="lkd" style="margin:14px 0 12px">Next draw coming soon ✨</div>';
+ const it=d?IT(d):null;const body=d?`${d.prize_points>0?`<div class="lkp">🏆 ${d.prize_points} pts</div><div class="lkn">≈ PKR ${rsF(d.prize_points)}</div>`:'<div class="lkp" style="font-size:26px">🎁 Special prize</div>'}<div class="lkd">${esc(it?it.n:d.title)}</div><div class="lkm2"><span>${d.entry_cost>0?'Entry: '+d.entry_cost+' pts':'Free entry'}</span> · <span>${d.entries} joined</span></div>`:'<div class="lkd" style="margin:14px 0 12px">Next draw coming soon ✨</div>';
  const act=d?(d.joined?'<span class="lkj">Joined ✔ Good luck 🍀</span>':`<button class="lkb" onclick="LuckyDraw.join(${d.id})">Join now 🍀</button>`):'';
  return `<div class="lk" id="lkHome"><i class="lks" style="top:10px;left:14px">✨</i><i class="lks" style="top:16px;right:16px;animation-delay:.6s">💎</i><i class="lks" style="bottom:56px;left:10px;animation-delay:1.1s">⭐</i><i class="lks" style="bottom:70px;right:12px;animation-delay:1.6s">✨</i>
-<div class="lkt"><span>👑</span><b>Lucky Draw</b><span>👑</span></div>${it&&it.img?`<div class="lkgift" style="height:96px"><img class="lkimg" src="${esc(it.img)}" alt="" onerror="this.style.display='none'"></div>`:'<div class="lkgift"><span class="lkg1">🎟️</span><span class="lkg2">🎁</span><span class="lkg3">🎟️</span></div>'}${body}
-<div class="lkrow">${act}<button class="lko" onclick="LuckyDraw.open()">View all draws</button></div>${w?`<div class="lkw">🎉 ${esc(w.name)} won ${w.prize_points} pts</div>`:''}</div>`}
+<div class="lkt"><span>👑</span><b>Lucky Draw</b><span>👑</span></div>${it&&it.img?`<div class="lkgift" style="height:150px;padding:0;overflow:hidden"><img class="lkimg" style="width:100%;height:100%;object-fit:cover;border-radius:14px" src="${esc(it.img)}" alt="" onerror="this.style.display='none'"></div>`:'<div class="lkgift"><span class="lkg1">🎟️</span><span class="lkg2">🎁</span><span class="lkg3">🎟️</span></div>'}${body}
+<div class="lkrow">${act}<button class="lko" onclick="LuckyDraw.open()">View all draws</button></div>${w?`<div class="lkw">🎉 ${esc(w.name)} won ${w.prize_points>0?w.prize_points+' pts':'a prize'}</div>`:''}</div>`}
 function inject(force){const app=document.getElementById('app');if(!app||!B)return;const qa=app.querySelector('.qa');if(!qa||!app.querySelector('.hero'))return;
  const ex=document.getElementById('lkHome');if(ex&&!force)return;if(ex)ex.remove();qa.insertAdjacentHTML('afterend',homeHtml())}
 function card(d){const open=isOpen(d),it=IT(d);
  const act=d.joined?'<span class="tag">Joined ✔</span>':open?`<button onclick="LuckyDraw.join(${d.id})">Join</button>`:'<span class="tag">Entries closed</span>';
- return `<div class="card"><div class="gr">${it&&it.img?`<img src="${esc(it.img)}" alt="" onerror="this.style.display='none'" style="width:54px;height:54px;border-radius:14px;object-fit:cover;flex:none;border:2px solid #ffd54a">`:'<span class="ic c1">🎁</span>'}<div><b>${esc(it?it.n:d.title)}</b><div class="mute">${d.entry_cost>0?'Entry: '+d.entry_cost+' pts':'Free entry'}</div></div></div>
-<div class="row" style="margin-top:10px"><span class="rw">🏆 ${d.prize_points} pts · PKR ${rsF(d.prize_points)}</span>${act}</div>
+ return `<div class="card"><div class="gr">${it&&it.img?`<img src="${esc(it.img)}" alt="" onerror="this.style.display='none'" style="width:96px;height:54px;border-radius:12px;object-fit:cover;flex:none;border:2px solid #ffd54a">`:'<span class="ic c1">🎁</span>'}<div><b>${esc(it?it.n:d.title)}</b><div class="mute">${d.entry_cost>0?'Entry: '+d.entry_cost+' pts':'Free entry'}</div></div></div>
+<div class="row" style="margin-top:10px"><span class="rw">${d.prize_points>0?'🏆 '+d.prize_points+' pts · PKR '+rsF(d.prize_points):'🎁 Special prize'}</span>${act}</div>
 <div class="mute" style="margin-top:6px">${d.entries} joined</div>${d.ends_at?`<div class="mute">Ends: ${when(d.ends_at)}</div>`:''}${!open&&d.joined?'<div class="mute">Winner coming soon</div>':''}</div>`}
-const wn=w=>`<div class="card row"><div><b>${esc(String(w.title).split('|')[0].trim())}</b><div class="mute">${esc(w.name)}${w.me?' (you)':''}</div></div><span class="rw">${String(w.title).includes('|')?'🎁':'+'+w.prize_points+' pts'}</span></div>`;
+const wn=w=>`<div class="card row"><div><b>${esc(String(w.title).split('|')[0].trim())}</b><div class="mute">${esc(w.name)}${w.me?' (you)':''}</div></div><span class="rw">${(String(w.title).includes('|')||!(w.prize_points>0))?'🎁':'+'+w.prize_points+' pts'}</span></div>`;
 function paint(){const e=document.getElementById('ldb');if(!e||!ready())return;const ds=(B&&B.draws)||[],ws=(B&&B.winners)||[];
  e.innerHTML=`<div class="row"><div class="hd gr" style="font-size:20px">🎰 <span class="lkg">Lucky Draw</span></div><button class="o" style="padding:4px 12px" onclick="LuckyDraw.close()" aria-label="Close">✕</button></div>
 <div class="mute">Your points: <b>${P.points}</b></div>
@@ -1472,7 +1474,7 @@ openHelp=function(){if(arguments.length||$('hp')||$('gdp'))return _openHelpChat.
    if(any)compute()}
  }catch(e){}};
  CE.maybeEditor=()=>{if(window.__ceEd||!/[?&]edit=1/.test(location.search))return;if(typeof P==='undefined'||!P||!P.is_admin)return;window.__ceEd=1;const s=document.createElement('script');s.src='editor.js?v=4';document.body.appendChild(s)};
- CE.refresh=async()=>{try{const{data,error}=await sb.from('settings').select('key,text_value').in('key',KEYS);if(error||!data)return;
+ CE._r0=async()=>{try{const{data,error}=await sb.from('settings').select('key,text_value').in('key',KEYS);if(error||!data)return;
   const g=Object.fromEntries(data.map(r=>[r.key,r.text_value||'']));let ch=0;
   if('wd_tiers' in g){let t=[];try{t=JSON.parse(g.wd_tiers||'[]');if(!Array.isArray(t))t=[]}catch(e){t=[]}t=t.filter(x=>x&&+x.a>0).map(x=>({a:+x.a,f:Math.max(0,+x.f||0)})).sort((a,b)=>a.a-b.a);if(JSON.stringify(t)!==JSON.stringify(CE.tiers)){CE.tiers=t;ch=1}}
   if('ui_config' in g){let u={};try{u=JSON.parse(g.ui_config||'{}')||{}}catch(e){u={}}if(JSON.stringify(u)!==JSON.stringify(CE.ui)){CE.ui=u;ch=1}}
@@ -1483,6 +1485,7 @@ openHelp=function(){if(arguments.length||$('hp')||$('gdp'))return _openHelpChat.
   CE.applyCss();
   if(ch){if(typeof P!=='undefined'&&P&&typeof draw==='function')draw();else if(typeof U!=='undefined'&&!U&&typeof auth==='function'&&document.querySelector('#app .card input#em')&&!document.getElementById('em').value&&!(document.getElementById('pw')||{}).value)auth();CE.applyLayout();CE.applyTexts();CE.applyLogos()}
  }catch(e){}};
+ CE.refresh=async()=>{try{await CE._r0()}finally{window.__ceCfg=1}};
  CE.applyCss();
  /* after every screen draw: swap logos, apply texts, and refresh the admin settings now and then */
  const _d=draw;let last=0;
@@ -1907,6 +1910,7 @@ ur: `# شرائط و ضوابط
       '.ce-em{background:linear-gradient(135deg,#3b82f6,#6366f1)}' +
       /* login screen: terms line */
       '.ce-terms{margin-top:12px;font-size:12.5px;opacity:.85;text-align:center;line-height:1.6}' +
+      '.ce-agree{display:flex;gap:10px;align-items:center;justify-content:center;cursor:pointer;text-align:start;font-weight:600}.ce-agree input{width:22px;height:22px;flex:none;accent-color:var(--pri,#6a4cf5)}' +
       '.ce-terms a{color:var(--pri,#6a4cf5);font-weight:700;text-decoration:underline}' +
       '.ce-tbody{max-height:62vh;overflow:auto;text-align:start;margin-top:10px}';
     var st = document.createElement('style');
@@ -1949,7 +1953,6 @@ ur: `# شرائط و ضوابط
       } catch (e) { }
       var h = '<div class="ce-set">' +
         row(I.globe, '#3b82f6', '#22d3ee', u ? 'زبان' : 'Language', u ? 'Switch to English' : 'اردو میں تبدیل کریں', "Lang.toggle()") +
-        soundRow(u) +
         row(I.lock, '#7c4dff', '#c77dff', u ? 'پاس ورڈ بدلیں' : 'Change password', '', "closeW();openChangePw()") +
         row(I.bell, '#f59e0b', '#fbbf24', u ? 'فون الرٹ' : 'Phone alerts', u ? 'الرٹ آن یا بند کریں' : 'Turn alerts on or off', "closeW();window.Notify&&Notify.open()") +
         ((window.CE && CE.bip) ? row(I.down, '#12994a', '#2fd08a', u ? 'ایپ انسٹال کریں' : 'Install app', u ? 'ہوم اسکرین پر لگائیں' : 'Add to your home screen', "closeW();CE.install()") : '') +
@@ -2075,7 +2078,7 @@ ur: `# شرائط و ضوابط
     }
     function pgHtml(p) {
       var x = pgPick(p, isUr()), h = '', im = pgImg(p.img);
-      if (im) h += '<img src="' + escH(im) + '" alt="" style="width:100%;border-radius:16px;display:block;margin-bottom:10px" loading="lazy">';
+      if (im) h += '<div style="padding:5px;border-radius:20px;background:linear-gradient(145deg,var(--gold,#f3c969),rgba(243,201,105,.25));box-shadow:0 10px 26px rgba(0,0,0,.35);margin-bottom:12px"><img src="' + escH(im) + '" alt="" style="width:100%;max-height:260px;object-fit:cover;border-radius:15px;display:block;background:var(--card,#0c1530)" loading="lazy"></div>';
       var body = (x.t ? '# ' + x.t + '\n' : '') + x.b;
       if (body.trim() && typeof guideHtml === 'function') h += guideHtml(body);
       return h;
@@ -2086,7 +2089,12 @@ ur: `# شرائط و ضوابط
       var og = guideGet, os = guideSlides;
       window.guideGet = async function () {
         var g = await og(), p = await pagesGet();
-        if (!p) return g; /* admin ne pages set nahi kiye: purana tareeqa */
+        if (!p) {
+          /* admin has not set pages: old text guide if he wrote one, otherwise the built-in guide */
+          var hasOld = !!((g && (g.en || g.ur)) || (g && g.mode === 'image' && g.images && g.images.length));
+          if (hasOld || !window.CE_GUIDE_DEF) return g;
+          p = window.CE_GUIDE_DEF;
+        }
         return Object.assign({}, g, { pages: p, mode: 'text', en: pgText(p, false), ur: pgText(p, true) });
       };
       window.guideSlides = function (g) {
@@ -2125,7 +2133,12 @@ ur: `# شرائط و ضوابط
         ? (signup ? 'اکاؤنٹ بنانے کا مطلب ہے کہ آپ ہماری ' : 'لاگ اِن کرنے کا مطلب ہے کہ آپ ہماری ') + '<a href="#" onclick="CE_openTerms();return false">شرائط و ضوابط</a> سے متفق ہیں۔'
         : (signup ? 'By creating an account you agree to our ' : 'By logging in you agree to our ') + '<a href="#" onclick="CE_openTerms();return false">Terms &amp; Conditions</a>.';
       var d = document.createElement('div');
-      d.className = 'ce-terms'; d.innerHTML = line;
+      d.className = 'ce-terms';
+      if (signup) {
+        d.innerHTML = '<label class="ce-agree"><input type="checkbox" id="ce_agree"><span>' + (u
+          ? 'میں <a href="#" onclick="CE_openTerms();return false">شرائط و ضوابط</a> سے اتفاق کرتا ہوں'
+          : 'I agree to the <a href="#" onclick="CE_openTerms();return false">Terms &amp; Conditions</a>') + '</span></label>';
+      } else d.innerHTML = line;
       pr.parentNode.insertBefore(d, pr);
     }
     var traf = 0;
@@ -2240,3 +2253,35 @@ ur: `# شرائط و ضوابط
  document.addEventListener('visibilitychange',function(){if(!document.hidden)try{staffInit()}catch(e){}});
  if(typeof mountFab==='function'){var _mf=mountFab;mountFab=function(){_mf.apply(this,arguments);try{staffInit()}catch(e){}}}
 })();
+
+
+/* ===== Opening splash: the app shows the crown at once and opens only when theme, logos, fonts and the first screen are ready ===== */
+(function(){
+ var t0=Date.now(),done=0,cached=false,MAX=4500,waiting=0;
+ try{cached=!!localStorage.getItem('ce_ui')}catch(e){}
+ function hide(){if(done)return;done=1;clearInterval(iv);var s=document.getElementById('ce-splash');if(!s)return;s.classList.add('out');setTimeout(function(){try{s.remove()}catch(e){}},700)}
+ function ready(){var a=document.getElementById('app');return !!a&&!a.querySelector('.ld0')&&a.children.length>0}
+ function check(){
+  if(done)return;var el=Date.now()-t0;
+  if(el>MAX){hide();return}
+  if(!(ready()&&(window.__ceCfg||cached)))return;
+  var imgs=[].slice.call(document.images).filter(function(i){return !i.complete&&i.getAttribute('src')});
+  var fl=document.fonts&&document.fonts.status==='loading';
+  if(!imgs.length&&!fl){hide();return}
+  if(waiting)return;waiting=1;
+  var rest=Math.max(300,Math.min(1400,MAX-el));
+  var all=Promise.all(imgs.map(function(i){return new Promise(function(r){i.addEventListener('load',r);i.addEventListener('error',r)})})).then(function(){return document.fonts?document.fonts.ready:0});
+  Promise.race([all,new Promise(function(r){setTimeout(r,rest)})]).then(hide,hide)}
+ var iv=setInterval(check,70);window.ceReveal=hide;check();
+})();
+
+/* ===== guide-default.js: built-in guide pages (English + Urdu). The admin can edit, add, delete and add pictures. ===== */
+window.CE_GUIDE_DEF=[
+ {t:'Welcome to CrownEarn 👑',b:'Complete simple tasks, collect points and withdraw your earnings to JazzCash or Easypaisa.\nThis short guide shows you how everything works. It takes one minute.',tu:'کراؤن ارن میں خوش آمدید 👑',bu:'آسان ٹاسک مکمل کریں، پوائنٹس جمع کریں اور اپنی کمائی جاز کیش یا ایزی پیسہ میں نکلوائیں۔\nیہ مختصر گائیڈ بتاتی ہے کہ سب کچھ کیسے چلتا ہے۔ اس میں صرف ایک منٹ لگتا ہے۔'},
+ {t:'1. Do tasks ✅',b:'- Open the Tasks tab and pick a task.\n- Follow the steps exactly as written.\n- Send your proof, for example a screenshot.\n- When your proof is approved, the points are added to your wallet.',tu:'1. ٹاسک کریں ✅',bu:'- ٹاسک والا ٹیب کھولیں اور کوئی ٹاسک چنیں۔\n- جو مراحل لکھے ہیں بالکل ویسے کریں۔\n- اپنا ثبوت بھیجیں، مثلاً اسکرین شاٹ۔\n- ثبوت منظور ہوتے ہی پوائنٹس آپ کے والیٹ میں آ جاتے ہیں۔'},
+ {t:'2. Daily bonus 🎁',b:'Open the app every day and claim your daily bonus.\nKeep your streak going to earn more.',tu:'2. روزانہ بونس 🎁',bu:'ہر روز ایپ کھولیں اور اپنا روزانہ بونس لیں۔\nلگاتار آتے رہیں گے تو زیادہ ملے گا۔'},
+ {t:'3. Invite friends 🤝',b:'Share your referral code from the Refer tab.\nYou earn a bonus when your friend joins with your code. The exact reward is shown in the Refer tab.',tu:'3. دوستوں کو بلائیں 🤝',bu:'ریفر والے ٹیب سے اپنا ریفرل کوڈ شیئر کریں۔\nآپ کا دوست آپ کے کوڈ سے شامل ہو تو آپ کو بونس ملتا ہے۔ اصل انعام ریفر والے ٹیب میں لکھا ہوتا ہے۔'},
+ {t:'4. Lucky draw 🎟️',b:'Join a lucky draw from the Draw tab.\nWhen the draw closes, a winner is picked and gets a notification.',tu:'4. لکی ڈرا 🎟️',bu:'ڈرا والے ٹیب سے کسی لکی ڈرا میں شامل ہوں۔\nڈرا بند ہونے پر ایک فاتح چنا جاتا ہے اور اسے نوٹیفکیشن ملتی ہے۔'},
+ {t:'5. Wallet and withdrawals 💳',b:'- Your points are worth the PKR amount shown at the top of the Withdraw screen.\n- Open Wallet, press Withdraw, choose the amount and JazzCash or Easypaisa.\n- Check the summary, then confirm.\n- Our team reviews every request. The expected time is shown on the screen.',tu:'5. والیٹ اور رقم نکلوانا 💳',bu:'- آپ کے پوائنٹس کی رقم ودڈرا اسکرین کے اوپر لکھی ہوتی ہے۔\n- والیٹ کھولیں، ودڈرا دبائیں، رقم اور جاز کیش یا ایزی پیسہ چنیں۔\n- خلاصہ دیکھیں، پھر تصدیق کریں۔\n- ہماری ٹیم ہر درخواست جانچتی ہے۔ متوقع وقت اسکرین پر لکھا ہوتا ہے۔'},
+ {t:'6. Stay safe 🔒',b:'- Never share your password or any code you receive.\n- Use one account per person.\n- Fake or copied proofs lead to a ban.\n- Need help? Tap the customer service button in the app.',tu:'6. محفوظ رہیں 🔒',bu:'- اپنا پاس ورڈ یا موصول ہونے والا کوئی کوڈ کسی کو نہ بتائیں۔\n- ہر شخص کا صرف ایک اکاؤنٹ ہو۔\n- جعلی یا نقل شدہ ثبوت پر اکاؤنٹ بند ہو سکتا ہے۔\n- مدد چاہیے؟ ایپ میں کسٹمر سروس کا بٹن دبائیں۔'}
+];

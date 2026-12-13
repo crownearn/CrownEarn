@@ -16,20 +16,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://moumogjmoawzxgdpilyl.supabase.co" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=14">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin>
+<link rel="preload" as="script" href="app.js?v=64">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=15">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CrownEarn">
 <meta property="og:title" content="CrownEarn - Complete Tasks, Earn Rewards, Withdraw to PKR">
 <meta property="og:description" content="Complete simple tasks, earn points and withdraw to JazzCash or Easypaisa.">
 <meta property="og:url" content="https://crownearn.github.io/CrownEarn/">
-<meta property="og:image" content="https://crownearn.github.io/CrownEarn/icon-512.png?v=14">
+<meta property="og:image" content="https://crownearn.github.io/CrownEarn/icon-512.png?v=15">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"CrownEarn","url":"https://crownearn.github.io/CrownEarn/","inLanguage":["en","ur"]},{"@type":"WebApplication","name":"CrownEarn","url":"https://crownearn.github.io/CrownEarn/","description":"Task-based rewards platform: complete tasks, earn points and withdraw to JazzCash or Easypaisa in PKR.","applicationCategory":"LifestyleApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript"}]}</script>
 <link rel="manifest" href="manifest.json?v=6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CrownEarn">
-<link rel="apple-touch-icon" href="icon-192.png?v=14">
+<link rel="apple-touch-icon" href="icon-192.png?v=15">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <style>
@@ -126,9 +129,33 @@ a.bt{display:inline-block;text-decoration:none;font-weight:700;border-radius:14p
 @keyframes ld0f{50%{transform:translateY(-8px)}}@keyframes ld0s{60%,100%{transform:translateX(120%)}}@keyframes ld0b{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 @media(prefers-reduced-motion:reduce){.ld0r i,.ld0t,.ld0s,.ld0b i{animation:none}}
 </style>
+<style id="ce-splash-css">
+#ce-splash{position:fixed;inset:0;z-index:99999;background:#050a1a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s;animation:cesAuto .01s 7s forwards}
+#ce-splash.out{opacity:0;visibility:hidden;pointer-events:none}
+#ce-splash svg{width:118px;height:auto;display:block;filter:drop-shadow(0 12px 30px rgba(243,201,105,.5));animation:cesBob 2.4s ease-in-out infinite}
+#ce-splash .t{font:800 30px/1.1 Sora,system-ui,sans-serif;letter-spacing:.6px;background:linear-gradient(90deg,#c98a00,#ffe27a,#c98a00,#ffe27a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cesSh 2.6s linear infinite}
+#ce-splash .b{width:168px;height:6px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+#ce-splash .b i{display:block;width:42%;height:100%;border-radius:99px;background:linear-gradient(90deg,#f3c969,#fff0bd);animation:cesBar 1.2s ease-in-out infinite}
+@keyframes cesBob{50%{transform:translateY(-6px) scale(1.03)}}
+@keyframes cesSh{to{background-position:-200% 0}}
+@keyframes cesBar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@keyframes cesAuto{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){#ce-splash svg,#ce-splash .t,#ce-splash .b i{animation:none}}
+</style>
+<noscript><style>#ce-splash{display:none}</style></noscript>
 <link rel="stylesheet" href="theme.css?v=28">
 </head>
 <body>
+<div id="ce-splash" role="status" aria-live="polite" aria-label="Loading CrownEarn"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="80 88 352 376"><defs>
+ <radialGradient id="sp_bg" cx=".5" cy=".38" r=".85"><stop offset="0" stop-color="#1d3d9c"/><stop offset=".55" stop-color="#0a1a55"/><stop offset="1" stop-color="#030820"/></radialGradient>
+ <linearGradient id="sp_gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".3" stop-color="#ffd24f"/><stop offset=".7" stop-color="#e59e0c"/><stop offset="1" stop-color="#a9650a"/></linearGradient>
+ <linearGradient id="sp_gold2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c98308"/><stop offset=".5" stop-color="#ffe9a0"/><stop offset="1" stop-color="#c98308"/></linearGradient>
+ <linearGradient id="sp_ringg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".35" stop-color="#d9981a"/><stop offset=".6" stop-color="#ffe08a"/><stop offset="1" stop-color="#9a5f08"/></linearGradient>
+ <radialGradient id="sp_ruby" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffc2cf"/><stop offset=".4" stop-color="#e51b45"/><stop offset="1" stop-color="#6e0520"/></radialGradient>
+ <radialGradient id="sp_sap" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d9f3ff"/><stop offset=".45" stop-color="#2e93ee"/><stop offset="1" stop-color="#0a357f"/></radialGradient>
+ <radialGradient id="sp_rays" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb421" stop-opacity=".62"/><stop offset="1" stop-color="#ffb421" stop-opacity="0"/></radialGradient>
+</defs><path d="M126 304 L102 166 L186 230 L256 118 L326 230 L410 166 L386 304 Z" fill="url(#sp_gold)" stroke="url(#sp_gold)" stroke-width="14" stroke-linejoin="round"/><path d="M256 118 L186 230 L212 304 L256 304 Z" fill="#fff" opacity=".26"/><path d="M256 118 L326 230 L300 304 L256 304 Z" fill="#7a4300" opacity=".22"/><path d="M102 166 L186 230 L168 304 L126 304 Z" fill="#fff" opacity=".12"/><path d="M410 166 L326 230 L344 304 L386 304 Z" fill="#7a4300" opacity=".18"/><path d="M150 296 Q170 250 186 238 M362 296 Q342 250 326 238" fill="none" stroke="#7a4300" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/><path d="M256 214 L272 240 L256 266 L240 240 Z" fill="url(#sp_sap)" stroke="#7a4300" stroke-opacity=".5" stroke-width="3"/><path d="M256 220 L247 240 L256 244 Z" fill="#fff" opacity=".6"/><circle cx="102" cy="162" r="16" fill="url(#sp_gold)" stroke="#a9650a" stroke-width="2.5"/><circle cx="97.2" cy="157.2" r="5.1" fill="#fff" opacity=".8"/><circle cx="256" cy="114" r="20" fill="url(#sp_gold)" stroke="#a9650a" stroke-width="2.5"/><circle cx="250.0" cy="108.0" r="6.4" fill="#fff" opacity=".8"/><circle cx="410" cy="162" r="16" fill="url(#sp_gold)" stroke="#a9650a" stroke-width="2.5"/><circle cx="405.2" cy="157.2" r="5.1" fill="#fff" opacity=".8"/><rect x="118" y="314" width="276" height="44" rx="14" fill="url(#sp_gold2)" stroke="#7a4300" stroke-opacity=".4" stroke-width="2.5"/><rect x="128" y="319" width="256" height="8" rx="4" fill="#fff" opacity=".4"/><circle cx="256" cy="337" r="18" fill="#7a4300" opacity=".5"/><circle cx="256" cy="337" r="15" fill="url(#sp_ruby)"/><circle cx="250.8" cy="331.0" r="4.2" fill="#fff" opacity=".85"/><circle cx="204" cy="337" r="13" fill="#7a4300" opacity=".5"/><circle cx="204" cy="337" r="10" fill="url(#sp_sap)"/><circle cx="200.5" cy="333.0" r="2.8" fill="#fff" opacity=".85"/><circle cx="308" cy="337" r="13" fill="#7a4300" opacity=".5"/><circle cx="308" cy="337" r="10" fill="url(#sp_sap)"/><circle cx="304.5" cy="333.0" r="2.8" fill="#fff" opacity=".85"/><circle cx="160" cy="337" r="9.5" fill="#7a4300" opacity=".5"/><circle cx="160" cy="337" r="6.5" fill="url(#sp_sap)"/><circle cx="157.7" cy="334.4" r="1.8" fill="#fff" opacity=".85"/><circle cx="352" cy="337" r="9.5" fill="#7a4300" opacity=".5"/><circle cx="352" cy="337" r="6.5" fill="url(#sp_sap)"/><circle cx="349.7" cy="334.4" r="1.8" fill="#fff" opacity=".85"/><path d="M210 412 L256 376 L302 412" fill="none" stroke="url(#sp_gold)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M210 440 L256 404 L302 440" fill="none" stroke="url(#sp_gold)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity="0.78"/></svg><div class="t">CrownEarn</div><div class="b"><i></i></div></div>
+<script>setTimeout(function(){var s=document.getElementById("ce-splash");if(s)s.classList.add("out")},7000)</script>
 <script>
 let dip=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;try{if(localStorage.getItem('noinst'))return}catch(x){}
@@ -141,13 +168,13 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
 </script>
 <main id="app"><div class="ld0" role="status" aria-live="polite"><div class="ld0r"><i></i><i></i><i></i></div><div class="ld0t">CrownEarn</div><div class="ld0b"><i></i></div><div class="ld0s">Loading…</div></div></main>
 <noscript><div class="card"><h1>CrownEarn</h1><p>CrownEarn is a task-based rewards platform. Complete tasks, earn points and withdraw to JazzCash or Easypaisa in PKR. Please turn on JavaScript to use the app.</p></div></noscript>
-<script>try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}');if(c.tc){var tm=document.querySelector('meta[name=theme-color]');if(tm)tm.setAttribute('content',c.tc)}if(c.css){var st=document.createElement('style');st.id='ce-ui';st.textContent=c.css;document.head.appendChild(st)}
+<script>try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}');if(c.tc){var tm=document.querySelector('meta[name=theme-color]');if(tm)tm.setAttribute('content',c.tc);var sp=document.getElementById('ce-splash');if(sp)sp.style.background=c.tc}if(c.css){var st=document.createElement('style');st.id='ce-ui';st.textContent=c.css;document.head.appendChild(st)}
 if(c.l&&c.l.loading){var m=document.querySelector('.ld0');if(m){var im=new Image();im.src=c.l.loading;im.width=im.height=96;im.alt='';im.style.cssText='object-fit:contain;border-radius:22%';m.insertBefore(im,m.firstChild)}}}catch(e){}</script>
 <div id="sheet"></div>
 <nav id="nav"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>window.supabase||document.write('<script src="https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
-<script src="app.js?v=62"></script>
+<script src="app.js?v=64"></script>
 </body>
 </html>
