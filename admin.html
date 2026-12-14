@@ -54,7 +54,7 @@ label{display:block;font-weight:700;margin:12px 0 4px}
 .grp[open]>summary::after{transform:rotate(180deg)}
 .grp .gb{padding:0 14px 14px}
 .grp .card{border-radius:16px;margin-top:10px;background:var(--bg)}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);max-width:620px;display:flex;gap:2px;padding:6px;background:var(--card);border:2px solid var(--line);border-radius:99px;box-shadow:0 10px 30px rgba(36,27,75,.22);z-index:20}
+nav{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:none;display:flex;justify-content:center;gap:2px;padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border:0;border-top:2px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -8px 26px rgba(0,0,0,.22);z-index:20}nav button{max-width:110px}
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;color:var(--mute);border:0;border-radius:99px;padding:5px 1px;font-size:11px;line-height:1.15;min-width:0}
 nav button::before{display:block;font-size:20px;line-height:1.25}
 nav button:nth-child(1)::before{content:"📥"}nav button:nth-child(2)::before{content:"📋"}nav button:nth-child(3)::before{content:"👥"}
@@ -62,17 +62,17 @@ nav button:nth-child(4)::before{content:"💬"}nav button:nth-child(5)::before{c
 nav button.on{background:var(--pri);color:#fff}
 .toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:14px;z-index:60;max-width:92%;text-align:center}
 </style>
-<link rel="stylesheet" href="theme.css?v=28">
+<link rel="stylesheet" href="theme.css?v=29">
 </head>
 
 <body class="adm">
-<header class="ah"><img src="icon-192.png?v=16" alt="" width="46" height="46" style="border-radius:50%" onerror="this.style.display='none'"><div><div class="at">CrownEarn Admin 👑</div><div class="as">Control room</div></div></header>
+<header class="ah"><img src="icon-192.png?v=17" alt="" width="46" height="46" style="border-radius:50%" onerror="this.style.display='none'"><div><div class="at">CrownEarn Admin 👑</div><div class="as">Control room</div></div></header>
 <main id="app"><div class="card">Loading…</div></main>
 <nav id="nav"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>window.supabase||document.write('<script src="https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
-<script src="admin.js?v=67"></script>
+<script src="admin.js?v=68"></script>
 <script>
 (function(){
 const mask=n=>{const p=String(n||'User').trim().split(/\s+/);return p.length>1?p[0]+' '+p[p.length-1][0]+'.':p[0]};
