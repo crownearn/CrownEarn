@@ -676,7 +676,7 @@ function annUi(){
 function annPick(k,m){ANN.mode=k;ANN.mins=m;if(k==='custom'){const d=new Date(Date.now()+10*60000);d.setSeconds(0,0);const dt=$('ann_dt');if(dt&&!dt.value){const z=n=>String(n).padStart(2,'0');dt.value=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())}}annUi()}
 function announceCard(){
  const chips=ANN_PRE.map(([k,t,m])=>`<button type="button" data-k="${k}" class="${k===ANN.mode?'on':''}" onclick="annPick('${k}',${m})">${t}</button>`).join('');
- return `<div class="card ann"><div class="ann-h"><div class="ann-ic">📢</div><div><b>Announcement</b><small>Shown on every user's Home and sent as a phone alert</small></div></div>
+ return `<div class="card ann"><div class="ann-h"><div class="ann-ic">📢</div><div><b>Announcement <span style="font-size:11px;font-weight:600;opacity:.6">· schedule build 70</span></b><small>Shown on every user's Home and sent as a phone alert</small></div></div>
 <textarea id="s_an" maxlength="1000" rows="3" placeholder="e.g. New tasks added today!" oninput="annUi()">${esc(sv('announcement').text_value||'')}</textarea>
 <div class="ann-cnt" id="ann_cnt"></div>
 <div class="ann-pv"><span>Preview</span><div id="ann_pv"></div></div>
