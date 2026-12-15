@@ -660,8 +660,70 @@ function statsHtml(){const r=+((D.st.find(x=>x.key==='pkr_per_point')||{}).value
 const _inbox=inbox;inbox=function(){return statsHtml()+ibxView(_inbox())};
 function payCards(){return [['jazz','JazzCash'],['easy','Easypaisa']].map(([k,t])=>`<div class="card"><b>${t} account (shown to users when they deposit)</b><label>Number</label><input id="s_${k}n" inputmode="numeric" maxlength="11" value="${esc(sv('pay_'+k+'_number').text_value||'')}" placeholder="03XXXXXXXXX"><label>Account name</label><input id="s_${k}m" maxlength="60" value="${esc(sv('pay_'+k+'_name').text_value||'')}" placeholder="Name on your ${t} account"><div style="margin-top:8px">${B('ok','Save',`savePay2('${k}')`)}</div></div>`).join('')}
 async function savePay2(k){const n=$('s_'+k+'n').value.trim(),m=$('s_'+k+'m').value.trim();for(const[key,val]of[['pay_'+k+'_number',n],['pay_'+k+'_name',m]]){const{error}=await sb.rpc('set_text_setting',{p_key:key,p_text:val});if(error){toast(error.message);return}}toast('Saved');await load()}
-function announceCard(){return `<div class="card"><label style="margin-top:0">Announcement shown on every user's Home (leave empty to hide)</label><input id="s_an" maxlength="1000" value="${esc(sv('announcement').text_value||'')}" placeholder="e.g. New tasks added today!"><div style="margin-top:8px">${B('ok','Save','saveAnn()')}</div></div>`}
-async function saveAnn(){await rpc('set_text_setting',{p_key:'announcement',p_text:$('s_an').value.trim()},'Announcement saved')}
+window.ANN={mode:'now',mins:0};
+const ANN_PRE=[['now','Now',0],['m5','+5 min',5],['m10','+10 min',10],['m30','+30 min',30],['h1','+1 hour',60],['custom','Pick date & time',-1]];
+function annWhen(){if(ANN.mode==='now')return null;if(ANN.mode==='custom'){const v=($('ann_dt')||{}).value;return v?new Date(v):undefined}return new Date(Date.now()+ANN.mins*60000)}
+function annFmt(d){return d.toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
+function annUi(){
+ document.querySelectorAll('#annchips button').forEach(b=>b.classList.toggle('on',b.dataset.k===ANN.mode));
+ const dt=$('ann_dt');if(dt)dt.style.display=ANN.mode==='custom'?'block':'none';
+ const w=annWhen(),i=$('ann_when'),b=$('ann_go'),tx=$('s_an'),c=$('ann_cnt'),pv=$('ann_pv');
+ if(i)i.textContent=ANN.mode==='now'?'Sent right away to every user':(w===undefined?'Pick a date and time below':'Will be sent at '+annFmt(w));
+ if(b)b.textContent=ANN.mode==='now'?'📢 Send now':'⏰ Schedule';
+ if(tx&&c)c.textContent=tx.value.length+' / 1000';
+ if(tx&&pv)pv.textContent=tx.value.trim()||'Your message appears here';
+}
+function annPick(k,m){ANN.mode=k;ANN.mins=m;if(k==='custom'){const d=new Date(Date.now()+10*60000);d.setSeconds(0,0);const dt=$('ann_dt');if(dt&&!dt.value){const z=n=>String(n).padStart(2,'0');dt.value=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())}}annUi()}
+function announceCard(){
+ const chips=ANN_PRE.map(([k,t,m])=>`<button type="button" data-k="${k}" class="${k===ANN.mode?'on':''}" onclick="annPick('${k}',${m})">${t}</button>`).join('');
+ return `<div class="card ann"><div class="ann-h"><div class="ann-ic">📢</div><div><b>Announcement</b><small>Shown on every user's Home and sent as a phone alert</small></div></div>
+<textarea id="s_an" maxlength="1000" rows="3" placeholder="e.g. New tasks added today!" oninput="annUi()">${esc(sv('announcement').text_value||'')}</textarea>
+<div class="ann-cnt" id="ann_cnt"></div>
+<div class="ann-pv"><span>Preview</span><div id="ann_pv"></div></div>
+<div class="ann-lbl">When to send</div>
+<div class="ann-chips" id="annchips">${chips}</div>
+<input type="datetime-local" id="ann_dt" style="display:none" onchange="annUi()">
+<div class="ann-when" id="ann_when"></div>
+<div class="ann-btns"><button class="ok" id="ann_go" onclick="annGo()">📢 Send now</button><button class="o" onclick="annClear()">Hide announcement</button></div>
+<div class="ann-list" id="ann_list"></div></div>`}
+function annDenied(){if(window.ROLE==='viewer'){toast('View only: this role cannot change anything');return true}if(window.ROLE==='manager'){toast('Only the owner can do this');return true}return false}
+async function annGo(){
+ if(annDenied())return;
+ const tx=($('s_an').value||'').trim();if(!tx){toast('Write the announcement first');return}
+ const w=annWhen();if(w===undefined){toast('Pick a date and time');return}
+ if(w&&w.getTime()<Date.now()+20000){toast('Pick a time at least a minute from now');return}
+ const ok=await uiConfirm(w?'Schedule this announcement?':'Send to all users now?',tx.slice(0,160)+(w?'\n\nWill be sent at '+annFmt(w):'\n\nEveryone gets it on Home and as a phone alert.'),w?'Schedule':'Send now');
+ if(!ok)return;
+ const btn=$('ann_go');if(btn){if(btn.dataset.busy)return;btn.dataset.busy='1';btn.disabled=true}
+ try{
+  if(!w){const{error}=await sb.rpc('set_text_setting',{p_key:'announcement',p_text:tx});if(error){toast(error.message);return}toast('Announcement sent');await load()}
+  else{const{error}=await sb.rpc('schedule_announcement',{p_text:tx,p_send_at:w.toISOString()});if(error){toast(error.message);return}toast('Scheduled for '+annFmt(w));await annList()}
+ }finally{const b=$('ann_go');if(b){b.disabled=false;delete b.dataset.busy}}
+}
+async function annClear(){
+ if(annDenied())return;
+ if(!await uiConfirm('Hide the announcement?','The banner disappears from every user\'s Home. No alert is sent.','Hide'))return;
+ const{error}=await sb.rpc('set_text_setting',{p_key:'announcement',p_text:''});if(error){toast(error.message);return}toast('Announcement hidden');await load();
+}
+async function annCancel(id){
+ if(annDenied())return;
+ if(!await uiConfirm('Cancel this scheduled announcement?','It will not be sent.','Cancel it',true))return;
+ const{error}=await sb.rpc('cancel_scheduled_announcement',{p_id:id});if(error){toast(error.message);return}toast('Cancelled');await annList();
+}
+async function annList(){
+ const el=$('ann_list');if(!el||window.ROLE==='viewer'||window.ROLE==='manager')return;
+ const{data,error}=await sb.rpc('list_scheduled_announcements');
+ if(error){el.innerHTML='<div class="ann-warn">Scheduling is not set up yet. Run the latest security_fixes.sql in Supabase.</div>';return}
+ const items=(data&&data.items)||[],cron=!!(data&&data.cron);
+ let h='';
+ if(!cron)h+='<div class="ann-warn">⚠ The auto-sender is OFF, so scheduled messages will not go out. Turn on <b>pg_cron</b> in <a href="https://supabase.com/dashboard/project/moumogjmoawzxgdpilyl/database/extensions" target="_blank" rel="noopener">Database → Extensions</a>, then run the latest security_fixes.sql again.</div>';
+ if(items.length){h+='<div class="ann-lbl">Scheduled and recent</div>'+items.map(x=>{
+  const t=new Date(x.status==='sent'?(x.sent_at||x.send_at):x.send_at),st=x.status==='pending'?'<span class="ann-st p">Waiting</span>':x.status==='sent'?'<span class="ann-st s">Sent</span>':'<span class="ann-st c">Cancelled</span>';
+  return `<div class="ann-it"><div class="ann-it-t">${st}<span>${annFmt(t)}</span></div><div class="ann-it-b">${esc(String(x.body).slice(0,140))}</div>${x.status==='pending'?'<button class="o" onclick="annCancel('+x.id+')">Cancel</button>':''}</div>`}).join('')}
+ el.innerHTML=h;
+}
+var _annT=0;setInterval(()=>{const t=$('s_an');if(!t)return;if(!t.dataset.i){t.dataset.i='1';annUi();annList();_annT=0}else if(++_annT>=15){_annT=0;annList()}},1000);
+async function saveAnn(){annGo()}
 const _sv=settingsV;settingsV=function(){return _sv().replace(/<div class="card"><label style="margin-top:0">Deposit number shown to users<\/label>.*?<\/div><\/div>/,'').replace('<h1>Settings</h1>','<h1>Settings</h1>'+payCards()+announceCard())};
 const _draw=draw;
 draw=function(){_draw();document.querySelectorAll('button[onclick*="review_submission"][onclick*="p_ok:false"]').forEach(b=>{const m=/p_id:(\d+)/.exec(b.getAttribute('onclick'));if(m)b.setAttribute('onclick','rejW('+m[1]+')')});document.querySelectorAll('button[onclick*="review_withdraw"][onclick*="p_ok:true"]').forEach(b=>{const m=/p_id:(\d+)/.exec(b.getAttribute('onclick'));if(m)b.setAttribute('onclick','payW('+m[1]+')')});if(window.Chat){if(tab==='msgs'&&TH)Chat.open($('chat'),TH,'admin',TR);else Chat.close()}
@@ -856,6 +918,17 @@ function ceAdminLogo(){try{const u=ceUrl(sv('logo_admin').text_value||''),i=docu
 
 /* ===== Help switch: shows how to use every button, in Urdu, under the button ===== */
 const CE_HELP={
+ 'move up':'یہ صفحہ ایک درجہ اوپر لے جائیں۔',
+ 'move down':'یہ صفحہ ایک درجہ نیچے لے جائیں۔',
+ 'now':'اعلان فوراً سب صارفین کو بھیجا جائے گا۔',
+ '+5 min':'اعلان 5 منٹ بعد خود بخود بھیجا جائے گا۔ ٹیسٹ کے لیے مفید ہے۔',
+ '+10 min':'اعلان 10 منٹ بعد خود بخود بھیجا جائے گا۔',
+ '+30 min':'اعلان آدھے گھنٹے بعد خود بخود بھیجا جائے گا۔',
+ '+1 hour':'اعلان ایک گھنٹے بعد خود بخود بھیجا جائے گا۔',
+ 'pick date & time':'اپنی مرضی کی تاریخ اور وقت چنیں، اعلان اسی وقت بھیجا جائے گا۔',
+ 'preview':'اعلان صارف کو کیسا دکھے گا، اس کی جھلک۔',
+ 'send now':'اعلان لکھ کر بھیجیں۔ منتخب وقت کے مطابق فوراً یا مقررہ وقت پر جائے گا۔',
+ 'schedule':'اعلان مقررہ وقت پر بھیجنے کے لیے محفوظ کریں۔ بھیجنے سے پہلے اسے منسوخ کر سکتے ہیں۔',
  'refresh':'تازہ ترین ڈیٹا دوبارہ لوڈ کرتا ہے۔',
  'message':'اس صارف کے ساتھ چیٹ کھولتا ہے۔',
  'approve':'ثبوت یا ڈپازٹ درست ہو تو منظور کریں۔ صارف کو اس کے پوائنٹس یا رقم مل جاتی ہے۔',
@@ -1116,7 +1189,7 @@ ur: `# شرائط و ضوابط
     function pageEditor(p, i) {
       var h = '<div class="card" data-gp="' + i + '" style="margin:10px 0;background:rgba(127,127,170,.08)">' +
         '<div class="row"><b>Page ' + (i + 1) + '</b><div style="display:flex;gap:6px">' +
-        B('o', '&#8593;', 'gpMove(' + i + ',-1)') + B('o', '&#8595;', 'gpMove(' + i + ',1)') + B('no', 'Delete', 'gpDel(' + i + ')') + '</div></div>' +
+        '<button class="o" aria-label="Move up" onclick="gpMove(' + i + ',-1)">&#8593;</button>' + '<button class="o" aria-label="Move down" onclick="gpMove(' + i + ',1)">&#8595;</button>' + B('no', 'Delete', 'gpDel(' + i + ')') + '</div></div>' +
         '<label>Title</label><input data-f="t" value="' + A(p.t) + '" placeholder="For example: How to earn">' +
         '<label>Text</label><textarea data-f="b" rows="4" style="width:100%" placeholder="Write the page text. A line starting with - becomes a bullet.">' + A(p.b) + '</textarea>';
       if (p.img) {

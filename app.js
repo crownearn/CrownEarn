@@ -1991,7 +1991,7 @@ ur: `# شرائط و ضوابط
         who = escH((typeof P !== 'undefined' && P && P.name) || '') + ((typeof U !== 'undefined' && U && U.email) ? ' \u00b7 ' + escH(U.email) : '');
       } catch (e) { }
       var h = '<div class="ce-set">' +
-        row(I.globe, '#3b82f6', '#22d3ee', u ? 'زبان' : 'Language', (window.CE_LANGNAME?CE_LANGNAME():(u ? 'اردو' : 'English')), "Lang.toggle()") +
+        row(I.globe, '#3b82f6', '#22d3ee', u ? 'زبان' : 'Language', (window.CE_LANGNAME?CE_LANGNAME():(u ? 'اردو' : 'English')), "Lang.toggle()", "ce-lang") +
         row(I.globe, '#10b981', '#34d399', u ? 'ہمارے بارے میں اور رابطہ' : 'About and contact', '', "closeW();CE_about()") +
         row(I.lock, '#7c4dff', '#c77dff', u ? 'پاس ورڈ بدلیں' : 'Change password', '', "closeW();openChangePw()") +
         row(I.bell, '#f59e0b', '#fbbf24', u ? 'فون الرٹ' : 'Phone alerts', u ? 'الرٹ آن یا بند کریں' : 'Turn alerts on or off', "closeW();window.Notify&&Notify.open()") +
