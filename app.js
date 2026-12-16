@@ -2006,7 +2006,7 @@ ur: `# شرائط و ضوابط
         row(I.bell, '#f59e0b', '#fbbf24', u ? 'فون الرٹ' : 'Phone alerts', u ? 'الرٹ آن یا بند کریں' : 'Turn alerts on or off', "closeW();window.Notify&&Notify.open()") +
         ((window.CE && CE.bip) ? row(I.down, '#12994a', '#2fd08a', u ? 'ایپ انسٹال کریں' : 'Install app', u ? 'ہوم اسکرین پر لگائیں' : 'Add to your home screen', "closeW();CE.install()") : '') +
         row(I.out, '#e11d48', '#fb7185', u ? 'لاگ آؤٹ' : 'Log out', '', "closeW();logout()", 'ce-danger') +
-        '</div>';
+        '</div><div style="text-align:center;font-size:11px;opacity:.55;margin-top:12px">CrownEarn \u00b7 build 81</div>';
       sheet(u ? 'سیٹنگز' : 'Settings', who, h, '', '');
     }
     function install() { window.openAcct = openSettings; }
