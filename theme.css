@@ -352,3 +352,12 @@ html body .lk .lkw{display:block;margin-top:12px;font-size:12.5px;text-align:cen
 .ann-it button{margin-top:8px;min-height:34px}
 .ann-st{padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700}
 .ann-st.p{background:rgba(243,201,105,.25)}.ann-st.s{background:rgba(52,211,153,.22)}.ann-st.c{background:rgba(127,127,170,.25)}
+
+/* Login page: recent withdrawal pop-up v2 */
+.ptoast{padding:8px 14px 8px 8px;gap:11px;border-radius:18px;min-width:230px;justify-content:flex-start;background:linear-gradient(160deg,rgba(24,30,78,.97),rgba(12,16,44,.97));border:1px solid rgba(243,201,105,.6);transform:translate(-50%,34px) scale(.94)}
+.ptoast .pa{width:38px;height:38px;border-radius:12px;font-size:16px;box-shadow:0 4px 12px rgba(243,201,105,.4)}
+.ptoast .pt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.ptoast .pl{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#f3c969}
+.ptoast .pn{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700}
+.ptoast .pdots{flex:1;min-width:16px;border-bottom:2px dotted rgba(255,255,255,.35);height:0;align-self:center;margin-top:3px}
+.ptoast .pk{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#22c55e;color:#fff;font-size:12px;font-weight:800}

@@ -10,7 +10,7 @@
   neon:`html body .lk{--lkc:#00e5ff;background:repeating-linear-gradient(0deg,rgba(0,229,255,.07) 0 1px,transparent 1px 4px),linear-gradient(135deg,#1a0640,#0a0222 70%)}html body .lk:before{inset:9px;border-radius:0}html body .lkrow{border-top-style:solid}html body .lkrow:before,html body .lkrow:after{border-radius:0;transform:rotate(45deg);width:16px;height:16px;top:-9px}html body .lkrow:before{left:-22px}html body .lkrow:after{right:-22px}`,
   emerald:`html body .lk{--lkc:#34d399}html body .lk:before{inset:7px;background:none;border:1px dashed rgba(52,211,153,.5);border-radius:9px}`,
   rose:`html body .lk{--lkc:#fff}html body .lk:before{inset:8px;background:none;border:2px dotted rgba(255,255,255,.8);border-radius:28px}`,
-  pearl:`html body .lk{--lkc:#2563eb}html body .lkt{margin:-16px -14px 10px;padding:11px 14px;background:linear-gradient(90deg,#2563eb,#06b6d4);border-radius:21px 21px 0 0;color:#fff}html body .lkt b,html body .lkg{background:none;-webkit-text-fill-color:#fff;color:#fff}html body .lkt:before{background:linear-gradient(90deg,transparent,#fff)}html body .lkt:after{background:linear-gradient(270deg,transparent,#fff)}html body .lk:before{inset:5px;border-radius:18px}html #app button.g:not(.hero *):not(.wc *):not(.mc *),html #sheet button.g,html .ov button.g{background:linear-gradient(135deg,#1d4ed8,#0e7490)!important;color:#fff!important}`,
+  pearl:`html body .lk{--lkc:#2563eb;box-shadow:0 14px 34px rgba(37,99,235,.18),0 0 0 4px #fff,0 0 0 5px #bcd0ff,0 0 0 9px rgba(255,255,255,.7),0 0 0 10px rgba(37,99,235,.14)}html body .lk:before{inset:7px;border-radius:17px;background:none!important;border:1px solid rgba(37,99,235,.16)}html body .lkrow:before,html body .lkrow:after{display:none}html body .lkrow{border-top:1px dashed rgba(37,99,235,.38)}html body .lkpn{background:linear-gradient(180deg,#fff,#f1f6ff);border:1px solid #d3e1ff;box-shadow:0 2px 10px rgba(37,99,235,.08),inset 0 1px 0 #fff}html body .lkm2 span{background:#e8f0ff;border-color:#c9daff;color:#1d4ed8}html body .lkt{margin:-16px -14px 10px;padding:11px 14px;background:linear-gradient(90deg,#2563eb,#06b6d4);border-radius:21px 21px 0 0;color:#fff}html body .lkt b,html body .lkg{background:none;-webkit-text-fill-color:#fff;color:#fff}html body .lkt:before{background:linear-gradient(90deg,transparent,#fff)}html body .lkt:after{background:linear-gradient(270deg,transparent,#fff)}html body .lk:before{inset:5px;border-radius:18px}html #app button.g:not(.hero *):not(.wc *):not(.mc *),html #sheet button.g,html .ov button.g{background:linear-gradient(135deg,#1d4ed8,#0e7490)!important;color:#fff!important}`,
   pop:`html body .lk{--lkc:#111}html body .lk:before{inset:6px;background:none;border:2px dashed #111;border-radius:9px}html body .lkrow:before,html body .lkrow:after{border-color:#111;background:var(--bg,#fff7e0)}`,
   cosmos:`html body .lk{--lkc:#c4b5fd;background:radial-gradient(circle at 12% 28%,#fff 0 1px,transparent 2px),radial-gradient(circle at 86% 20%,#fff 0 1.3px,transparent 2.6px),radial-gradient(circle at 74% 72%,#fff 0 1px,transparent 2px),radial-gradient(circle at 20% 80%,#f0abfc 0 1px,transparent 2px),radial-gradient(120% 90% at 50% 0,#6d28d9 0%,#3b0f80 50%,#14052e 100%)}html #app button.g:not(.hero *):not(.wc *):not(.mc *),html #sheet button.g,html .ov button.g{background:linear-gradient(135deg,#7c3aed,#c026d3)!important;color:#fff!important}`,
   ocean:`html body .lk{--lkc:#22d3ee;background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 2px,transparent 2px 12px),linear-gradient(160deg,#0e7490,#0b3b5c 70%,#06243b)}html body .lk:before{inset:7px 7px 7px 14px;border-radius:12px}`,
@@ -778,10 +778,10 @@ function guideSlides(g){
  const parts=t.split(/\n(?=# )/).map(x=>x.trim()).filter(Boolean);
  return (parts.length?parts:[t]).map(p=>guideHtml(p));
 }
-function _obOpen(){try{if(sessionStorage.getItem('ce_ob'))return;sessionStorage.setItem('ce_ob','1')}catch(e){}showOnboarding()}
+function _obOpen(){if(window.__obShown)return;window.__obShown=1;showOnboarding()}
 async function showOnboarding(){
  try{
-  const g=await guideGet();const slides=guideSlides(g);if(!slides.length)return;
+  let g=await guideGet();let slides=guideSlides(g);if(!slides.length){try{window.__gd=null;g=await guideGet();slides=guideSlides(g)}catch(e){}}if(!slides.length)return;
   let i=0;
   const id='vob';if(document.getElementById(id))return;
   const wrap=document.createElement('div');wrap.id=id;
@@ -810,11 +810,15 @@ async function showOnboarding(){
 
 async function openGuide(){const gg=await guideGet(),t=guideTxt(gg),hasP=!!(gg.pages&&gg.pages.length);if(!t&&!hasP){_openHelpChat();return}if($('gdp'))return;const d=document.createElement('div');d.id='gdp';d.className='ov';d.style.cssText='z-index:40;display:flex;align-items:center;justify-content:center;padding:16px';d.onclick=e=>{if(e.target===d)d.remove()};d.innerHTML='<div class="sh" style="width:100%;max-width:420px;max-height:84vh;border-radius:22px;display:flex;flex-direction:column;overflow:hidden"><div class="row" style="padding:14px 14px 0"><div class="hd" style="font-size:20px">How to use CrownEarn</div><button class="o" style="padding:4px 12px" onclick="$(\'gdp\').remove()" aria-label="Close">✕</button></div><div class="gd" style="flex:1;overflow:auto;padding:10px 14px">'+(hasP?guideSlides(gg).join('<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">'):guideHtml(t))+'</div><div style="padding:12px 14px 16px;border-top:1px solid var(--line)"><button class="g w" onclick="$(\'gdp\').remove();_openHelpChat()">💬 Chat with Customer Service</button></div></div>';document.body.appendChild(d)}
 let ptTimer=0,ptI=0;
-function payToast(list){if(ptTimer){clearInterval(ptTimer);ptTimer=0}const old=document.getElementById('ptoast');if(old)old.remove();if(!list||!list.length)return;
- const show=()=>{if(!document.getElementById('proof')){clearInterval(ptTimer);ptTimer=0;const o=document.getElementById('ptoast');if(o)o.remove();return}
+function payToast(list){ptTimer=(ptTimer||0)+1;const gen=ptTimer;const old=document.getElementById('ptoast');if(old)old.remove();if(!list||!list.length)return;
+ const mask=n=>{const c=Array.from(String(n||'?').trim())[0]||'?';return c.toUpperCase()+'\u2022\u2022\u2022'};
+ const alive=()=>gen===ptTimer&&document.getElementById('proof');
+ const step=()=>{if(!alive()){const o=document.getElementById('ptoast');if(o)o.remove();return}
   const p=list[ptI%list.length];ptI++;let t=document.getElementById('ptoast');if(!t){t=document.createElement('div');t.id='ptoast';t.className='ptoast';t.setAttribute('aria-live','polite');document.body.appendChild(t)}
-  t.classList.remove('on');setTimeout(()=>{t.innerHTML='<span class="pa">'+esc(String(p.name||'?').charAt(0))+'</span><span class="pt"><bdi>'+esc(p.name)+'</bdi> '+L('withdrew','نے نکلوائے')+' <b>PKR '+esc(p.amt)+'</b></span><span>✅</span>';t.classList.add('on')},350)};
- setTimeout(show,1500);ptTimer=setInterval(show,5200)}
+  const m=mask(p.name);t.innerHTML='<span class="pa">'+esc(m.charAt(0))+'</span><span class="pt"><span class="pl">'+L('Withdrawal','ودڈرا')+'</span><span class="pn"><bdi>'+esc(m)+'</bdi><i class="pdots"></i><b>PKR '+esc(p.amt)+'</b></span></span><span class="pk">\u2713</span>';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('on')));
+  setTimeout(()=>{if(gen!==ptTimer)return;t.classList.remove('on');setTimeout(()=>{if(gen===ptTimer)step()},1300)},3600)};
+ setTimeout(()=>{if(gen===ptTimer)step()},1500)}
 async function proofLoad(){try{const[a,b,c]=await Promise.all([sb.rpc('public_stats'),sb.rpc('recent_payouts'),sb.from('settings').select('text_value').eq('key','proof_list').maybeSingle()]);let pk=[];try{pk=JSON.parse((c&&c.data&&c.data.text_value)||'[]')}catch(x){}const st=Array.isArray(a.data)?a.data[0]:a.data,list=(Array.isArray(pk)&&pk.length)?pk.map(x=>({name:x.n,amt:x.a})):(Array.isArray(b.data)?b.data:[]),e=$('proof');if(!e)return;const n=st&&+st.paid_count||0,tot=st&&Math.round(+st.paid_total)||0;if(!n&&!list.length)return;
  e.innerHTML=(n?`<div class="proof"><span class="vseal" title="${L('Verified from our records','ہمارے ریکارڈ سے تصدیق شدہ')}">✓ ${L('Verified','تصدیق شدہ')}</span> ${L(`<b>${n}</b> withdrawals paid · PKR <b>${tot}</b> sent to members`,`<b>${n}</b> ودڈرا ادا ہوئے، کل <b>${tot}</b> روپے ممبرز کو بھیجے گئے`)}</div>`:'')+`<div class="paywith"><span>Withdraw to</span>${PL.JazzCash}${PL.Easypaisa}</div>`;payToast(list)}catch(e){}}
 function auth(){$('nav').innerHTML='';$('app').innerHTML=`<div class="card" style="text-align:center;margin-top:30px">${mascot(96,'login')}<div class="hd" style="font-size:30px">CrownEarn</div><div class="mute">Complete tasks. Earn rewards. Withdraw to PKR.</div><div style="text-align:start">${mode==='signup'?`<label>Your name</label><input id="nm" placeholder="Name"><label>Referral code (optional)</label><input id="rf" value="${esc(REF)}" placeholder="Optional">`:''}<label>Email</label><input id="em" type="email" placeholder="you@email.com" autocomplete="email"><label>Password</label>${PWF('pw',mode==='signup'?'8+ characters':'Password',mode==='signup'?'new-password':'current-password')}${mode==='signup'?'<label>Confirm password</label>'+PWF('pw2','Re-enter your password','new-password'):'<div style="text-align:end;margin-top:6px"><a onclick="openForgotPw()" style="font-size:13px;color:var(--pri)">'+L('Forgot password?','پاس ورڈ بھول گئے؟')+'</a></div>'}</div><button class="g w" style="margin-top:16px" onclick="doAuth()">${mode==='signup'?'Create account':'Log in'}</button><p class="mute" style="margin-top:12px">${mode==='signup'?'Already have an account?':'New here?'} <a href="#" onclick="mode='${mode==='signup'?'login':'signup'}';auth();return false" style="color:var(--pri);font-weight:700">${mode==='signup'?'Log in':'Create account'}</a></p><div id="proof"></div></div>`;proofLoad();googleBtn()}
@@ -832,7 +836,7 @@ async function doAuth(){const em=$('em').value.trim(),pw=$('pw').value;
   if(error){toast(error.message);return}
   if(!data.session){toast('Check your email to confirm, then log in');mode='login';auth();return}U=data.user}
  else{const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error){toast(error.message);return}U=data.user}
- await load();try{sessionStorage.setItem('ce_ob','1')}catch(e){}showOnboarding()}
+ await load();window.__obShown=1;showOnboarding()}
 /* ---------- tasks ---------- */
 const avail=()=>D.tasks.filter(t=>t.status==='live'&&t.owner!==U.id&&t.done_count<t.slots);
 function taskCard(t,k){const s=D.subs.find(x=>x.task_id===t.id&&x.user_id===U.id);
@@ -1216,6 +1220,7 @@ task_no:{en:d=>['Task rejected ❌',`"${d.title}" was not approved. PKR ${d.amt}
 blocked:{en:()=>['Account blocked 🚫','Please contact Customer Service.'],ur:()=>['اکاؤنٹ بلاک 🚫','براہ کرم کسٹمر سروس سے رابطہ کریں۔']},
 unblocked:{en:()=>['Account unblocked ✅','You can use the app again.'],ur:()=>['اکاؤنٹ بحال ✅','اب آپ ایپ دوبارہ استعمال کر سکتے ہیں۔']},
 draw_win:{en:d=>['You won the Lucky Draw! 🏆',d.pts>0?`"${d.title}": +${d.pts} points were added to your account.`:`"${d.title}": please contact Customer Service to receive your prize.`],ur:d=>['آپ لکی ڈرا جیت گئے! 🏆',d.pts>0?`"${d.title}": ${d.pts} پوائنٹس آپ کے اکاؤنٹ میں شامل ہو گئے۔`:`"${d.title}": انعام وصول کرنے کے لیے کسٹمر سروس سے رابطہ کریں۔`]},
+adjust:{en:d=>[(+d.pts>0||+d.pkr>0)?'Balance added 💰':'Balance adjusted',[(+d.pts?((+d.pts>0?'+':'')+d.pts+' points'):''),(+d.pkr?((+d.pkr>0?'+':'')+'PKR '+d.pkr+' credit'):'')].filter(Boolean).join(' and ')+(d.note?' · '+d.note:'')],ur:d=>[(+d.pts>0||+d.pkr>0)?'بیلنس میں اضافہ 💰':'بیلنس میں تبدیلی',[(+d.pts?((+d.pts>0?'+':'')+d.pts+' پوائنٹس'):''),(+d.pkr?((+d.pkr>0?'+':'')+d.pkr+' روپے کریڈٹ'):'')].filter(Boolean).join(' اور ')+(d.note?' · '+d.note:'')]},
 announcement:{en:d=>['Announcement 📢',d.text],ur:d=>['اعلان 📢',d.text]}};
 const fmt=n=>{const t=TPL[n.kind];return t?t[lg()](n.data||{}):['Notification','']};
 const ready=()=>typeof P!=='undefined'&&P&&typeof sb!=='undefined';
@@ -1255,14 +1260,17 @@ const ok=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notificatio
 const ready=()=>typeof P!=='undefined'&&P&&typeof sb!=='undefined';
 const key=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
 const cur=async()=>(await navigator.serviceWorker.ready).pushManager.getSubscription();
-async function save(s){const j=s.toJSON();await sb.rpc('save_push_sub',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_lang:lg()})}
+async function save(s){const j=s.toJSON();const r=await sb.rpc('save_push_sub',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_lang:lg()});if(r&&r.error)throw r.error}
+async function vkey(){let k=(typeof D!=='undefined'&&D.cfg&&D.cfg.vapid_public)||'';if(!k){const{data}=await sb.from('settings').select('text_value').eq('key','vapid_public').single();k=data&&data.text_value}return k}
+const sameKey=(a,b)=>{try{const x=new Uint8Array(a),y=b;if(x.length!==y.length)return false;for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true}catch(e){return true}};
+async function fresh(k){const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();
+ if(s){const sk=s.options&&s.options.applicationServerKey;if(sk&&!sameKey(sk,key(k))){try{await s.unsubscribe()}catch(e){}s=null}}
+ if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key(k)});return s}
 async function on(){const t=S[lg()];try{if(await Notification.requestPermission()!=='granted'){render();return}
- let k=(typeof D!=='undefined'&&D.cfg&&D.cfg.vapid_public)||'';
- if(!k){const{data}=await sb.from('settings').select('text_value').eq('key','vapid_public').single();k=data&&data.text_value}
+ const k=await vkey();
  if(!k){toast(t.err);return}
- const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();
- if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key(k)});
- await save(s);render()}catch(e){toast(t.err)}}
+ const s=await fresh(k);
+ await save(s);render()}catch(e){toast(t.err+' ('+String((e&&e.message)||e).slice(0,80)+')')}}
 async function off(){try{const s=await cur();if(s){const ep=s.endpoint;await s.unsubscribe();await sb.rpc('drop_push_sub',{p_endpoint:ep})}}catch(e){}render()}
 async function render(){const box=document.getElementById('pa');if(!box)return;const t=S[lg()];let h;
  if(!ok())h=`<div class="mute">${t.na}</div>`;
@@ -1271,7 +1279,7 @@ async function render(){const box=document.getElementById('pa');if(!box)return;c
  box.innerHTML=h}
 window.Alerts={on,off};
 let raf=0;new MutationObserver(()=>{if(raf)return;raf=1;requestAnimationFrame(()=>{raf=0;const sh=document.querySelector('#nl .sh');if(false&&sh&&!document.getElementById('pa')){sh.firstElementChild.insertAdjacentHTML('afterend','<div class="card" id="pa" style="margin-top:10px"></div>');render()}})}).observe(document.body,{childList:true,subtree:true});
-const iv=setInterval(async()=>{if(!ready())return;clearInterval(iv);if(ok()&&Notification.permission==='granted'){const s=await cur().catch(()=>null);if(s)save(s)}},1500);
+const iv=setInterval(async()=>{if(!ready())return;clearInterval(iv);if(ok()&&Notification.permission==='granted'){try{const k=await vkey();const s=k?await fresh(k):await cur();if(s)await save(s)}catch(e){}}},1500);
 })();
 
 /* ===== names ===== */
@@ -2395,7 +2403,7 @@ window.CE_about=async function(){
 };
 function foot(){
  const c=document.querySelector('#app .card');if(!c||document.getElementById('ce-foot'))return;
- c.insertAdjacentHTML('beforeend',`<div id="ce-foot" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line,rgba(128,128,160,.25));display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:13px"><a href="#" onclick="CE_about();return false" style="color:var(--pri)">${T('About and contact','ہمارے بارے میں اور رابطہ')}</a><a href="#" onclick="CE_openTerms&&CE_openTerms();return false" style="color:var(--pri)">${T('Terms & Conditions','شرائط و ضوابط')}</a></div>`);
+ c.insertAdjacentHTML('beforeend',`<div id="ce-foot" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line,rgba(128,128,160,.25));display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:13px"><a href="#" onclick="CE_about();return false" style="color:var(--pri)">${T('About and contact','ہمارے بارے میں اور رابطہ')}</a></div>`);
 }
 const _auth=window.auth||auth;
 window.auth=auth=function(){_auth.apply(this,arguments);try{foot()}catch(e){}};
