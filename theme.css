@@ -361,3 +361,8 @@ html body .lk .lkw{display:block;margin-top:12px;font-size:12.5px;text-align:cen
 .ptoast .pn{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700}
 .ptoast .pdots{flex:1;min-width:16px;border-bottom:2px dotted rgba(255,255,255,.35);height:0;align-self:center;margin-top:3px}
 .ptoast .pk{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#22c55e;color:#fff;font-size:12px;font-weight:800}
+
+/* Lucky draw: calmer look in every theme (no side stars, no corner brackets) */
+html body .lk .lks{display:none!important}
+html body .lk:before{inset:6px!important;border-radius:16px!important;background:none!important;border:1px solid color-mix(in srgb,var(--lkc) 24%,transparent)!important}
+html body .lkrow:before,html body .lkrow:after{display:none!important}
