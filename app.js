@@ -1041,10 +1041,11 @@ ${ws.some(w=>w.me)?'<div class="sum">🎉 Congratulations! You won a lucky draw.
 @keyframes cwIn{from{opacity:0}to{opacity:1}}@keyframes cwPop{from{opacity:0;transform:scale(.6) translateY(30px)}to{opacity:1;transform:none}}
 @keyframes cwBob{0%,100%{transform:translateY(2px) scale(1)}50%{transform:translateY(-7px) scale(1.06)}}@keyframes cwSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#cewin,#cewin .box,#cewin img.cl,#cewin .rays{animation:none}}`;document.head.appendChild(st)})();
-function seenWin(id){try{return(localStorage.getItem('ceWon')||'').split(',').includes(String(id))}catch(e){return false}}
-function markWin(id){try{const a=(localStorage.getItem('ceWon')||'').split(',').filter(Boolean);a.push(String(id));localStorage.setItem('ceWon',a.slice(-30).join(','))}catch(e){}}
+function seenWin(id){if(window.__sw&&window.__sw.has(String(id)))return true;try{return(localStorage.getItem('ceWon')||'').split(',').includes(String(id))}catch(e){return false}}
+function markWin(id){try{if(window.__sw)window.__sw.add(String(id));const a=(localStorage.getItem('ceWon')||'').split(',').filter(Boolean);a.push(String(id));localStorage.setItem('ceWon',a.slice(-30).join(','))}catch(e){}try{sb.rpc('mark_win_seen',{p_id:+id}).then(()=>{},()=>{})}catch(e){}}
 function checkWin(tries){
  if(!ready()||document.getElementById('cewin'))return;
+ if(!window.__swLoaded){if(!window.__swP)window.__swP=Promise.resolve(sb.rpc('my_seen_wins')).then(r=>{window.__sw=new Set(((r&&r.data)||[]).map(String));window.__swLoaded=1},()=>{window.__sw=new Set();window.__swLoaded=1});window.__swP.then(()=>checkWin(tries));return}
  const w=((B&&B.winners)||[]).find(x=>x.me&&!seenWin(x.id)&&(!x.drawn_at||Date.now()-new Date(x.drawn_at)<12096e5));
  if(!w)return;
  if(document.getElementById('vob')){if((tries||0)<30)setTimeout(()=>checkWin((tries||0)+1),2000);return}
@@ -2137,7 +2138,8 @@ ur: `# شرائط و ضوابط
       var og = guideGet, os = guideSlides;
       window.guideGet = async function () {
         var g = await og(), p = await pagesGet();
-        if (!p) {
+        if (!p || !p.length) {
+          p = null;
           /* admin has not set pages: old text guide if he wrote one, otherwise the built-in guide */
           var hasOld = !!((g && (g.en || g.ur)) || (g && g.mode === 'image' && g.images && g.images.length));
           if (hasOld || !window.CE_GUIDE_DEF) return g;
@@ -2146,7 +2148,7 @@ ur: `# شرائط و ضوابط
         return Object.assign({}, g, { pages: p, mode: 'text', en: pgText(p, false), ur: pgText(p, true) });
       };
       window.guideSlides = function (g) {
-        if (g && g.pages) return g.pages.map(pgHtml).filter(function (h) { return h; });
+        if (g && g.pages && g.pages.length) return g.pages.map(pgHtml).filter(function (h) { return h; });
         return os(g);
       };
       window.__ceGuide = 1;
