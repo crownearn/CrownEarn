@@ -653,7 +653,15 @@ function payDlg(){return new Promise(res=>{
  document.getElementById('pd_o').onclick=()=>done(document.getElementById('pd_t').value.trim());
  setTimeout(()=>{try{document.getElementById('pd_t').focus()}catch(e){}},50)})}
 async function payW(id){const n=await payDlg();if(n===null)return;await rpc('review_withdraw',{p_id:id,p_ok:true,p_note:n||null},'Marked paid')}
-async function blk(u,b){if(!await uiConfirm(b?'Block this user?':'Unblock this user?',b?'They will not be able to submit tasks, deposit or withdraw.':'They will be able to use the app again.',b?'Block':'Unblock',b))return;await rpc('admin_block',{p_user:u,p_block:b},b?'User blocked':'User unblocked')}
+function ceAskReason(){return new Promise(res=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(20,0,5,.6);display:flex;align-items:center;justify-content:center;padding:18px';
+ o.innerHTML=`<div class="card" role="dialog" aria-modal="true" style="width:100%;max-width:420px;border:2px solid var(--bad)"><b style="color:var(--bad)">🚫 Block this user?</b><div class="hlp mute" style="margin-top:6px">The user sees a red page with the reason below every time they open the app. They cannot submit tasks, deposit or withdraw.</div><div class="hlp mute" dir="rtl" style="text-align:right;margin-top:6px">صارف جب بھی ایپ کھولے گا اسے لال صفحہ نظر آئے گا جس پر نیچے لکھی وجہ ہو گی۔</div>
+<label>Reason shown to the user</label><textarea id="blk_why" maxlength="300" rows="3" placeholder="e.g. Fake proofs were uploaded. Contact support to appeal." style="width:100%"></textarea><div class="mute hlp" id="blk_cnt" style="text-align:right">0/300</div>
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="o" id="blk_c">Cancel</button><button class="no" id="blk_ok">Block</button></div></div>`;
+ document.body.appendChild(o);const t=o.querySelector('#blk_why');t.focus();t.oninput=()=>{o.querySelector('#blk_cnt').textContent=t.value.length+'/300'};
+ const done=v=>{o.remove();res(v)};o.querySelector('#blk_c').onclick=()=>done(null);o.querySelector('#blk_ok').onclick=()=>done(t.value.trim());o.addEventListener('keydown',e=>{if(e.key==='Escape')done(null)})})}
+async function blk(u,b){
+ if(b){const r=await ceAskReason();if(r===null)return;await rpc('admin_block',{p_user:u,p_block:true,p_reason:r||null},'User blocked');return}
+ if(!await uiConfirm('Unblock this user?','They will be able to use the app again.','Unblock',false))return;await rpc('admin_block',{p_user:u,p_block:false,p_reason:null},'User unblocked')}
 async function rejW(id){const r=prompt('Reason for rejecting this proof (the user will see it):');if(r===null)return;await rpc('review_submission',{p_id:id,p_ok:false,p_reason:r.trim()||null},'Rejected')}
 function statsHtml(){const r=+((D.st.find(x=>x.key==='pkr_per_point')||{}).value||0.01),s=ST||{},owed=Math.round((s.points||0)*r),sur=Math.round((s.dep_total||0)-(s.paid_total||0)-(s.credit||0)-owed);
  return `<div class="card"><b>Dashboard</b><div class="mute">Users: <b>${s.users||0}</b> (blocked ${s.blocked||0}) · Approved tasks (24h): <b>${s.done_today||0}</b></div><div class="mute">Deposited: <b>PKR ${s.dep_total||0}</b> · Paid out: <b>PKR ${s.paid_total||0}</b></div><div class="mute">Owed to users: points <b>PKR ${owed}</b> + task credit <b>PKR ${Math.round(s.credit||0)}</b></div><div class="mute">Waiting: deposits PKR ${s.pend_dep||0} · withdrawals PKR ${s.pend_wd||0}</div><div style="margin-top:6px;font-weight:700;color:${sur<0?'var(--bad)':'var(--ok)'}">Balance after paying everyone: PKR ${sur}${sur<0?' (more is owed than deposited)':''}</div></div>`}
@@ -676,7 +684,7 @@ function annUi(){
 function annPick(k,m){ANN.mode=k;ANN.mins=m;if(k==='custom'){const d=new Date(Date.now()+10*60000);d.setSeconds(0,0);const dt=$('ann_dt');if(dt&&!dt.value){const z=n=>String(n).padStart(2,'0');dt.value=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())}}annUi()}
 function announceCard(){
  const chips=ANN_PRE.map(([k,t,m])=>`<button type="button" data-k="${k}" class="${k===ANN.mode?'on':''}" onclick="annPick('${k}',${m})">${t}</button>`).join('');
- return `<div class="card ann"><div class="ann-h"><div class="ann-ic">📢</div><div><b>Announcement <span style="font-size:11px;font-weight:600;opacity:.6">· schedule build 70</span></b><small>Shown on every user's Home and sent as a phone alert</small></div></div>
+ return `<div class="card ann"><div class="ann-h"><div class="ann-ic">📢</div><div><b>Announcement <span style="font-size:11px;font-weight:600;opacity:.6">· schedule build 71</span></b><small>Shown on every user's Home and sent as a phone alert</small></div></div>
 <textarea id="s_an" maxlength="1000" rows="3" placeholder="e.g. New tasks added today!" oninput="annUi()">${esc(sv('announcement').text_value||'')}</textarea>
 <div class="ann-cnt" id="ann_cnt"></div>
 <div class="ann-pv"><span>Preview</span><div id="ann_pv"></div></div>
@@ -738,7 +746,7 @@ async function clearChat(u){if(!await uiConfirm(u?'Delete this chat?':'Delete AL
 /* ===== admin3 ===== */
 /* Admin v3: Lucky Draw tab, user search + add/remove points, safer data loading. Load after admin2.js in admin.html */
 let DR=[],DC={},EN={},OPEN=null,UR=[],UQ='',UO=null,UD={},NM={};
-const UCOLS='id,name,email,points,credit_pkr,is_admin,is_blocked,created_at,streak';
+const UCOLS='id,name,email,points,credit_pkr,is_admin,is_blocked,block_reason,created_at,streak';
 async function fetchUsers(){const s=UQ.replace(/[^\p{L}\p{N}@.\-_ ]/gu,'').trim();
  let r=sb.from('profiles').select(UCOLS).order('created_at',{ascending:false}).limit(s.length>=2?30:20);
  if(s.length>=2)r=r.or('name.ilike.%'+s+'%,email.ilike.%'+s+'%');
@@ -782,7 +790,7 @@ function detailV(u,d){return `<div style="margin-top:10px"><div class="mute">Dep
 <div class="mute" style="margin:8px 0 4px">Recent activity</div>${d.led.map(l=>`<div class="row mute"><span>${esc(l.kind)}${l.note?' · '+esc(l.note):''}</span><span>${l.points?(l.points>0?'+':'')+l.points+' pts':''} ${Number(l.pkr)?'PKR '+l.pkr:''}</span></div>`).join('')||'<div class="mute">No activity</div>'}</div>`}
 function userCard(u){const d=UD[u.id],open=UO===u.id;
  return `<div class="card"><div class="row"><div><b>${esc(u.name)}</b> ${u.is_admin?'<span class="tag">admin</span>':''}${u.is_blocked?'<span class="tag" style="background:var(--bad);color:#fff">blocked</span>':''}<div class="mute">${esc(u.email||'')} · Joined ${new Date(u.created_at).toLocaleDateString()}</div></div><div class="mute" style="text-align:right">${u.points} pts<br>Credit PKR ${u.credit_pkr}</div></div>
-<div style="margin-top:8px">${B('o',open?'Hide':'Details',`openU('${u.id}')`)} ${B('o','Message',`openT('${u.id}')`)} ${u.is_admin?'':u.is_blocked?B('ok','Unblock',`blk('${u.id}',false)`):B('no','Block',`blk('${u.id}',true)`)}</div>${open&&d?detailV(u,d):''}</div>`}
+${u.is_blocked&&u.block_reason?`<div class="hlp mute" style="margin-top:6px;color:var(--bad)">Reason shown to user: ${esc(u.block_reason)}</div>`:''}<div style="margin-top:8px">${B('o',open?'Hide':'Details',`openU('${u.id}')`)} ${B('o','Message',`openT('${u.id}')`)} ${u.is_admin?'':u.is_blocked?B('ok','Unblock',`blk('${u.id}',false)`):B('no','Block',`blk('${u.id}',true)`)}</div>${open&&d?detailV(u,d):''}</div>`}
 usersV=function(){return `<h1>Users${ST.users?' ('+ST.users+')':''}</h1><div class="card"><input id="uq" value="${esc(UQ)}" placeholder="Search by name or email" onkeydown="if(event.key==='Enter')userSearch()"><div style="margin-top:8px">${B('ok','Search','userSearch()')} ${UQ?B('o','Clear',"userSearch('')"):''}</div></div><div class="mute" style="margin:6px 0">${UQ?'Results':'Newest users'}</div>`+(UR.map(userCard).join('')||'<div class="mute">No users found</div>')};
 function entriesV(d){const l=EN[d.id]||[],done=d.status==='drawn';
  return `<div style="margin-top:8px">${l.map(e=>`<div class="card row"><div><b>${esc(e.uname)}</b><div class="mute">${esc(e.uemail||'')}</div></div>${!done?B('ok','Winner',`pickW(${d.id},'${e.uid}')`):d.winner_id===e.uid?'<span class="tag">🏆 Winner</span>':''}</div>`).join('')||'<div class="mute">No entries yet</div>'}</div>`}
@@ -916,6 +924,64 @@ settingsV=function(){const g=grp('gpages','📖','c2','Instruction pages','Pages
 function ceAdminLogo(){try{const u=ceUrl(sv('logo_admin').text_value||''),i=document.querySelector('.ah img');if(i){if(u){i.style.display='';i.src=u}}}catch(e){}}
 {const _d6=draw;draw=function(){_d6.apply(this,arguments);ceAdminLogo();ceAdminTheme()}}
 
+/* ===== Missions: reward, time limit and several conditions, all controlled here ===== */
+var CEM=null,CEMF=null;
+const CEM_T={tasks:'Tasks completed',friends:'Friends invited',active_friends:'Friends who finished a task',streak:'Daily login streak (days)',earn_points:'Points earned from tasks'};
+function ceMDur(m){if(!m)return'';if(m%1440===0)return m/1440+' day'+(m/1440>1?'s':'');if(m%60===0)return m/60+' hour'+(m/60>1?'s':'');return m+' min'}
+function ceMNew(){return{id:'',title:'',title_ur:'',icon:'🎯',reward_points:100,wv:'',wu:'1440',start_mode:'first_action',repeatable:false,active:true,rules:[{type:'tasks',target:5}]}}
+function ceMFromRow(m){let wv='',wu='1440';const w=m.window_minutes;if(w){if(w%1440===0){wv=w/1440;wu='1440'}else if(w%60===0){wv=w/60;wu='60'}else{wv=w;wu='1'}}
+ return{id:m.id,title:m.title,title_ur:m.title_ur||'',icon:m.icon||'🎯',reward_points:m.reward_points,wv,wu,start_mode:m.start_mode,repeatable:!!m.repeatable,active:!!m.active,rules:(m.rules||[]).map(r=>({type:r.type,target:r.target}))}}
+function ceMRead(){if(!CEMF||!$('cem_t'))return;const f=CEMF;f.title=$('cem_t').value;f.title_ur=$('cem_u').value;f.icon=$('cem_i').value;f.reward_points=$('cem_r').value;f.wv=$('cem_wv').value;f.wu=$('cem_wu').value;f.start_mode=$('cem_sm').value;f.repeatable=$('cem_rp').checked;f.active=$('cem_ac').checked;
+ f.rules=[...document.querySelectorAll('#cem_rules .wrow')].map(r=>({type:r.children[0].value,target:r.children[1].value}))}
+function ceMRuleRow(r){return `<div class="wrow"><select>${Object.keys(CEM_T).map(k=>`<option value="${k}" ${r.type===k?'selected':''}>${CEM_T[k]}</option>`).join('')}</select><input inputmode="numeric" placeholder="Target" value="${esc(r.target??'')}"><button class="no" aria-label="Remove condition" onclick="ceMDelRule(this)">✕</button></div>`}
+function ceMForm(){const f=CEMF;return `<div class="card" id="cem_form" style="border:2px solid var(--gold)"><b>${f.id?'Edit mission':'New mission'}</b>
+<label>Mission name</label><input id="cem_t" maxlength="80" value="${esc(f.title)}" placeholder="e.g. Make 5 friends in 5 days">
+<label>Name in Urdu (optional)</label><input id="cem_u" maxlength="80" dir="rtl" value="${esc(f.title_ur)}" placeholder="اردو نام">
+<div class="row" style="flex-wrap:nowrap;gap:8px"><div style="flex:1"><label>Icon</label><input id="cem_i" maxlength="4" value="${esc(f.icon)}"></div><div style="flex:2"><label>Reward (points)</label><input id="cem_r" inputmode="numeric" value="${esc(f.reward_points)}"></div></div>
+<label>Time limit (leave empty for no limit)</label><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="cem_wv" inputmode="numeric" placeholder="e.g. 5" value="${esc(f.wv)}"><select id="cem_wu"><option value="1" ${f.wu==='1'?'selected':''}>Minutes</option><option value="60" ${f.wu==='60'?'selected':''}>Hours</option><option value="1440" ${f.wu==='1440'?'selected':''}>Days</option></select></div>
+<label>When does the timer start?</label><select id="cem_sm"><option value="first_action" ${f.start_mode==='first_action'?'selected':''}>When the user does the first action</option><option value="tap" ${f.start_mode==='tap'?'selected':''}>When the user taps Start</option></select>
+<label>Conditions (the user must finish all of them)</label><div id="cem_rules">${f.rules.map(ceMRuleRow).join('')}</div>
+<div class="row" style="justify-content:flex-start;margin-top:8px">${B('o','+ Add condition','ceMAddRule()')}</div>
+<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="cem_rp" type="checkbox" style="width:auto" ${f.repeatable?'checked':''}> Users can repeat it after finishing</label>
+<label style="display:flex;gap:8px;align-items:center"><input id="cem_ac" type="checkbox" style="width:auto" ${f.active?'checked':''}> Active (visible to users)</label>
+<div class="row" style="justify-content:flex-start;margin-top:12px">${B('ok','Save mission','ceMSave()')}${B('o','Cancel','ceMCancel()')}</div></div>`}
+function ceMissionsCard(){
+ const help=`<div class="card hlp"><div>Missions show on the user Home screen. You choose the reward, the time limit and one or more conditions. The reward is paid once when every condition is done inside the time limit. Friend bonus is separate.</div><div class="hlp mute" dir="rtl" style="text-align:right;margin-top:6px">مشنز صارف کی ہوم اسکرین پر نظر آتے ہیں۔ انعام، وقت کی حد اور ایک یا زیادہ شرطیں آپ طے کرتے ہیں۔ جب وقت کے اندر ساری شرطیں پوری ہوں تو انعام ایک بار ملتا ہے۔ دوستوں کا بونس الگ ہے۔</div></div>`;
+ if(CEM===null)return help+'<div class="card mute">Loading missions…</div>';
+ const list=CEM.map(m=>`<div class="card" style="${m.active?'':'opacity:.6'}"><div class="row"><b>${esc(m.icon)} ${esc(m.title)}</b><span class="tag">${m.reward_points} pts</span></div>
+<div class="mute" style="margin-top:4px;font-size:13px;line-height:1.6">${(m.rules||[]).map(r=>esc(CEM_T[r.type]||r.type)+': '+r.target).join(' · ')}<br>${m.window_minutes?'Time limit: '+ceMDur(m.window_minutes)+(m.start_mode==='tap'?' (starts on Start)':' (starts on first action)'):'No time limit'}${m.repeatable?' · repeatable':''}<br>Running ${m.running} · Finished ${m.done} · Expired ${m.expired}</div>
+<div class="row" style="justify-content:flex-start;margin-top:8px">${B('o','Edit mission','ceMEdit('+m.id+')')}${B('o',m.active?'Hide mission':'Show mission','ceMToggle('+m.id+')')}${B('no','Delete mission','ceMDel('+m.id+')')}</div></div>`).join('')||'<div class="card mute">No missions yet.</div>';
+ return help+list+(CEMF?ceMForm():`<div class="row" style="justify-content:flex-start;margin-top:8px">${B('ok','+ New mission','ceMNewForm()')}</div>`)}
+async function ceMLoad(){try{const r=await sb.rpc('admin_list_missions');CEM=r.error?[]:(r.data||[])}catch(e){CEM=[]}}
+function ceMRedraw(){try{draw()}catch(e){}}
+function ceMNewForm(){CEMF=ceMNew();ceMRedraw();setTimeout(()=>{const e=$('cem_form');if(e)e.scrollIntoView({block:'center'})},50)}
+function ceMEdit(id){const m=(CEM||[]).find(x=>x.id==id);if(!m)return;CEMF=ceMFromRow(m);ceMRedraw();setTimeout(()=>{const e=$('cem_form');if(e)e.scrollIntoView({block:'center'})},50)}
+function ceMCancel(){CEMF=null;ceMRedraw()}
+function ceMAddRule(){ceMRead();if(CEMF.rules.length>=5){toast('At most 5 conditions');return}const used=CEMF.rules.map(r=>r.type),nx=Object.keys(CEM_T).find(k=>!used.includes(k));if(!nx){toast('Every condition type is already used');return}CEMF.rules.push({type:nx,target:1});ceMRedraw()}
+function ceMDelRule(b){ceMRead();const i=[...document.querySelectorAll('#cem_rules .wrow')].indexOf(b.parentNode);if(i>=0)CEMF.rules.splice(i,1);ceMRedraw()}
+async function ceMSave(){ceMRead();const f=CEMF;
+ if(f.title.trim().length<3){toast('Enter a mission name');return}
+ if(!f.rules.length){toast('Add at least one condition');return}
+ const types=f.rules.map(r=>r.type);if(new Set(types).size!==types.length){toast('Each condition can be used once');return}
+ if(f.rules.some(r=>!(+r.target>=1)||+r.target>100000||Math.floor(+r.target)!==+r.target)){toast('Every target must be a whole number of 1 or more');return}
+ const rw=Math.floor(+f.reward_points);if(!(rw>=0)||rw>1000000||String(f.reward_points).trim()===''){toast('Reward must be 0 or more');return}
+ let win=null;if(String(f.wv).trim()!==''){const v=Math.floor(+f.wv);if(!(v>=1)){toast('Time limit must be 1 or more');return}win=v*(+f.wu);if(win>525600){toast('Time limit is too long (max 365 days)');return}}
+ const body={id:f.id||null,title:f.title.trim(),title_ur:f.title_ur.trim(),icon:f.icon.trim()||'🎯',reward_points:rw,window_minutes:win,start_mode:win?f.start_mode:'first_action',repeatable:f.repeatable,active:f.active,rules:f.rules.map(r=>({type:r.type,target:Math.floor(+r.target)}))};
+ if(window.ROLE==='viewer'){toast('View only: this role cannot change anything');return}
+ if(window.ROLE==='manager'){toast('Only the owner can do this');return}
+ try{const{error}=await sb.rpc('admin_save_mission',{p:body});if(error){toast(error.message);return}}catch(e){toast('Network error. Try again');return}
+ CEMF=null;toast('Mission saved');await ceMLoad();ceMRedraw()}
+async function ceMToggle(id){const m=(CEM||[]).find(x=>x.id==id);if(!m)return;if(window.ROLE!=='owner'){toast(window.ROLE==='viewer'?'View only: this role cannot change anything':'Only the owner can do this');return}
+ const f=ceMFromRow(m);try{const{error}=await sb.rpc('admin_save_mission',{p:{id:m.id,title:f.title,title_ur:f.title_ur,icon:f.icon,reward_points:m.reward_points,window_minutes:m.window_minutes,start_mode:m.start_mode,repeatable:m.repeatable,active:!m.active,rules:m.rules}});if(error){toast(error.message);return}}catch(e){toast('Network error. Try again');return}
+ toast(m.active?'Hidden from users':'Visible to users');await ceMLoad();ceMRedraw()}
+async function ceMDel(id){const m=(CEM||[]).find(x=>x.id==id);if(!m)return;if(window.ROLE!=='owner'){toast(window.ROLE==='viewer'?'View only: this role cannot change anything':'Only the owner can do this');return}
+ if(!await uiConfirm('Delete this mission?','"'+m.title+'" and every user progress on it will be removed. Rewards already paid stay.','Delete',true))return;
+ try{const{error}=await sb.rpc('admin_delete_mission',{p_id:id});if(error){toast(error.message);return}}catch(e){toast('Network error. Try again');return}
+ toast('Mission deleted');await ceMLoad();ceMRedraw()}
+if(SO.missions===undefined)SO.missions=false;
+{const _sv7=settingsV;settingsV=function(){const h=_sv7();if(CEM===null)ceMLoad().then(()=>{if(tab==='settings')ceMRedraw()});
+ const g=grp('missions','🎯','c3','Missions','Rewards, time limits and conditions for user missions',ceMissionsCard());const m='<div class="card"><button class="o" onclick="sb.auth.signOut()';return h.includes(m)?h.replace(m,g+m):h+g}}
+
 /* ===== Help switch: shows how to use every button, in Urdu, under the button ===== */
 const CE_HELP={
  'move up':'یہ صفحہ ایک درجہ اوپر لے جائیں۔',
@@ -945,6 +1011,13 @@ const CE_HELP={
  'clear chat':'اس صارف کی ساری چیٹ اور تصویریں/ویڈیوز مٹا دیتا ہے۔',
  'clear':'تلاش کا خانہ خالی کریں۔',
  'back':'پچھلی فہرست پر واپس جائیں۔',
+ 'edit mission':'اس مشن کا نام، انعام، وقت اور شرطیں بدلیں۔',
+ 'hide mission':'مشن صارفین سے چھپا دیں۔ ڈیٹا ختم نہیں ہوتا۔',
+ 'show mission':'مشن دوبارہ صارفین کو دکھائیں۔',
+ 'delete mission':'مشن اور اس کی صارفین کی پیش رفت مٹا دیں۔ پہلے سے دیے گئے انعام واپس نہیں ہوتے۔',
+ '+ new mission':'نیا مشن بنائیں: نام، انعام، وقت کی حد اور شرطیں لکھیں۔',
+ '+ add condition':'مشن میں ایک اور شرط جوڑیں۔ صارف کو ساری شرطیں پوری کرنی ہوں گی۔',
+ 'save mission':'مشن محفوظ کریں۔ صارفین کو ہوم اسکرین پر نظر آئے گا۔',
  'unblock':'صارف کا بلاک ہٹائیں۔ وہ دوبارہ ٹاسک، ڈپازٹ اور ودڈرا کر سکے گا۔',
  'block':'صارف کو بلاک کریں۔ وہ ٹاسک، ڈپازٹ اور ودڈرا نہیں کر سکے گا۔',
  'apply':'لکھی ہوئی رقم یا پوائنٹس صارف کے اکاؤنٹ میں جمع یا کم کریں۔',

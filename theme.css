@@ -366,3 +366,15 @@ html body .lk .lkw{display:block;margin-top:12px;font-size:12.5px;text-align:cen
 html body .lk .lks{display:none!important}
 html body .lk:before{inset:6px!important;border-radius:16px!important;background:none!important;border:1px solid color-mix(in srgb,var(--lkc) 24%,transparent)!important}
 html body .lkrow:before,html body .lkrow:after{display:none!important}
+
+/* ===== Blocked account page ===== */
+#blkpg{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));background:radial-gradient(120% 80% at 50% 0%,#7a0f22 0%,#3d0710 55%,#1a0308 100%);overflow:auto;-webkit-overflow-scrolling:touch}
+body.blkon{overflow:hidden}
+#blkpg .blk-card{width:100%;max-width:400px;text-align:center;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,190,200,.35);border-radius:26px;padding:28px 22px 22px;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18)}
+#blkpg .blk-ic{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#ffd5db;background:radial-gradient(circle at 50% 35%,#e0243f,#8f1026);border:2px solid #ffb3bf;box-shadow:0 0 0 7px rgba(224,36,63,.18),0 10px 30px rgba(224,36,63,.45)}
+#blkpg .blk-t{margin:0 0 16px;font-size:22px;line-height:1.35;font-weight:800;color:#fff}
+#blkpg .blk-l{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffb3bf;margin-bottom:6px}
+#blkpg .blk-r{background:rgba(0,0,0,.32);border:1px solid rgba(255,160,175,.4);border-radius:16px;padding:14px 16px;font-size:16px;line-height:1.6;color:#fff;overflow-wrap:anywhere;white-space:pre-wrap;text-align:center}
+#blkpg .blk-n{margin:14px 2px 18px;font-size:13px;line-height:1.6;color:#f3c4cb}
+#blkpg .blk-b{display:block;width:100%;margin-top:10px;padding:14px;border-radius:14px;border:0;font-weight:700;font-size:16px;color:#7a0f22;background:linear-gradient(180deg,#fff,#ffe3e8);cursor:pointer}
+#blkpg .blk-b.o{background:transparent;color:#ffd5db;border:1px solid rgba(255,190,200,.5)}

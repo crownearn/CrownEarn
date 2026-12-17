@@ -10,7 +10,7 @@
   neon:`html body .lk{--lkc:#00e5ff;background:repeating-linear-gradient(0deg,rgba(0,229,255,.07) 0 1px,transparent 1px 4px),linear-gradient(135deg,#1a0640,#0a0222 70%)}html body .lk:before{inset:9px;border-radius:0}html body .lkrow{border-top-style:solid}html body .lkrow:before,html body .lkrow:after{border-radius:0;transform:rotate(45deg);width:16px;height:16px;top:-9px}html body .lkrow:before{left:-22px}html body .lkrow:after{right:-22px}`,
   emerald:`html body .lk{--lkc:#34d399}html body .lk:before{inset:7px;background:none;border:1px dashed rgba(52,211,153,.5);border-radius:9px}`,
   rose:`html body .lk{--lkc:#fff}html body .lk:before{inset:8px;background:none;border:2px dotted rgba(255,255,255,.8);border-radius:28px}`,
-  pearl:`html body .lk{--lkc:#2563eb;box-shadow:0 14px 34px rgba(37,99,235,.18),0 0 0 4px #fff,0 0 0 5px #bcd0ff,0 0 0 9px rgba(255,255,255,.7),0 0 0 10px rgba(37,99,235,.14)}html body .lk:before{inset:7px;border-radius:17px;background:none!important;border:1px solid rgba(37,99,235,.16)}html body .lkrow:before,html body .lkrow:after{display:none}html body .lkrow{border-top:1px dashed rgba(37,99,235,.38)}html body .lkpn{background:linear-gradient(180deg,#fff,#f1f6ff);border:1px solid #d3e1ff;box-shadow:0 2px 10px rgba(37,99,235,.08),inset 0 1px 0 #fff}html body .lkm2 span{background:#e8f0ff;border-color:#c9daff;color:#1d4ed8}html body .lkt{margin:-16px -14px 10px;padding:11px 14px;background:linear-gradient(90deg,#2563eb,#06b6d4);border-radius:21px 21px 0 0;color:#fff}html body .lkt b,html body .lkg{background:none;-webkit-text-fill-color:#fff;color:#fff}html body .lkt:before{background:linear-gradient(90deg,transparent,#fff)}html body .lkt:after{background:linear-gradient(270deg,transparent,#fff)}html body .lk:before{inset:5px;border-radius:18px}html #app button.g:not(.hero *):not(.wc *):not(.mc *),html #sheet button.g,html .ov button.g{background:linear-gradient(135deg,#1d4ed8,#0e7490)!important;color:#fff!important}`,
+  pearl:`html body .lk{--lkc:#2563eb;box-shadow:0 14px 34px rgba(37,99,235,.16)!important;border:1px solid #c5d6ff!important}html body .lk:before{inset:7px;border-radius:17px;background:none!important;border:1px solid rgba(37,99,235,.16)}html body .lkrow:before,html body .lkrow:after{display:none}html body .lkrow{border-top:1px dashed rgba(37,99,235,.38)}html body .lkpn{background:linear-gradient(180deg,#fff,#f1f6ff);border:1px solid #d3e1ff;box-shadow:0 2px 10px rgba(37,99,235,.08),inset 0 1px 0 #fff}html body .lkm2 span{background:#e8f0ff;border-color:#c9daff;color:#1d4ed8}html body .lkt{margin:-16px -14px 10px;padding:11px 14px;background:linear-gradient(90deg,#2563eb,#06b6d4);border-radius:21px 21px 0 0;color:#fff}html body .lkt b,html body .lkg{background:none;-webkit-text-fill-color:#fff;color:#fff}html body .lkt:before{background:linear-gradient(90deg,transparent,#fff)}html body .lkt:after{background:linear-gradient(270deg,transparent,#fff)}html body .lk:before{inset:5px;border-radius:18px}html #app button.g:not(.hero *):not(.wc *):not(.mc *),html #sheet button.g,html .ov button.g{background:linear-gradient(135deg,#1d4ed8,#0e7490)!important;color:#fff!important}`,
   pop:`html body .lk{--lkc:#111}html body .lk:before{inset:6px;background:none;border:2px dashed #111;border-radius:9px}html body .lkrow:before,html body .lkrow:after{border-color:#111;background:var(--bg,#fff7e0)}`,
   cosmos:`html body .lk{--lkc:#c4b5fd;background:radial-gradient(circle at 12% 28%,#fff 0 1px,transparent 2px),radial-gradient(circle at 86% 20%,#fff 0 1.3px,transparent 2.6px),radial-gradient(circle at 74% 72%,#fff 0 1px,transparent 2px),radial-gradient(circle at 20% 80%,#f0abfc 0 1px,transparent 2px),radial-gradient(120% 90% at 50% 0,#6d28d9 0%,#3b0f80 50%,#14052e 100%)}html #app button.g:not(.hero *):not(.wc *):not(.mc *),html #sheet button.g,html .ov button.g{background:linear-gradient(135deg,#7c3aed,#c026d3)!important;color:#fff!important}`,
   ocean:`html body .lk{--lkc:#22d3ee;background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 2px,transparent 2px 12px),linear-gradient(160deg,#0e7490,#0b3b5c 70%,#06243b)}html body .lk:before{inset:7px 7px 7px 14px;border-radius:12px}`,
@@ -960,7 +960,7 @@ setInterval(()=>{if(U&&!document.hidden)chkUnread()},12000);
 (function(){
 if(window.LuckyDraw)return;
 const L=(e,u)=>{try{return localStorage.getItem('lang')==='ur'?u:e}catch(x){return e}};
-try{Object.assign(KIND,{draw_entry:'Lucky draw entry',draw_win:'Lucky draw prize',draw_refund:'Lucky draw refund',admin_adjust:'Admin adjustment'})}catch(e){}
+try{Object.assign(KIND,{draw_entry:'Lucky draw entry',draw_win:'Lucky draw prize',draw_refund:'Lucky draw refund',admin_adjust:'Admin adjustment',mission:'Mission reward'})}catch(e){}
 (function w(){if(!window.LangAdd)return setTimeout(w,60);LangAdd({
 'Lucky Draw':'لکی ڈرا','Try again':'دوبارہ کوشش کریں','Open draws':'کھلے ڈرا','Past winners':'پچھلے فاتح','Your points:':'آپ کے پوائنٹس:',
 'Join':'شامل ہوں','Join now':'ابھی شامل ہوں','Joined ✔':'شامل ✔','Joined ✔ Good luck 🍀':'شامل ✔ نصیب اچھا ہو 🍀','View all draws':'سب ڈرا دیکھیں',
@@ -1106,7 +1106,7 @@ function patch2(){if(tab==='wallet'){const bd=[...document.querySelectorAll('#ap
 /* ===== extras ===== */
 /* CrownEarn Home extras: announcement, missions, weekly top earners, recent payouts */
 async function homeExtras(){
- const[a,b,r]=await Promise.all([sb.from('settings').select('text_value').eq('key','announcement').single(),sb.rpc('weekly_board'),sb.rpc('recent_payouts')]);
+ const[a,b,r,mi]=await Promise.all([sb.from('settings').select('text_value').eq('key','announcement').single(),sb.rpc('weekly_board'),sb.rpc('recent_payouts'),Promise.resolve(sb.rpc('my_missions')).catch(()=>({error:1}))]);
  if(tab!=='home')return;
  const an=a.data&&a.data.text_value,e1=$('ann');if(e1&&an)e1.innerHTML=`<div class="card" style="border:2px solid var(--gold)"><b>📢 Announcement</b><div style="overflow-wrap:anywhere;white-space:pre-wrap;margin-top:4px">${esc(an)}</div></div>`;
  const bd=b.data||{},top=bd.top||[],me=bd.me,pay=Array.isArray(r.data)?r.data:[],hx=$('hx');if(!hx)return;
@@ -1114,11 +1114,53 @@ async function homeExtras(){
  const done=D.subs.filter(s=>s.user_id===U.id&&s.status==='approved').length,mine=D.tasks.filter(t=>t.owner===U.id).length;
  const M=[['🌱','Complete your first task',done,1],['⭐','Complete 5 tasks',done,5],['🔥','Keep a 3-day streak',P.streak,3],['🤝','Invite a friend',D.refs.length,1],['📣','Give your first task',mine,1],['💸','Make your first withdrawal',D.wds.length,1]];
  const open=M.filter(m=>m[2]<m[3]).slice(0,3),st=P.streak,BG=[['🌱','First task',done>=1],['🔥','3-day streak',st>=3],['💸','First withdrawal',D.wds.length>=1],['🏆','Gold member',done>=3]],lv=1+Math.floor((done*100+st*20)/200);
- hx.innerHTML=`<div class="sec">Missions</div>${open.map(m=>`<div class="card"><div class="row"><span>${m[0]} ${m[1]}</span><span class="tag">${Math.min(m[2],m[3])}/${m[3]}</span></div><div class="pb" style="background:var(--soft);height:10px"><i style="width:${Math.min(100,m[2]/m[3]*100)}%"></i></div></div>`).join('')||'<div class="card mute">All missions complete. Well done! 🎉</div>'}
+ hx.innerHTML=`<div class="sec">Missions</div>${(mi&&!mi.error&&Array.isArray(mi.data))?ceMissionCards(mi.data):open.map(m=>`<div class="card"><div class="row"><span>${m[0]} ${m[1]}</span><span class="tag">${Math.min(m[2],m[3])}/${m[3]}</span></div><div class="pb" style="background:var(--soft);height:10px"><i style="width:${Math.min(100,m[2]/m[3]*100)}%"></i></div></div>`).join('')||'<div class="card mute">All missions complete. Well done! 🎉</div>'}
 <div class="sec">Top earners this week 🏆</div><div class="card">${top.length?top.map((t,i)=>`<div class="row" style="${t.me?'font-weight:700':''}"><span>${medal(i)} ${esc(t.name)}${t.me?' (you)':''}</span><span class="mute">${t.pts} pts</span></div>`).join(''):'<div class="mute">No one yet. Complete a task to be first!</div>'}${me&&!top.some(t=>t.me)?`<div class="mute" style="margin-top:6px">You: #${me.rank} · ${me.pts} pts</div>`:''}</div>
 <div class="sec">My badges · Level ${lv}</div><div class="card"><div class="bd">${BG.map(b=>`<div class="${b[2]?'on':''}"><span>${b[0]}</span>${b[1]}</div>`).join('')}</div></div>
 ${pay.length?`<div class="sec">Recent payouts ✅</div>${pay.map(p=>`<div class="card row"><span>${esc(p.name)}</span><span class="rw">PKR ${p.amt} paid</span></div>`).join('')}`:''}`}
 
+
+/* ===== Blocked account: full-screen red page with the reason the admin wrote ===== */
+function ceBlockPage(){try{
+ const old=document.getElementById('blkpg');
+ if(!P||!P.is_blocked){if(old)old.remove();document.body.classList.remove('blkon');return}
+ if(window.__blkHide){if(old)old.remove();document.body.classList.remove('blkon');return}
+ const why=(P.block_reason||'').trim(),h=`<div class="blk-card"><div class="blk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 8.1-7.5 9.5-4.4-1.4-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M9 9l6 6M15 9l-6 6"/></svg></div>
+<h1 class="blk-t">${L('Your account is blocked','آپ کا اکاؤنٹ بلاک کر دیا گیا ہے')}</h1>
+<div class="blk-l">${L('Reason','بلاک ہونے کی وجہ')}</div>
+<div class="blk-r">${why?esc(why):L('Please contact support to learn the reason.','وجہ جاننے کے لیے سپورٹ سے رابطہ کریں۔')}</div>
+<div class="blk-n">${L('While blocked you cannot submit tasks, deposit or withdraw.','بلاک کے دوران آپ ٹاسک جمع نہیں کر سکتے، ڈپازٹ یا ودڈرا نہیں کر سکتے۔')}</div>
+<button class="blk-b" onclick="ceBlockHelp()">${L('Contact support','سپورٹ سے رابطہ کریں')}</button>
+<button class="blk-b o" onclick="logout()">${L('Log out','لاگ آؤٹ')}</button></div>`;
+ let d=old;if(!d){d=document.createElement('div');d.id='blkpg';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');document.body.appendChild(d)}
+ if(d.dataset.k!==h){d.innerHTML=h;d.dataset.k=h}
+ document.body.classList.add('blkon')}catch(e){}}
+function ceBlockHelp(){window.__blkHide=1;ceBlockPage();try{go('help')}catch(e){}}
+{const _bd=draw;draw=function(){const r=_bd.apply(this,arguments);ceBlockPage();return r}}
+
+/* ===== Missions on Home (set by the admin) ===== */
+const ceUr=()=>{try{return localStorage.getItem('lang')==='ur'}catch(e){return false}};
+const CE_MR={tasks:['Complete tasks','ٹاسک مکمل کریں'],friends:['Invite friends','دوستوں کو بلائیں'],active_friends:['Friends who finish a task','وہ دوست جو ٹاسک مکمل کریں'],streak:['Daily login streak (days)','روزانہ لاگ اِن کا سلسلہ (دن)'],earn_points:['Earn points from tasks','ٹاسک سے پوائنٹس کمائیں']};
+function ceLeft(sec){sec=Math.max(0,Math.floor(sec));const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),s=sec%60;return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m ${String(s).padStart(2,'0')}s`}
+function ceDurTxt(min){if(!min)return'';if(min%1440===0){const n=min/1440;return n+(n>1?' days':' day')}if(min%60===0){const n=min/60;return n+(n>1?' hours':' hour')}return min+' min'}
+function ceMissionCards(list){
+ const rank={active:0,idle:1,completed:2,expired:3};
+ const ms=list.slice().sort((x,y)=>(rank[x.status]-rank[y.status])||0);
+ if(!ms.length)return '<div class="card mute">'+L('No missions right now. Check back soon!','ابھی کوئی مشن نہیں۔ جلد دوبارہ دیکھیں!')+'</div>';
+ return ms.map(m=>{
+  const t=(ceUr()&&m.title_ur)?m.title_ur:m.title,rules=m.rules||[],done=m.status==='completed',exp=m.status==='expired',act=m.status==='active';
+  const rows=rules.map(r=>{const lab=(CE_MR[r.type]||[r.type,r.type])[ceUr()?1:0],pct=Math.min(100,Math.round((r.value||0)/r.target*100));
+   return `<div style="margin-top:8px"><div class="row" style="font-size:13px"><span>${esc(lab)}</span><span class="mute">${Math.min(r.value||0,r.target)}/${r.target}</span></div><div class="pb" style="background:var(--soft);height:8px"><i style="width:${pct}%"></i></div></div>`}).join('');
+  let foot='';
+  if(done)foot=`<div style="margin-top:10px;font-weight:700">✅ ${L('Completed','مکمل')}${m.reward>0?' · +'+m.reward+' '+L('points','پوائنٹس'):''}</div>`;
+  else if(exp)foot=`<div class="mute" style="margin-top:10px">⏰ ${L('Time is up','وقت ختم ہو گیا')}</div>`;
+  else if(act&&m.left_seconds!=null)foot=`<div class="mute" style="margin-top:10px">⏳ <b data-mexp="${Date.now()+m.left_seconds*1000}">${ceLeft(m.left_seconds)}</b> ${L('left','باقی')}</div>`;
+  else if(act&&m.window_minutes)foot=`<div class="mute" style="margin-top:10px">⏱ ${L('You have '+ceDurTxt(m.window_minutes)+' once you start. The timer begins with your first action.','شروع کرنے کے بعد آپ کے پاس '+ceDurTxt(m.window_minutes)+' ہوں گے۔ ٹائمر آپ کے پہلے عمل سے شروع ہو گا۔')}</div>`;
+  if(m.status==='idle'&&m.start_mode==='tap')foot=`<button class="w" style="margin-top:10px" onclick="ceMStart(${m.id},this)">${L('Start mission','مشن شروع کریں')}${m.window_minutes?' · '+ceDurTxt(m.window_minutes):''}</button>`;
+  return `<div class="card" style="${done||exp?'opacity:.85':''}"><div class="row"><span><b>${esc(m.icon||'🎯')} ${esc(t)}</b></span>${m.reward>0?`<span class="tag">+${m.reward} ${L('pts','پوائنٹس')}</span>`:''}</div>${rows}${foot}</div>`}).join('')}
+async function ceMStart(id,b){if(b){b.disabled=true}try{const{error}=await sb.rpc('start_mission',{p_id:id});if(error){toast(error.message);if(b)b.disabled=false;return}}catch(e){toast('Network error. Try again');if(b)b.disabled=false;return}
+ if(typeof homeExtras==='function')homeExtras()}
+if(!window.__mtick){window.__mtick=setInterval(()=>{try{document.querySelectorAll('[data-mexp]').forEach(e=>{const l=(+e.dataset.mexp-Date.now())/1000;e.textContent=l<=0?'0m 00s':ceLeft(l);if(l<=0&&!e.dataset.done){e.dataset.done=1;if(typeof homeExtras==='function'&&tab==='home')setTimeout(homeExtras,1500)}})}catch(e){}},1000)}
 /* ===== lang ===== */
 /* CrownEarn Urdu: language switch, right-to-left layout, translations (part 1: main screens) */
 (()=>{
@@ -1222,7 +1264,8 @@ blocked:{en:()=>['Account blocked 🚫','Please contact Customer Service.'],ur:(
 unblocked:{en:()=>['Account unblocked ✅','You can use the app again.'],ur:()=>['اکاؤنٹ بحال ✅','اب آپ ایپ دوبارہ استعمال کر سکتے ہیں۔']},
 draw_win:{en:d=>['You won the Lucky Draw! 🏆',d.pts>0?`"${d.title}": +${d.pts} points were added to your account.`:`"${d.title}": please contact Customer Service to receive your prize.`],ur:d=>['آپ لکی ڈرا جیت گئے! 🏆',d.pts>0?`"${d.title}": ${d.pts} پوائنٹس آپ کے اکاؤنٹ میں شامل ہو گئے۔`:`"${d.title}": انعام وصول کرنے کے لیے کسٹمر سروس سے رابطہ کریں۔`]},
 adjust:{en:d=>[(+d.pts>0||+d.pkr>0)?'Balance added 💰':'Balance adjusted',[(+d.pts?((+d.pts>0?'+':'')+d.pts+' points'):''),(+d.pkr?((+d.pkr>0?'+':'')+'PKR '+d.pkr+' credit'):'')].filter(Boolean).join(' and ')+(d.note?' · '+d.note:'')],ur:d=>[(+d.pts>0||+d.pkr>0)?'بیلنس میں اضافہ 💰':'بیلنس میں تبدیلی',[(+d.pts?((+d.pts>0?'+':'')+d.pts+' پوائنٹس'):''),(+d.pkr?((+d.pkr>0?'+':'')+d.pkr+' روپے کریڈٹ'):'')].filter(Boolean).join(' اور ')+(d.note?' · '+d.note:'')]},
-announcement:{en:d=>['Announcement 📢',d.text],ur:d=>['اعلان 📢',d.text]}};
+announcement:{en:d=>['Announcement 📢',d.text],ur:d=>['اعلان 📢',d.text]},
+mission_ok:{en:d=>['Mission complete! 🎯',`"${d.title}"`+(d.pts>0?`: +${d.pts} points were added to your account.`:' is complete.')],ur:d=>['مشن مکمل! 🎯',`"${d.title_ur||d.title}"`+(d.pts>0?`: ${d.pts} پوائنٹس آپ کے اکاؤنٹ میں شامل ہو گئے۔`:' مکمل ہو گیا۔')]}};
 const fmt=n=>{const t=TPL[n.kind];return t?t[lg()](n.data||{}):['Notification','']};
 const ready=()=>typeof P!=='undefined'&&P&&typeof sb!=='undefined';
 const keep=()=>((typeof D!=='undefined'&&D.cfg&&+D.cfg.notif_keep_days)||2)*864e5;
@@ -2006,7 +2049,7 @@ ur: `# شرائط و ضوابط
         row(I.bell, '#f59e0b', '#fbbf24', u ? 'فون الرٹ' : 'Phone alerts', u ? 'الرٹ آن یا بند کریں' : 'Turn alerts on or off', "closeW();window.Notify&&Notify.open()") +
         ((window.CE && CE.bip) ? row(I.down, '#12994a', '#2fd08a', u ? 'ایپ انسٹال کریں' : 'Install app', u ? 'ہوم اسکرین پر لگائیں' : 'Add to your home screen', "closeW();CE.install()") : '') +
         row(I.out, '#e11d48', '#fb7185', u ? 'لاگ آؤٹ' : 'Log out', '', "closeW();logout()", 'ce-danger') +
-        '</div><div style="text-align:center;font-size:11px;opacity:.55;margin-top:12px">CrownEarn \u00b7 build 81</div>';
+        '</div><div style="text-align:center;font-size:11px;opacity:.55;margin-top:12px">CrownEarn \u00b7 build 82</div>';
       sheet(u ? 'سیٹنگز' : 'Settings', who, h, '', '');
     }
     function install() { window.openAcct = openSettings; }
