@@ -836,9 +836,9 @@ async function doAuth(){const em=$('em').value.trim(),pw=$('pw').value;
   {const ag=$('ce_agree');if(ag&&!ag.checked){toast(L('Please tick "I agree" to the Terms & Conditions','براہِ کرم شرائط و ضوابط پر اتفاق کا نشان لگائیں'));ag.focus();return}}
   let ct;try{ct=await ceCaptcha()}catch(e){toast(e.message);return}
   const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{captchaToken:ct,data:{name:($('nm').value.trim()||'Friend').slice(0,40),ref:($('rf').value||'').trim(),dev:devId()}}});
-  if(error){toast(error.message);return}
+  if(error){toast(ceAuthErr(error));return}
   if(!data.session){toast('Check your email to confirm, then log in');mode='login';auth();return}U=data.user}
- else{let ct;try{ct=await ceCaptcha()}catch(e){toast(e.message);return}const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw,options:{captchaToken:ct}});if(error){toast(error.message);return}U=data.user}
+ else{let ct;try{ct=await ceCaptcha()}catch(e){toast(e.message);return}const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw,options:{captchaToken:ct}});if(error){toast(ceAuthErr(error));return}U=data.user}
  await load();window.__obShown=1;showOnboarding()}
 /* ---------- tasks ---------- */
 const avail=()=>D.tasks.filter(t=>t.status==='live'&&t.owner!==U.id&&t.done_count<t.slots);
@@ -1179,6 +1179,8 @@ async function ceCaptcha(){
   t=setTimeout(()=>fin(rej,new Error(msg)),60000);
   try{id=window.turnstile.render(inner,{sitekey:key,appearance:'interaction-only',theme:'auto',callback:tok=>fin(res,tok),'error-callback':()=>fin(rej,new Error(msg)),'expired-callback':()=>fin(rej,new Error(msg))})}catch(e){fin(rej,new Error(msg))}
  })}
+
+function ceAuthErr(e){const m=(e&&e.message)||String(e||'');if(/captcha/i.test(m))return L('Security check failed. ','سکیورٹی چیک ناکام ہو گیا۔ ')+m;return m}
 /* ===== lang ===== */
 /* CrownEarn Urdu: language switch, right-to-left layout, translations (part 1: main screens) */
 (()=>{
@@ -2069,7 +2071,7 @@ ur: `# شرائط و ضوابط
         row(I.bell, '#f59e0b', '#fbbf24', u ? 'فون الرٹ' : 'Phone alerts', u ? 'الرٹ آن یا بند کریں' : 'Turn alerts on or off', "closeW();window.Notify&&Notify.open()") +
         ((window.CE && CE.bip) ? row(I.down, '#12994a', '#2fd08a', u ? 'ایپ انسٹال کریں' : 'Install app', u ? 'ہوم اسکرین پر لگائیں' : 'Add to your home screen', "closeW();CE.install()") : '') +
         row(I.out, '#e11d48', '#fb7185', u ? 'لاگ آؤٹ' : 'Log out', '', "closeW();logout()", 'ce-danger') +
-        '</div><div style="text-align:center;font-size:11px;opacity:.55;margin-top:12px">CrownEarn \u00b7 build 85</div>';
+        '</div><div style="text-align:center;font-size:11px;opacity:.55;margin-top:12px">CrownEarn \u00b7 build 86</div>';
       sheet(u ? 'سیٹنگز' : 'Settings', who, h, '', '');
     }
     function install() { window.openAcct = openSettings; }
@@ -2252,7 +2254,8 @@ ur: `# شرائط و ضوابط
           ? 'میں <a href="#" onclick="CE_openTerms();return false">شرائط و ضوابط</a> سے اتفاق کرتا ہوں'
           : 'I agree to the <a href="#" onclick="CE_openTerms();return false">Terms &amp; Conditions</a>') + '</span></label>';
       } else d.innerHTML = line;
-      pr.parentNode.insertBefore(d, pr);
+      var cb = signup ? document.querySelector('#app button.g.w') : null;
+      if (cb && cb.parentNode) cb.parentNode.insertBefore(d, cb); else pr.parentNode.insertBefore(d, pr);
     }
     var traf = 0;
     new MutationObserver(function () {
