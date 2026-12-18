@@ -1165,22 +1165,39 @@ async function ceMStart(id,b){if(b){b.disabled=true}try{const{error}=await sb.rp
  if(typeof homeExtras==='function')homeExtras()}
 if(!window.__mtick){window.__mtick=setInterval(()=>{try{document.querySelectorAll('[data-mexp]').forEach(e=>{const l=(+e.dataset.mexp-Date.now())/1000;e.textContent=l<=0?'0m 00s':ceLeft(l);if(l<=0&&!e.dataset.done){e.dataset.done=1;if(typeof homeExtras==='function'&&tab==='home')setTimeout(homeExtras,1500)}})}catch(e){}},1000)}
 
-/* ===== Captcha (Cloudflare Turnstile). Works only when window.CE_TURNSTILE has a site key; empty = off ===== */
+/* ===== Captcha (Cloudflare Turnstile). Works only when window.CE_TURNSTILE has a site key; empty = off.
+   The check runs quietly in the background as soon as the login screen opens, so pressing the button is instant.
+   Only when Cloudflare needs a tap does a small clean window appear. ===== */
+var CAP={w:null,tok:null,wait:[],err:false,host:null,loading:null};
+function ceCapMsg(){return L('Security check failed. Check your internet and try again.','سکیورٹی چیک ناکام ہو گیا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔')}
+function ceTsLoad(){if(window.turnstile)return Promise.resolve();if(_tsP)return _tsP;_tsP=new Promise((res,rej)=>{if(document.getElementById('ce-ts')){const t0=Date.now();(function w(){if(window.turnstile)res();else if(Date.now()-t0>20000){_tsP=null;rej(new Error('load'))}else setTimeout(w,40)})();return}const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>res();s.onerror=()=>{_tsP=null;rej(new Error('load'))};document.head.appendChild(s)});return _tsP}
 var _tsP=null;
-function ceTsLoad(){if(window.turnstile)return Promise.resolve();if(_tsP)return _tsP;_tsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>res();s.onerror=()=>{_tsP=null;rej(new Error('load'))};document.head.appendChild(s)});return _tsP}
+function ceCapShow(on){if(CAP.host)CAP.host.classList.toggle('show',!!on)}
+function ceCapFlush(ok,v){const w=CAP.wait;CAP.wait=[];w.forEach(x=>{clearTimeout(x.t);ok?x.res(v):x.rej(new Error(ceCapMsg()))})}
+async function ceCapStart(){
+ const key=window.CE_TURNSTILE||'';if(!key||CAP.w!==null||CAP.loading)return;
+ CAP.loading=ceTsLoad().then(()=>{
+  const h=document.createElement('div');h.id='cecap';
+  h.innerHTML='<div class="cecap-c"><div class="cecap-t">'+L('Quick security check','سکیورٹی چیک')+'</div><div class="cecap-s">'+L('Please confirm you are human','براہِ کرم تصدیق کریں کہ آپ انسان ہیں')+'</div><div class="cecap-w"></div></div>';
+  document.body.appendChild(h);CAP.host=h;
+  CAP.w=window.turnstile.render(h.querySelector('.cecap-w'),{sitekey:key,appearance:'interaction-only',theme:'auto',
+   callback:t=>{CAP.tok=t;CAP.err=false;ceCapShow(false);ceCapFlush(true,t)},
+   'before-interactive-callback':()=>ceCapShow(true),
+   'after-interactive-callback':()=>ceCapShow(false),
+   'expired-callback':()=>{CAP.tok=null;try{window.turnstile.reset(CAP.w)}catch(e){}},
+   'timeout-callback':()=>{try{window.turnstile.reset(CAP.w)}catch(e){}},
+   'error-callback':()=>{CAP.tok=null;CAP.err=true;ceCapShow(false);ceCapFlush(false)}});
+ }).catch(()=>{CAP.loading=null;CAP.err=true;ceCapFlush(false)})}
 async function ceCaptcha(){
  const key=window.CE_TURNSTILE||'';if(!key)return undefined;
- const msg=L('Security check failed. Check your internet and try again.','سکیورٹی چیک ناکام ہو گیا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔');
- try{await ceTsLoad()}catch(e){throw new Error(msg)}
- return new Promise((res,rej)=>{
-  const box=document.createElement('div');box.style.cssText='position:fixed;left:0;right:0;bottom:90px;display:flex;justify-content:center;z-index:100000;pointer-events:none';
-  const inner=document.createElement('div');inner.style.pointerEvents='auto';box.appendChild(inner);document.body.appendChild(box);
-  let done=false,id,t;const fin=(f,v)=>{if(done)return;done=true;clearTimeout(t);try{window.turnstile.remove(id)}catch(e){}box.remove();f(v)};
-  t=setTimeout(()=>fin(rej,new Error(msg)),60000);
-  try{id=window.turnstile.render(inner,{sitekey:key,appearance:'interaction-only',theme:'auto',callback:tok=>fin(res,tok),'error-callback':()=>fin(rej,new Error(msg)),'expired-callback':()=>fin(rej,new Error(msg))})}catch(e){fin(rej,new Error(msg))}
- })}
-
-function ceAuthErr(e){const m=(e&&e.message)||String(e||'');if(/captcha/i.test(m))return L('Security check failed. ','سکیورٹی چیک ناکام ہو گیا۔ ')+m;return m}
+ ceCapStart();
+ const take=()=>{const t=CAP.tok;CAP.tok=null;setTimeout(()=>{try{window.turnstile.reset(CAP.w)}catch(e){}},50);return t};
+ if(CAP.tok)return take();
+ if(CAP.err&&CAP.w!==null){CAP.err=false;try{window.turnstile.reset(CAP.w)}catch(e){}}
+ else if(CAP.err&&CAP.w===null){CAP.err=false;CAP.loading=null;ceCapStart()}
+ return new Promise((res,rej)=>{const x={res:t=>res(take()),rej,t:setTimeout(()=>{CAP.wait=CAP.wait.filter(y=>y!==x);rej(new Error(ceCapMsg()))},60000)};CAP.wait.push(x)})}
+{const _au=auth;auth=function(){try{ceCapStart()}catch(e){}return _au.apply(this,arguments)}}
+function ceAuthErr(e){const m=(e&&e.message)||String(e||'');if(/captcha/i.test(m)){try{if(CAP.w!==null)window.turnstile.reset(CAP.w)}catch(x){}return L('Security check failed. ','سکیورٹی چیک ناکام ہو گیا۔ ')+m}return m}
 /* ===== lang ===== */
 /* CrownEarn Urdu: language switch, right-to-left layout, translations (part 1: main screens) */
 (()=>{
@@ -2023,7 +2040,9 @@ ur: `# شرائط و ضوابط
       '.ce-em{background:linear-gradient(135deg,#3b82f6,#6366f1)}' +
       /* login screen: terms line */
       '.ce-terms{margin-top:12px;font-size:12.5px;opacity:.85;text-align:center;line-height:1.6}' +
-      '.ce-agree{display:flex;gap:10px;align-items:center;justify-content:center;cursor:pointer;text-align:start;font-weight:600}.ce-agree input{width:22px;height:22px;flex:none;accent-color:var(--pri,#6a4cf5)}' +
+      '.ce-agree{display:flex;gap:10px;align-items:center;justify-content:center;cursor:pointer;text-align:start;font-weight:600}.ce-agree input{-webkit-appearance:none;appearance:none;width:24px;height:24px;min-width:24px;padding:0;margin:0;flex:none;border-radius:8px;border:2px solid #9aa8cf!important;background:#fff!important;box-shadow:none!important;cursor:pointer;position:relative;transition:background .15s,border-color .15s,transform .1s}'+
+      '.ce-agree input:active{transform:scale(.92)}html body #app .ce-agree input:checked,.ce-agree input:checked{background:linear-gradient(135deg,#3b6cff,#7b5cff)!important;border-color:transparent!important}'+
+      '.ce-agree input:checked:after{content:"";position:absolute;left:7px;top:2.5px;width:6px;height:12px;border:solid #fff;border-width:0 2.6px 2.6px 0;transform:rotate(45deg)}.ce-agree input:focus-visible{outline:3px solid rgba(91,141,255,.45);outline-offset:2px}' +
       '.ce-terms a{color:var(--pri,#6a4cf5);font-weight:700;text-decoration:underline}' +
       '.ce-tbody{max-height:62vh;overflow:auto;text-align:start;margin-top:10px}';
     var st = document.createElement('style');
@@ -2071,7 +2090,7 @@ ur: `# شرائط و ضوابط
         row(I.bell, '#f59e0b', '#fbbf24', u ? 'فون الرٹ' : 'Phone alerts', u ? 'الرٹ آن یا بند کریں' : 'Turn alerts on or off', "closeW();window.Notify&&Notify.open()") +
         ((window.CE && CE.bip) ? row(I.down, '#12994a', '#2fd08a', u ? 'ایپ انسٹال کریں' : 'Install app', u ? 'ہوم اسکرین پر لگائیں' : 'Add to your home screen', "closeW();CE.install()") : '') +
         row(I.out, '#e11d48', '#fb7185', u ? 'لاگ آؤٹ' : 'Log out', '', "closeW();logout()", 'ce-danger') +
-        '</div><div style="text-align:center;font-size:11px;opacity:.55;margin-top:12px">CrownEarn \u00b7 build 86</div>';
+        '</div><div style="text-align:center;font-size:11px;opacity:.55;margin-top:12px">CrownEarn \u00b7 build 88</div>';
       sheet(u ? 'سیٹنگز' : 'Settings', who, h, '', '');
     }
     function install() { window.openAcct = openSettings; }

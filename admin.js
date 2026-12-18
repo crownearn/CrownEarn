@@ -684,7 +684,7 @@ function annUi(){
 function annPick(k,m){ANN.mode=k;ANN.mins=m;if(k==='custom'){const d=new Date(Date.now()+10*60000);d.setSeconds(0,0);const dt=$('ann_dt');if(dt&&!dt.value){const z=n=>String(n).padStart(2,'0');dt.value=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())}}annUi()}
 function announceCard(){
  const chips=ANN_PRE.map(([k,t,m])=>`<button type="button" data-k="${k}" class="${k===ANN.mode?'on':''}" onclick="annPick('${k}',${m})">${t}</button>`).join('');
- return `<div class="card ann"><div class="ann-h"><div class="ann-ic">📢</div><div><b>Announcement <span style="font-size:11px;font-weight:600;opacity:.6">· schedule build 71</span></b><small>Shown on every user's Home and sent as a phone alert</small></div></div>
+ return `<div class="card ann"><div class="ann-h"><div class="ann-ic">📢</div><div><b>Announcement <span style="font-size:11px;font-weight:600;opacity:.6">· schedule build 72</span></b><small>Shown on every user's Home and sent as a phone alert</small></div></div>
 <textarea id="s_an" maxlength="1000" rows="3" placeholder="e.g. New tasks added today!" oninput="annUi()">${esc(sv('announcement').text_value||'')}</textarea>
 <div class="ann-cnt" id="ann_cnt"></div>
 <div class="ann-pv"><span>Preview</span><div id="ann_pv"></div></div>
@@ -933,7 +933,7 @@ function ceMFromRow(m){let wv='',wu='1440';const w=m.window_minutes;if(w){if(w%1
  return{id:m.id,title:m.title,title_ur:m.title_ur||'',icon:m.icon||'🎯',reward_points:m.reward_points,wv,wu,start_mode:m.start_mode,repeatable:!!m.repeatable,active:!!m.active,rules:(m.rules||[]).map(r=>({type:r.type,target:r.target}))}}
 function ceMRead(){if(!CEMF||!$('cem_t'))return;const f=CEMF;f.title=$('cem_t').value;f.title_ur=$('cem_u').value;f.icon=$('cem_i').value;f.reward_points=$('cem_r').value;f.wv=$('cem_wv').value;f.wu=$('cem_wu').value;f.start_mode=$('cem_sm').value;f.repeatable=$('cem_rp').checked;f.active=$('cem_ac').checked;
  f.rules=[...document.querySelectorAll('#cem_rules .wrow')].map(r=>({type:r.children[0].value,target:r.children[1].value}))}
-function ceMRuleRow(r){return `<div class="wrow"><select>${Object.keys(CEM_T).map(k=>`<option value="${k}" ${r.type===k?'selected':''}>${CEM_T[k]}</option>`).join('')}</select><input inputmode="numeric" placeholder="Target" value="${esc(r.target??'')}"><button class="no" aria-label="Remove condition" onclick="ceMDelRule(this)">✕</button></div>`}
+function ceMRuleRow(r){return `<div class="wrow"><select>${Object.keys(CEM_T).map(k=>`<option value="${k}" ${r.type===k?'selected':''}>${CEM_T[k]}</option>`).join('')}</select><input inputmode="numeric" aria-label="Target number" placeholder="Target number, e.g. 5" value="${esc(r.target??'')}"><button class="no" aria-label="Remove condition" onclick="ceMDelRule(this)">✕</button></div>`}
 function ceMForm(){const f=CEMF;return `<div class="card" id="cem_form" style="border:2px solid var(--gold)"><b>${f.id?'Edit mission':'New mission'}</b>
 <label>Mission name</label><input id="cem_t" maxlength="80" value="${esc(f.title)}" placeholder="e.g. Make 5 friends in 5 days">
 <label>Name in Urdu (optional)</label><input id="cem_u" maxlength="80" dir="rtl" value="${esc(f.title_ur)}" placeholder="اردو نام">
