@@ -684,7 +684,7 @@ function annUi(){
 function annPick(k,m){ANN.mode=k;ANN.mins=m;if(k==='custom'){const d=new Date(Date.now()+10*60000);d.setSeconds(0,0);const dt=$('ann_dt');if(dt&&!dt.value){const z=n=>String(n).padStart(2,'0');dt.value=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())}}annUi()}
 function announceCard(){
  const chips=ANN_PRE.map(([k,t,m])=>`<button type="button" data-k="${k}" class="${k===ANN.mode?'on':''}" onclick="annPick('${k}',${m})">${t}</button>`).join('');
- return `<div class="card ann"><div class="ann-h"><div class="ann-ic">📢</div><div><b>Announcement <span style="font-size:11px;font-weight:600;opacity:.6">· schedule build 72</span></b><small>Shown on every user's Home and sent as a phone alert</small></div></div>
+ return `<div class="card ann"><div class="ann-h"><div class="ann-ic">📢</div><div><b>Announcement <span style="font-size:11px;font-weight:600;opacity:.6">· schedule build 73</span></b><small>Shown on every user's Home and sent as a phone alert</small></div></div>
 <textarea id="s_an" maxlength="1000" rows="3" placeholder="e.g. New tasks added today!" oninput="annUi()">${esc(sv('announcement').text_value||'')}</textarea>
 <div class="ann-cnt" id="ann_cnt"></div>
 <div class="ann-pv"><span>Preview</span><div id="ann_pv"></div></div>
@@ -746,12 +746,15 @@ async function clearChat(u){if(!await uiConfirm(u?'Delete this chat?':'Delete AL
 /* ===== admin3 ===== */
 /* Admin v3: Lucky Draw tab, user search + add/remove points, safer data loading. Load after admin2.js in admin.html */
 let DR=[],DC={},EN={},OPEN=null,UR=[],UQ='',UO=null,UD={},NM={};
-const UCOLS='id,name,email,points,credit_pkr,is_admin,is_blocked,block_reason,created_at,streak';
+const UCOLS='id,name,email,points,credit_pkr,is_admin,is_blocked,block_reason,device_id,created_at,streak';
+var SIB={};
+function ceAgo(t){const s=Math.max(0,(Date.now()-new Date(t).getTime())/1000);if(s<60)return'just now';const m=Math.floor(s/60);if(m<60)return m+' min ago';const h=Math.floor(m/60);if(h<24)return h+(h>1?' hours':' hour')+' ago';const d=Math.floor(h/24);if(d<30)return d+(d>1?' days':' day')+' ago';const mo=Math.floor(d/30);return mo<12?mo+(mo>1?' months':' month')+' ago':Math.floor(mo/12)+' yr ago'}
+async function ceSiblings(){try{const ids=[...new Set(UR.map(u=>u.device_id).filter(Boolean))];SIB={};if(!ids.length)return;const{data}=await sb.from('profiles').select('id,name,email,created_at,device_id,is_blocked,is_admin').in('device_id',ids).order('created_at',{ascending:true}).limit(400);(data||[]).forEach(x=>{(SIB[x.device_id]=SIB[x.device_id]||[]).push(x)})}catch(e){SIB={}}}
 async function fetchUsers(){const s=UQ.replace(/[^\p{L}\p{N}@.\-_ ]/gu,'').trim();
  let r=sb.from('profiles').select(UCOLS).order('created_at',{ascending:false}).limit(s.length>=2?30:20);
  if(s.length>=2)r=r.or('name.ilike.%'+s+'%,email.ilike.%'+s+'%');
  const{data,error}=await r;if(error){toast(error.message);return}
- UR=data||[];UR.forEach(u=>{EM[u.id]=u.email||'';NM[u.id]=u.name})}
+ UR=data||[];UR.forEach(u=>{EM[u.id]=u.email||'';NM[u.id]=u.name});await ceSiblings()}
 async function fetchDetail(id){try{
  const[l,d,w,r]=await Promise.all([sb.from('ledger').select('*').eq('user_id',id).order('id',{ascending:false}).limit(8),
   sb.from('deposits').select('amount_pkr,status').eq('user_id',id).limit(500),
@@ -788,8 +791,11 @@ async function applyAdj(id){const p=Math.abs(Math.trunc(+($('ap').value||0)))*AD
 function detailV(u,d){return `<div style="margin-top:10px"><div class="mute">Deposited PKR ${d.dep} · Paid out PKR ${d.wd} · Pending PKR ${d.wdp} · Friends invited ${d.refs} · Streak ${u.streak||0}</div>
 <div class="card" style="margin-top:8px"><b>Add or deduct</b><div class="adjseg" style="display:flex;gap:8px;margin-top:10px"><button id="adj_p" class="${ADJ>0?'ok':'o'}" style="flex:1" onclick="setAdj(1)">➕ Add</button><button id="adj_m" class="${ADJ<0?'no':'o'}" style="flex:1" onclick="setAdj(-1)">➖ Deduct</button></div><div class="hlp mute">Choose Add or Deduct, then type a plain number. No minus sign needed.</div><label>💰 Withdrawable points (the user CAN withdraw these)</label><input id="ap" inputmode="numeric" placeholder="e.g. 500" oninput="pv()"><div class="mute" id="apv" style="margin-top:4px"></div><div class="mute">1 PKR = ${Math.round(1/pr())} points</div><label>🧾 Task credit in PKR (only for adding tasks, CANNOT be withdrawn)</label><input id="ac" inputmode="decimal" placeholder="e.g. 100"><label>Reason (the user will see it)</label><input id="an" maxlength="100" placeholder="e.g. Contest prize"><div style="margin-top:8px">${B(ADJ>0?'ok':'no',ADJ>0?'Apply':'Deduct now',`applyAdj('${u.id}')`)}</div></div>
 <div class="mute" style="margin:8px 0 4px">Recent activity</div>${d.led.map(l=>`<div class="row mute"><span>${esc(l.kind)}${l.note?' · '+esc(l.note):''}</span><span>${l.points?(l.points>0?'+':'')+l.points+' pts':''} ${Number(l.pkr)?'PKR '+l.pkr:''}</span></div>`).join('')||'<div class="mute">No activity</div>'}</div>`}
+function ceSameDev(u){const g=u.device_id&&SIB[u.device_id];if(!g||g.length<2)return'';
+ const first=g[0].id;
+ return `<div style="margin-top:8px;padding:8px 10px;border-radius:12px;border:1px solid #e0a63a;background:rgba(224,166,58,.12)"><div style="font-weight:700;color:#e0a63a">📱 ${g.length} accounts made on this same phone</div>${g.map(x=>`<div class="row" style="margin-top:6px;font-size:13px;gap:8px"><span style="min-width:0;overflow-wrap:anywhere">${x.id===u.id?'👉 ':''}<b>${esc(x.name)}</b>${x.is_admin?' <span class="tag">admin</span>':''}${x.id===first?' <span class="tag">first</span>':''}${x.is_blocked?' <span class="tag" style="background:var(--bad);color:#fff">blocked</span>':''}<span class="mute"> · ${esc(x.email||'')} · created ${ceAgo(x.created_at)}</span></span>${x.id!==u.id&&!x.is_admin&&!x.is_blocked?B('no','Block',`blk('${x.id}',true)`):''}</div>`).join('')}</div>`}
 function userCard(u){const d=UD[u.id],open=UO===u.id;
- return `<div class="card"><div class="row"><div><b>${esc(u.name)}</b> ${u.is_admin?'<span class="tag">admin</span>':''}${u.is_blocked?'<span class="tag" style="background:var(--bad);color:#fff">blocked</span>':''}<div class="mute">${esc(u.email||'')} · Joined ${new Date(u.created_at).toLocaleDateString()}</div></div><div class="mute" style="text-align:right">${u.points} pts<br>Credit PKR ${u.credit_pkr}</div></div>
+ return `<div class="card"><div class="row"><div><b>${esc(u.name)}</b> ${u.is_admin?'<span class="tag">admin</span>':''}${u.is_blocked?'<span class="tag" style="background:var(--bad);color:#fff">blocked</span>':''}<div class="mute">${esc(u.email||'')} · Joined ${new Date(u.created_at).toLocaleDateString()} (${ceAgo(u.created_at)})</div>${ceSameDev(u)}</div><div class="mute" style="text-align:right">${u.points} pts<br>Credit PKR ${u.credit_pkr}</div></div>
 ${u.is_blocked&&u.block_reason?`<div class="hlp mute" style="margin-top:6px;color:var(--bad)">Reason shown to user: ${esc(u.block_reason)}</div>`:''}<div style="margin-top:8px">${B('o',open?'Hide':'Details',`openU('${u.id}')`)} ${B('o','Message',`openT('${u.id}')`)} ${u.is_admin?'':u.is_blocked?B('ok','Unblock',`blk('${u.id}',false)`):B('no','Block',`blk('${u.id}',true)`)}</div>${open&&d?detailV(u,d):''}</div>`}
 usersV=function(){return `<h1>Users${ST.users?' ('+ST.users+')':''}</h1><div class="card"><input id="uq" value="${esc(UQ)}" placeholder="Search by name or email" onkeydown="if(event.key==='Enter')userSearch()"><div style="margin-top:8px">${B('ok','Search','userSearch()')} ${UQ?B('o','Clear',"userSearch('')"):''}</div></div><div class="mute" style="margin:6px 0">${UQ?'Results':'Newest users'}</div>`+(UR.map(userCard).join('')||'<div class="mute">No users found</div>')};
 function entriesV(d){const l=EN[d.id]||[],done=d.status==='drawn';
