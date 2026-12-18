@@ -10,7 +10,7 @@
   neon:`html body .lk{--lkc:#00e5ff;background:repeating-linear-gradient(0deg,rgba(0,229,255,.07) 0 1px,transparent 1px 4px),linear-gradient(135deg,#1a0640,#0a0222 70%)}html body .lk:before{inset:9px;border-radius:0}html body .lkrow{border-top-style:solid}html body .lkrow:before,html body .lkrow:after{border-radius:0;transform:rotate(45deg);width:16px;height:16px;top:-9px}html body .lkrow:before{left:-22px}html body .lkrow:after{right:-22px}`,
   emerald:`html body .lk{--lkc:#34d399}html body .lk:before{inset:7px;background:none;border:1px dashed rgba(52,211,153,.5);border-radius:9px}`,
   rose:`html body .lk{--lkc:#fff}html body .lk:before{inset:8px;background:none;border:2px dotted rgba(255,255,255,.8);border-radius:28px}`,
-  pearl:`html body .lk{--lkc:#2563eb;box-shadow:0 14px 34px rgba(37,99,235,.16)!important;border:1px solid #c5d6ff!important}html body .lk:before{inset:7px;border-radius:17px;background:none!important;border:1px solid rgba(37,99,235,.16)}html body .lkrow:before,html body .lkrow:after{display:none}html body .lkrow{border-top:1px dashed rgba(37,99,235,.38)}html body .lkpn{background:linear-gradient(180deg,#fff,#f1f6ff);border:1px solid #d3e1ff;box-shadow:0 2px 10px rgba(37,99,235,.08),inset 0 1px 0 #fff}html body .lkm2 span{background:#e8f0ff;border-color:#c9daff;color:#1d4ed8}html body .lkt{margin:-16px -14px 10px;padding:11px 14px;background:linear-gradient(90deg,#2563eb,#06b6d4);border-radius:21px 21px 0 0;color:#fff}html body .lkt b,html body .lkg{background:none;-webkit-text-fill-color:#fff;color:#fff}html body .lkt:before{background:linear-gradient(90deg,transparent,#fff)}html body .lkt:after{background:linear-gradient(270deg,transparent,#fff)}html body .lk:before{inset:5px;border-radius:18px}html #app button.g:not(.hero *):not(.wc *):not(.mc *),html #sheet button.g,html .ov button.g{background:linear-gradient(135deg,#1d4ed8,#0e7490)!important;color:#fff!important}`,
+  pearl:`html body .lk{--lkc:#2563eb;box-shadow:0 14px 34px rgba(37,99,235,.16)!important;border:1px solid #c5d6ff!important}html body .lk:before{inset:7px;border-radius:17px;background:none!important;border:1px solid rgba(37,99,235,.16)}html body .lkrow:before,html body .lkrow:after{display:none}html body .lkrow{border-top:1px dashed rgba(37,99,235,.38)}html body .lkpn{background:linear-gradient(180deg,#fff,#f1f6ff);border:1px solid #d3e1ff;box-shadow:0 2px 10px rgba(37,99,235,.08),inset 0 1px 0 #fff}html body .lkm2 span{background:#e8f0ff;border-color:#c9daff;color:#1d4ed8}html body .lkt{margin:-16px -14px 10px;padding:11px 14px;background:linear-gradient(90deg,#2563eb,#06b6d4);border-radius:21px 21px 0 0;color:#fff}html body .lkt b,html body .lkg{background:none;-webkit-text-fill-color:#fff;color:#fff}html body .lkt:before{background:linear-gradient(90deg,transparent,#fff)}html body .lkt:after{background:linear-gradient(270deg,transparent,#fff)}html body .lk:before{inset:5px;border-radius:18px}html #app button.g:not(.hero *):not(.wc *):not(.mc *),html #sheet button.g,html .ov button.g{background:linear-gradient(135deg,#1d4ed8,#0e7490)!important;color:#fff!important}html #app .tp button.on,html #app .tp button.on *,html #app .tp button.on i{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none}html #app .tx.in>b{color:#15803d!important}html #app .tx.out>b{color:#c62839!important}html .rw{color:#8a5a00}`,
   pop:`html body .lk{--lkc:#111}html body .lk:before{inset:6px;background:none;border:2px dashed #111;border-radius:9px}html body .lkrow:before,html body .lkrow:after{border-color:#111;background:var(--bg,#fff7e0)}`,
   cosmos:`html body .lk{--lkc:#c4b5fd;background:radial-gradient(circle at 12% 28%,#fff 0 1px,transparent 2px),radial-gradient(circle at 86% 20%,#fff 0 1.3px,transparent 2.6px),radial-gradient(circle at 74% 72%,#fff 0 1px,transparent 2px),radial-gradient(circle at 20% 80%,#f0abfc 0 1px,transparent 2px),radial-gradient(120% 90% at 50% 0,#6d28d9 0%,#3b0f80 50%,#14052e 100%)}html #app button.g:not(.hero *):not(.wc *):not(.mc *),html #sheet button.g,html .ov button.g{background:linear-gradient(135deg,#7c3aed,#c026d3)!important;color:#fff!important}`,
   ocean:`html body .lk{--lkc:#22d3ee;background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 2px,transparent 2px 12px),linear-gradient(160deg,#0e7490,#0b3b5c 70%,#06243b)}html body .lk:before{inset:7px 7px 7px 14px;border-radius:12px}`,
@@ -272,7 +272,7 @@ html body .lkimg{border:1px solid #fff;border-radius:0;filter:grayscale(1)}html 
   html .qa button{background:#fff;border:1px solid rgba(15,27,51,.08);box-shadow:0 6px 16px rgba(15,27,51,.06);color:#0f1b33;border-radius:18px}
   html .qa .ib,html .acti{background:#e8f0ff;color:#2563eb}
   html .chip{background:#fff;color:#1d4ed8;border:1px solid rgba(15,27,51,.12)}
-  html .tp button,html .tp button.on,html .ms button,html .ms button.on{color:#0f1b33}
+  html .tp button,html .ms button{color:#0f1b33}html .tp button.on,html .ms button.on,html .tp button.on i{color:#fff}
   html body button.clr{color:#c0263f;background:#ffe3e8;border-color:rgba(192,38,63,.4)}
   html .actt{background:#fff;border:1px solid rgba(15,27,51,.1);color:#0f1b33}
   html .actt small{background:#2563eb;color:#fff}
@@ -689,7 +689,8 @@ async function doChangePw(){
  if(!op){toast(L('Enter your current password','اپنا موجودہ پاس ورڈ لکھیں'));return}
  if(p.length<8){toast(L('Password must be at least 8 characters','پاس ورڈ کم از کم 8 حروف کا ہو'));return}
  if(p!==p2){toast(L('Passwords do not match','دونوں پاس ورڈ ایک جیسے نہیں ہیں'));return}
- const{error:ve}=await sb.auth.signInWithPassword({email:U.email,password:op});
+ let ct;try{ct=await ceCaptcha()}catch(e){toast(e.message);return}
+ const{error:ve}=await sb.auth.signInWithPassword({email:U.email,password:op,options:{captchaToken:ct}});
  if(ve){toast(L('Current password is incorrect','موجودہ پاس ورڈ غلط ہے'));return}
  const{error}=await sb.auth.updateUser({password:p});
  if(error){toast(error.message);return}
@@ -725,7 +726,8 @@ async function fpSendOtp(resend){
   /* screen changes at once; the e-mail is sent while the person already sees the code screen */
   if(d&&!$('fpotp')){fpEmail=em;fpStep2(d)}
   fpStat('sending',L('Sending the code... this can take up to 30 seconds.','کوڈ بھیجا جا رہا ہے... اس میں 30 سیکنڈ تک لگ سکتے ہیں۔'));
-  const{error}=await sb.auth.resetPasswordForEmail(em);
+  let ct;try{ct=await ceCaptcha()}catch(e){fpStat('err',e.message);return}
+  const{error}=await sb.auth.resetPasswordForEmail(em,ct?{captchaToken:ct}:undefined);
   if(error){fpStat('err',/rate|limit|seconds/i.test(error.message)?L('Too many requests. Wait a few minutes and try again.','بہت زیادہ درخواستیں ہو گئیں۔ چند منٹ بعد دوبارہ کوشش کریں۔'):error.message);return}
   fpEmail=em;fpLast=Date.now();fpVerified=false;
   fpStat('sent',L('Code sent. Use the NEWEST email, a new code cancels the old one.','کوڈ بھیج دیا۔ سب سے نئی ای میل کا کوڈ استعمال کریں، نیا کوڈ پرانے کو ختم کر دیتا ہے۔'));
@@ -832,10 +834,11 @@ async function doAuth(){const em=$('em').value.trim(),pw=$('pw').value;
   if(pw.length<8){toast(L('Password must be at least 8 characters','پاس ورڈ کم از کم 8 حروف کا ہو'));return}
   if(pw!==$('pw2').value){toast('Passwords do not match');return}
   {const ag=$('ce_agree');if(ag&&!ag.checked){toast(L('Please tick "I agree" to the Terms & Conditions','براہِ کرم شرائط و ضوابط پر اتفاق کا نشان لگائیں'));ag.focus();return}}
-  const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:($('nm').value.trim()||'Friend').slice(0,40),ref:($('rf').value||'').trim(),dev:devId()}}});
+  let ct;try{ct=await ceCaptcha()}catch(e){toast(e.message);return}
+  const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{captchaToken:ct,data:{name:($('nm').value.trim()||'Friend').slice(0,40),ref:($('rf').value||'').trim(),dev:devId()}}});
   if(error){toast(error.message);return}
   if(!data.session){toast('Check your email to confirm, then log in');mode='login';auth();return}U=data.user}
- else{const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error){toast(error.message);return}U=data.user}
+ else{let ct;try{ct=await ceCaptcha()}catch(e){toast(e.message);return}const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw,options:{captchaToken:ct}});if(error){toast(error.message);return}U=data.user}
  await load();window.__obShown=1;showOnboarding()}
 /* ---------- tasks ---------- */
 const avail=()=>D.tasks.filter(t=>t.status==='live'&&t.owner!==U.id&&t.done_count<t.slots);
@@ -1161,6 +1164,21 @@ function ceMissionCards(list){
 async function ceMStart(id,b){if(b){b.disabled=true}try{const{error}=await sb.rpc('start_mission',{p_id:id});if(error){toast(error.message);if(b)b.disabled=false;return}}catch(e){toast('Network error. Try again');if(b)b.disabled=false;return}
  if(typeof homeExtras==='function')homeExtras()}
 if(!window.__mtick){window.__mtick=setInterval(()=>{try{document.querySelectorAll('[data-mexp]').forEach(e=>{const l=(+e.dataset.mexp-Date.now())/1000;e.textContent=l<=0?'0m 00s':ceLeft(l);if(l<=0&&!e.dataset.done){e.dataset.done=1;if(typeof homeExtras==='function'&&tab==='home')setTimeout(homeExtras,1500)}})}catch(e){}},1000)}
+
+/* ===== Captcha (Cloudflare Turnstile). Works only when window.CE_TURNSTILE has a site key; empty = off ===== */
+var _tsP=null;
+function ceTsLoad(){if(window.turnstile)return Promise.resolve();if(_tsP)return _tsP;_tsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>res();s.onerror=()=>{_tsP=null;rej(new Error('load'))};document.head.appendChild(s)});return _tsP}
+async function ceCaptcha(){
+ const key=window.CE_TURNSTILE||'';if(!key)return undefined;
+ const msg=L('Security check failed. Check your internet and try again.','سکیورٹی چیک ناکام ہو گیا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔');
+ try{await ceTsLoad()}catch(e){throw new Error(msg)}
+ return new Promise((res,rej)=>{
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:0;right:0;bottom:90px;display:flex;justify-content:center;z-index:100000;pointer-events:none';
+  const inner=document.createElement('div');inner.style.pointerEvents='auto';box.appendChild(inner);document.body.appendChild(box);
+  let done=false,id,t;const fin=(f,v)=>{if(done)return;done=true;clearTimeout(t);try{window.turnstile.remove(id)}catch(e){}box.remove();f(v)};
+  t=setTimeout(()=>fin(rej,new Error(msg)),60000);
+  try{id=window.turnstile.render(inner,{sitekey:key,appearance:'interaction-only',theme:'auto',callback:tok=>fin(res,tok),'error-callback':()=>fin(rej,new Error(msg)),'expired-callback':()=>fin(rej,new Error(msg))})}catch(e){fin(rej,new Error(msg))}
+ })}
 /* ===== lang ===== */
 /* CrownEarn Urdu: language switch, right-to-left layout, translations (part 1: main screens) */
 (()=>{
@@ -1265,6 +1283,8 @@ unblocked:{en:()=>['Account unblocked ✅','You can use the app again.'],ur:()=>
 draw_win:{en:d=>['You won the Lucky Draw! 🏆',d.pts>0?`"${d.title}": +${d.pts} points were added to your account.`:`"${d.title}": please contact Customer Service to receive your prize.`],ur:d=>['آپ لکی ڈرا جیت گئے! 🏆',d.pts>0?`"${d.title}": ${d.pts} پوائنٹس آپ کے اکاؤنٹ میں شامل ہو گئے۔`:`"${d.title}": انعام وصول کرنے کے لیے کسٹمر سروس سے رابطہ کریں۔`]},
 adjust:{en:d=>[(+d.pts>0||+d.pkr>0)?'Balance added 💰':'Balance adjusted',[(+d.pts?((+d.pts>0?'+':'')+d.pts+' points'):''),(+d.pkr?((+d.pkr>0?'+':'')+'PKR '+d.pkr+' credit'):'')].filter(Boolean).join(' and ')+(d.note?' · '+d.note:'')],ur:d=>[(+d.pts>0||+d.pkr>0)?'بیلنس میں اضافہ 💰':'بیلنس میں تبدیلی',[(+d.pts?((+d.pts>0?'+':'')+d.pts+' پوائنٹس'):''),(+d.pkr?((+d.pkr>0?'+':'')+d.pkr+' روپے کریڈٹ'):'')].filter(Boolean).join(' اور ')+(d.note?' · '+d.note:'')]},
 announcement:{en:d=>['Announcement 📢',d.text],ur:d=>['اعلان 📢',d.text]},
+admin_dep:{en:d=>['New deposit 💳',`PKR ${d.amt} via ${d.method}. Open the admin panel to review.`],ur:d=>['نیا ڈپازٹ 💳',`${d.method} کے ذریعے ${d.amt} روپے۔ جانچ کے لیے ایڈمن پینل کھولیں۔`]},
+admin_wd:{en:d=>['New withdrawal request 💸',`PKR ${d.amt} to ${d.method}. Open the admin panel to pay it.`],ur:d=>['ودڈرا کی نئی درخواست 💸',`${d.method} پر ${d.amt} روپے۔ ادائیگی کے لیے ایڈمن پینل کھولیں۔`]},
 mission_ok:{en:d=>['Mission complete! 🎯',`"${d.title}"`+(d.pts>0?`: +${d.pts} points were added to your account.`:' is complete.')],ur:d=>['مشن مکمل! 🎯',`"${d.title_ur||d.title}"`+(d.pts>0?`: ${d.pts} پوائنٹس آپ کے اکاؤنٹ میں شامل ہو گئے۔`:' مکمل ہو گیا۔')]}};
 const fmt=n=>{const t=TPL[n.kind];return t?t[lg()](n.data||{}):['Notification','']};
 const ready=()=>typeof P!=='undefined'&&P&&typeof sb!=='undefined';
@@ -2049,7 +2069,7 @@ ur: `# شرائط و ضوابط
         row(I.bell, '#f59e0b', '#fbbf24', u ? 'فون الرٹ' : 'Phone alerts', u ? 'الرٹ آن یا بند کریں' : 'Turn alerts on or off', "closeW();window.Notify&&Notify.open()") +
         ((window.CE && CE.bip) ? row(I.down, '#12994a', '#2fd08a', u ? 'ایپ انسٹال کریں' : 'Install app', u ? 'ہوم اسکرین پر لگائیں' : 'Add to your home screen', "closeW();CE.install()") : '') +
         row(I.out, '#e11d48', '#fb7185', u ? 'لاگ آؤٹ' : 'Log out', '', "closeW();logout()", 'ce-danger') +
-        '</div><div style="text-align:center;font-size:11px;opacity:.55;margin-top:12px">CrownEarn \u00b7 build 82</div>';
+        '</div><div style="text-align:center;font-size:11px;opacity:.55;margin-top:12px">CrownEarn \u00b7 build 85</div>';
       sheet(u ? 'سیٹنگز' : 'Settings', who, h, '', '');
     }
     function install() { window.openAcct = openSettings; }
@@ -2465,3 +2485,4 @@ function run(){t=0;try{document.querySelectorAll('input:not([type=hidden]):not([
  l=(l||e.placeholder||e.name||'').trim();if(l)e.setAttribute('aria-label',l.slice(0,60))})}catch(x){}}
 try{new MutationObserver(()=>{if(!t)t=setTimeout(run,250)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 })();
+try{console.log('%cSTOP!','color:#d4182d;font-size:40px;font-weight:800');console.log('%cThis console is for developers. If someone told you to paste something here, they are trying to steal your account or money. Do not paste anything.','font-size:15px')}catch(e){}
