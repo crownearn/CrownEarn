@@ -1,0 +1,12 @@
+{
+  "name": "crownearn",
+  "private": true,
+  "description": "CrownEarn - task and rewards PWA (static frontend + Supabase backend)",
+  "scripts": {
+    "test": "node tests/run.js",
+    "test:one": "node tests/run.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

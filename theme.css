@@ -398,3 +398,13 @@ body.blkon{overflow:hidden}
 #cem_rules .wrow select{grid-column:1/-1;width:100%!important;min-width:0}
 #cem_rules .wrow input{width:100%!important;min-width:0!important;max-width:none!important;height:46px}
 #cem_rules .wrow button{width:54px!important;min-width:54px;height:46px;padding:0!important}
+
+/* ===== polish 26: consistent task actions, full-width text areas, tidy file pickers ===== */
+.tact{display:flex;gap:8px;align-items:center;margin-top:10px}
+.tact>a.bt{flex:1;min-height:42px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+.tact>button{flex:2;min-height:42px}
+.tact>.tag{margin-inline-start:auto}
+.tact>span:not(.tag){flex:1}
+#app textarea,#sheet textarea{width:100%;box-sizing:border-box;min-height:84px}
+#app input[type=file],#sheet input[type=file]{padding:8px;font-size:14px;max-width:100%;box-sizing:border-box}
+#app input[type=file]::file-selector-button,#sheet input[type=file]::file-selector-button{margin-inline-end:10px;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;background:var(--soft);color:var(--pri);cursor:pointer}

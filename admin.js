@@ -492,29 +492,46 @@ function inbox(){
 <h2>Withdrawals (${D.wd.length})</h2>${D.wd.map(w=>`<div class="card"><div class="row"><b>PKR ${w.amount_pkr}</b><span class="tag">${esc(w.method)}</span></div><div class="mute">${nm(w.user_id)} ${D.flagged&&D.flagged[w.user_id]?'<span class="tag" style="background:#ffe0e6;color:#8a1f2b">⚠ shared device</span>':''} ${B('o','Message',`openT('${w.user_id}','Withdrawal PKR ${w.amount_pkr}')`)} · Send to: <b>${esc(w.account_no)}</b> · Name: <b>${esc(w.account_name||'-')}</b></div><div class="hlp mute">Send the money first, then press Mark paid.</div><div class="row" style="margin-top:8px">${B('ok','Mark paid',`rpc('review_withdraw',{p_id:${w.id},p_ok:true},'Marked paid')`)}${B('no','Reject and refund',`rpc('review_withdraw',{p_id:${w.id},p_ok:false},'Refunded to user')`)}</div></div>`).join('')||empty}
 <h2>Tasks to review (${rev.length})</h2>${rev.map(t=>`<div class="card"><b>${esc(t.title)}</b><div class="mute">${nm(t.owner)} ${B('o','Message',`openT('${t.owner}','Task: ${esc(t.title).slice(0,25)}')`)} · ${esc(t.kind)} · PKR ${t.price_pkr} x ${t.slots} = PKR ${t.price_pkr*t.slots}</div><div class="mute"><a href="${esc(t.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--pri)">${esc(t.link)}</a></div><div class="row" style="margin-top:8px">${B('ok','Approve',`rpc('review_task',{p_id:${t.id},p_ok:true},'Task is live')`)}${B('no','Reject',`rpc('review_task',{p_id:${t.id},p_ok:false},'Rejected and credit refunded')`)}</div></div>`).join('')||empty}
 <h2>Proofs for your tasks (${ps.length})</h2>${ps.map(s=>`<div class="card"><b>${esc((D.task[s.task_id]||{}).title)}</b><div class="mute">${nm(s.user_id)} ${B('o','Message',`openT('${s.user_id}','Proof review')`)} · Proof: ${proofHtml(s.proof)}</div><div class="row" style="margin-top:8px">${B('ok','Approve',`rpc('review_submission',{p_id:${s.id},p_ok:true},'Points sent')`)}${B('no','Reject',`rpc('review_submission',{p_id:${s.id},p_ok:false},'Rejected')`)}</div></div>`).join('')||empty}`}
-async function pub(){const t=$('tt').value.trim(),l=$('lk').value.trim(),p=+$('rp').value,n=+$('sl').value;
- if(t.length<5){toast('Enter a title');return}if(!/^https?:\/\/.{4,}/.test(l)){toast('Enter a link starting with https://');return}
- if(!(p>0)||!(n>0)){toast('Enter reward points and number of people');return}
- await rpc('admin_add_task',{p_title:t,p_kind:$('kd').value,p_link:l,p_points:p,p_slots:n},'Task published')}
+
 function tasksV(){return `<h1>Add a task</h1><div class="card"><label>Type</label><select id="kd"><option>App install</option><option>Sign up</option><option>Survey</option><option>Other</option></select><label>Title</label><input id="tt" maxlength="80" placeholder="e.g. Install the app and open it"><label>Link</label><input id="lk" placeholder="https://"><label>Reward for the worker (points)</label><input id="rp" inputmode="numeric" value="500"><label>How many people can do it</label><input id="sl" inputmode="numeric" value="1000"><div style="margin-top:12px">${B('ok','Publish task','pub()')}</div></div>
 <h2>All tasks</h2>${D.tasks.map(t=>`<div class="card"><div class="row"><b>${esc(t.title)}</b><span class="tag">${esc(t.status)}</span></div><div class="mute">${t.owner?nm(t.owner):'Platform'} · ${t.reward_points} pts · ${t.done_count} / ${t.slots} done</div>${!t.owner&&t.status==='live'?`<div style="margin-top:8px">${B('o','Close task',`rpc('admin_close_task',{p_id:${t.id}},'Closed')`)}</div>`:''}</div>`).join('')}`}
-function usersV(){return `<h1>Users (${D.users.length})</h1>${D.users.map(u=>`<div class="card row"><div><b>${esc(u.name)}</b> ${u.is_admin?'<span class="tag">admin</span>':''} ${u.flag?'<span class="tag" style="background:#ffe0e6;color:#8a1f2b">⚠ shared device</span>':''}<div class="mute">Joined ${new Date(u.created_at).toLocaleDateString()}</div></div><div class="mute" style="text-align:right">${u.points} pts<br>Credit PKR ${u.credit_pkr}</div></div>`).join('')}`}
+
 const sv=k=>D.st.find(x=>x.key===k)||{};
 async function saveS(k){await rpc('set_setting',{p_key:k,p_value:+$('s_'+k).value},'Saved')}
-async function saveGuide(l){await rpc('set_help_guide',{p_lang:l,p_text:$('g_'+l).value},'Saved')}
-async function saveGMode(){await rpc('set_guide_setting',{p_key:'guide_mode',p_val:$('gmode').value},'Saved')}
-async function saveGImg(){await rpc('set_guide_setting',{p_key:'guide_images',p_val:$('gimg').value},'Saved')}
-async function savePay(){await rpc('set_text_setting',{p_key:'pay_number',p_text:$('s_pay').value.trim()},'Saved')}
-function settingsV(){return `<h1>Settings</h1><div class="card"><label style="margin-top:0">Deposit number shown to users</label><input id="s_pay" value="${esc(sv('pay_number').text_value||'')}" placeholder="03001234567 (Account name)"><div style="margin-top:8px">${B('ok','Save','savePay()')}</div></div><div class="card"><label style="margin-top:0">Support hours shown to users</label><input id="s_sh" value="${esc(sv('support_hours').text_value||'')}" placeholder="Daily 6 PM to 10 PM"><div style="margin-top:8px">${B('ok','Save','saveSH()')}</div></div>`+`<div class="card"><label style="margin-top:0">How-to guide shown to users (English)</label><textarea id="g_en" rows="14" style="width:100%;min-height:260px">${esc(sv('help_guide').text_value||'')}</textarea><div class="hlp mute" style="margin:6px 0">Start a line with # for a heading, with - for a bullet. Leave a blank line between paragraphs.</div><div>${B('ok','Save',"saveGuide('en')")}</div></div><div class="card"><label style="margin-top:0">How-to guide shown to users (Urdu)</label><textarea id="g_ur" rows="14" dir="rtl" style="width:100%;text-align:right;min-height:260px">${esc(sv('help_guide_ur').text_value||'')}</textarea><div class="mute" style="margin:6px 0">Start a line with # for a heading, with - for a bullet. Leave a blank line between paragraphs.</div><div>${B('ok','Save',"saveGuide('ur')")}</div></div><div class="card"><label style="margin-top:0">Onboarding screen shown after login/register</label><div class="hlp mute" style="margin-bottom:8px">Choose text (uses the guide above) or your own picture(s). It appears every time a user logs in or registers — not on a normal app reopen.</div><select id="gmode" style="width:100%;padding:10px;border-radius:12px;margin-bottom:8px"><option value="text" ${sv('guide_mode').text_value!=="image"?"selected":""}>Text (from the guide above)</option><option value="image" ${sv('guide_mode').text_value==="image"?"selected":""}>Picture(s) I upload</option></select>${B('ok','Save mode',"saveGMode()")}<label style="margin-top:14px">Picture URLs (one per line, one slide each)</label><textarea id="gimg" rows="5" style="width:100%">${esc(sv('guide_images').text_value||'')}</textarea><div class="hlp mute" style="margin:6px 0">Paste a direct image link per line, e.g. from an image host. Used only when "Picture(s)" is selected above.</div><div>${B('ok','Save pictures',"saveGImg()")}</div></div>`+Object.keys(NUM).map(k=>`<div class="card"><label style="margin-top:0">${NUM[k]}</label><div class="row" style="flex-wrap:nowrap"><input id="s_${k}" inputmode="decimal" value="${esc(sv(k).value)}">${B('ok','Save',`saveS('${k}')`)}</div></div>`).join('')+`
-<div class="card"><button class="o" onclick="sb.auth.signOut().then(()=>location.href='index.html')">Log out</button> <a class="b o" href="index.html" style="background:var(--line);color:var(--ink)">Back to app</a></div>`}
+
+
+
+
+
 function draw(){$('app').innerHTML={inbox,tasks:tasksV,users:usersV,msgs:msgsV,settings:settingsV}[tab]();
  const n=D.dep.length+D.wd.length+D.tasks.filter(t=>t.status==='review').length+D.subs.filter(s=>(D.task[s.task_id]||{}).owner===null).length;
  $('nav').innerHTML=[['inbox','Inbox'+(n?' ('+n+')':'')],['tasks','Tasks'],['users','Users'],['msgs','Messages'+(window.unreadA&&unreadA()?' ('+unreadA()+')':'')],['settings','Settings']].map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';draw();scrollTo(0,0)">${t[1]}</button>`).join('')}
+/* ===== Two-step login gate: runs before anything else once a staff member has enrolled an authenticator app ===== */
+async function ceMfaGate(){
+ try{
+  const a=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(a.error||!a.data||a.data.nextLevel!=='aal2'||a.data.currentLevel==='aal2')return true;
+  const f=await sb.auth.mfa.listFactors();const fac=((f.data&&f.data.totp)||[]).find(x=>x.status==='verified');
+  if(!fac)return true;
+  return await new Promise(res=>{
+   $('app').innerHTML='<div class="card" style="max-width:380px;margin:40px auto;text-align:center"><div style="font-size:34px">🔐</div><b style="font-size:18px">Two-step login</b>'
+    +'<p class="mute" style="margin:6px 0 12px">Open your authenticator app and type the 6-digit code for CrownEarn.</p>'
+    +'<input id="mfa_g" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" aria-label="6-digit code" dir="ltr" style="text-align:center;font-size:24px;letter-spacing:.35em">'
+    +'<div id="mfa_ge" class="mute" style="color:#e0304a;min-height:20px;margin-top:6px"></div>'
+    +'<button class="g w" id="mfa_gb">Verify</button>'
+    +'<button class="o w" style="margin-top:8px" onclick="sb.auth.signOut().then(()=>location.href=\'index.html\')">Log out</button></div>';
+   const go=async()=>{const code=($('mfa_g').value||'').replace(/\s/g,'');if(!/^\d{6}$/.test(code)){$('mfa_ge').textContent='Type the 6 digits';return}
+    $('mfa_gb').disabled=true;const r=await sb.auth.mfa.challengeAndVerify({factorId:fac.id,code});
+    if(r.error){$('mfa_gb').disabled=false;$('mfa_ge').textContent='That code is not right. Try the newest code.';$('mfa_g').value='';$('mfa_g').focus();return}
+    $('app').innerHTML='<div class="card mute">Loading…</div>';res(true)};
+   $('mfa_gb').onclick=go;$('mfa_g').addEventListener('keydown',e=>{if(e.key==='Enter')go()});$('mfa_g').focus()})
+ }catch(e){return true}}
 (async()=>{try{
  if(typeof supabase==='undefined'){$('app').innerHTML='<div class="card"><b>Could not load the library.</b><div class="mute">Try Wi-Fi or mobile data, then refresh.</div></div>';return}
  sb=supabase.createClient(SB_URL,SB_KEY);
  const{data:{session}}=await sb.auth.getSession();
  if(!session){$('app').innerHTML='<div class="card"><b>Please log in first.</b><p class="mute">Open the main app, log in with your admin account, then come back here.</p><a class="b" href="index.html">Open the app</a></div>';return}
+ if(!await ceMfaGate())return;
  let role=null;{const rr=await sb.rpc('staff_role');if(!rr.error)role=rr.data||null;else{const{data:me}=await sb.from('profiles').select('is_admin').eq('id',session.user.id).single();role=(me&&me.is_admin)?'owner':null}}
  if(!role){$('app').innerHTML='<div class="card"><b>Team members only.</b><p class="mute">This account is not an admin, manager or viewer. If the owner invited you, open the main app with this Gmail and press Accept first.</p><a class="b" href="index.html">Open the app</a></div>';return}
  window.ROLE=role;document.body.classList.add('role-'+role);
@@ -557,7 +574,7 @@ async function pick(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f||bus
 function view(u){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:70;display:flex;align-items:center;justify-content:center;padding:10px';d.onclick=()=>d.remove();d.innerHTML='<img src="'+E(u)+'" alt="" style="max-width:100%;max-height:100%;border-radius:10px">';document.body.appendChild(d)}
 async function hydrate(){document.querySelectorAll('#chl .chmed[data-mid]:not([data-ok])').forEach(async el=>{const id=+el.dataset.mid,m=list.find(x=>x.id===id);if(!m||!m.audio_path)return;el.dataset.ok='1';let url=cache[id];
  if(!url){const{data,error}=await sb.storage.from('chatmedia').createSignedUrl(m.audio_path,3600);if(error){el.textContent='⚠️';return}url=cache[id]=data.signedUrl}
- el.innerHTML=m.kind==='video'?'<video src="'+E(url)+'" controls playsinline preload="metadata" onclick="event.stopPropagation()"></video>':'<img src="'+E(url)+'" alt="" onclick="event.stopPropagation();Chat.view(\''+E(url)+'\')">'})}
+ el.innerHTML=m.kind==='video'?'<video src="'+E(url)+'" controls playsinline preload="metadata" onclick="event.stopPropagation()"></video>':'<img src="'+E(url)+'" alt="" data-u="'+E(url)+'" onclick="event.stopPropagation();Chat.view(this.dataset.u)">'})}
 function typing(){const i=$c('chi'),a=$c('cha');if(i&&a&&!rec){const t=!!i.value.trim();a.innerHTML=t?SEND:MIC;a.setAttribute('aria-label',t?'Send message':'Record voice message')}}
 function stopAudio(){if(AU){AU.a.pause();const b=AU.btn;if(b)b.innerHTML=PLAY;mark(0);AU=null}}
 function mark(p){if(!AU)return;const v=AU.btn&&AU.btn.closest('.chv');if(!v)return;const bs=v.querySelectorAll('.chbars i'),n=Math.round(p*bs.length);bs.forEach((x,i)=>x.classList.toggle('on',i<n))}
@@ -610,12 +627,12 @@ let TH=null,TR='',MG=[],EM={},ST={},BL={};
 
 function unreadA(){return MG.filter(m=>m.sender==='user'&&!m.seen).length}
 const unreadOf=id=>MG.filter(m=>m.user_id===id&&m.sender==='user'&&!m.seen).length;
-async function loadX(){const[m,e]=await Promise.all([sb.from('messages').select('*').order('id').limit(1500),sb.from('profiles').select('id,email,is_blocked')]);MG=m.data||[];EM=Object.fromEntries((e.data||[]).map(x=>[x.id,x.email||'']));BL=Object.fromEntries((e.data||[]).map(x=>[x.id,!!x.is_blocked]));try{ST=(await sb.rpc('admin_stats')).data||{}}catch(x){}}
+
 const shrinkPng=async(f,mx)=>{const b=await createImageBitmap(f),k=Math.min(1,mx/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/png'))};
 const shrink=async(f,mx=320,q=.8)=>{const b=await createImageBitmap(f),s=Math.min(1,mx/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',q))};
 const logoUrl=p=>sb.storage.from('logos').getPublicUrl(p).data.publicUrl;
 const IT=d=>{const p=String((d&&d.title)||'').split('|');if(p.length<2)return null;const im=(p[1]||'').trim();const ok=/^(https:\/\/[^\s"'<>]+|[\w][\w./-]*)$/.test(im);return{n:p[0].trim(),img:ok?(im.startsWith('http')?im:logoUrl(im)):''}};
-function proofHtml(p){p=String(p||'');if(!p.startsWith('file:'))return esc(p);const[f,...n]=p.slice(5).split('|');return `<button class="o" style="padding:4px 12px" onclick="viewP('${esc(f)}')">View screenshot</button> ${esc(n.join(' '))}`}
+function proofHtml(p){p=String(p||'');if(!p.startsWith('file:'))return esc(p);const[f,...n]=p.slice(5).split('|');return `<button class="o" style="padding:4px 12px" data-f="${esc(f)}" onclick="viewP(this.dataset.f)">View screenshot</button> ${esc(n.join(' '))}`}
 async function viewP(f){const{data,error}=await sb.storage.from('proofs').createSignedUrl(f,300);if(error){toast(error.message);return}const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:20;display:flex;align-items:center;justify-content:center;padding:10px';d.onclick=()=>d.remove();d.innerHTML=`<img src="${data.signedUrl}" alt="Proof screenshot" style="max-width:100%;max-height:100%;border-radius:10px">`;document.body.appendChild(d)}
 async function openT(u,r){TH=u;TR=r||'';tab='msgs';draw();scrollTo(0,0)}
 const prev=m=>m.deleted?'Message deleted':m.kind==='voice'?'🎤 Voice message':m.kind==='image'?'📷 Photo':m.kind==='video'?'🎥 Video':esc(m.body.slice(0,60));
@@ -624,7 +641,7 @@ function msgsV(){
  const by={};MG.forEach(m=>{(by[m.user_id]=by[m.user_id]||[]).push(m)});
  const ids=Object.keys(by).sort((a,b)=>by[b][by[b].length-1].id-by[a][by[a].length-1].id);
  return `<div class="row"><h1>Messages</h1>${ids.length?B('no','Clear all chats','clearChat()'):''}</div>`+(ids.map(id=>{const l=by[id],last=l[l.length-1],un=unreadOf(id);return `<div class="card row" onclick="openT('${id}')" style="cursor:pointer"><div><b>${esc(D.name[id]||'User')}</b><div class="mute" style="${un?'font-weight:700;color:var(--ink)':''}">${last.sender==='admin'?'✓ ':''}${prev(last)}</div></div><div style="text-align:right"><div class="mute">${new Date(last.created_at).toLocaleDateString()}</div>${un?`<i class="bdg"></i>`:''}</div></div>`}).join('')||'<div class="mute">No messages yet</div>')}
-function usersV(){return `<h1>Users (${D.users.length})</h1>`+D.users.map(u=>`<div class="card"><div class="row"><div><b>${esc(u.name)}</b> ${u.is_admin?'<span class="tag">admin</span>':''}${BL[u.id]?'<span class="tag" style="background:var(--bad);color:#fff">blocked</span>':''}<div class="mute">${esc(EM[u.id]||'')} · Joined ${new Date(u.created_at).toLocaleDateString()}</div></div><div class="mute" style="text-align:right">${u.points} pts<br>Credit PKR ${u.credit_pkr}</div></div><div style="margin-top:8px">${B('o','Message',`openT('${u.id}')`)} ${u.is_admin?'':BL[u.id]?B('ok','Unblock',`blk('${u.id}',false)`):B('no','Block',`blk('${u.id}',true)`)}</div></div>`).join('')}
+
 async function saveSH(){await rpc('set_text_setting',{p_key:'support_hours',p_text:$('s_sh').value.trim()},'Saved')}
 async function pub1(){const t=$('tt').value.trim(),l=$('lk').value.trim(),p=+$('rp').value,n=+$('sl').value,f=$('lg')&&$('lg').files[0];
  if(t.length<5){toast('Enter a title');return}if(!/^https?:\/\/.{4,}/.test(l)){toast('Enter a link starting with https://');return}
@@ -663,8 +680,7 @@ async function blk(u,b){
  if(b){const r=await ceAskReason();if(r===null)return;await rpc('admin_block',{p_user:u,p_block:true,p_reason:r||null},'User blocked');return}
  if(!await uiConfirm('Unblock this user?','They will be able to use the app again.','Unblock',false))return;await rpc('admin_block',{p_user:u,p_block:false,p_reason:null},'User unblocked')}
 async function rejW(id){const r=prompt('Reason for rejecting this proof (the user will see it):');if(r===null)return;await rpc('review_submission',{p_id:id,p_ok:false,p_reason:r.trim()||null},'Rejected')}
-function statsHtml(){const r=+((D.st.find(x=>x.key==='pkr_per_point')||{}).value||0.01),s=ST||{},owed=Math.round((s.points||0)*r),sur=Math.round((s.dep_total||0)-(s.paid_total||0)-(s.credit||0)-owed);
- return `<div class="card"><b>Dashboard</b><div class="mute">Users: <b>${s.users||0}</b> (blocked ${s.blocked||0}) · Approved tasks (24h): <b>${s.done_today||0}</b></div><div class="mute">Deposited: <b>PKR ${s.dep_total||0}</b> · Paid out: <b>PKR ${s.paid_total||0}</b></div><div class="mute">Owed to users: points <b>PKR ${owed}</b> + task credit <b>PKR ${Math.round(s.credit||0)}</b></div><div class="mute">Waiting: deposits PKR ${s.pend_dep||0} · withdrawals PKR ${s.pend_wd||0}</div><div style="margin-top:6px;font-weight:700;color:${sur<0?'var(--bad)':'var(--ok)'}">Balance after paying everyone: PKR ${sur}${sur<0?' (more is owed than deposited)':''}</div></div>`}
+
 const _inbox=inbox;inbox=function(){return statsHtml()+ibxView(_inbox())};
 function payCards(){return [['jazz','JazzCash'],['easy','Easypaisa']].map(([k,t])=>`<div class="card"><b>${t} account (shown to users when they deposit)</b><label>Number</label><input id="s_${k}n" inputmode="numeric" maxlength="11" value="${esc(sv('pay_'+k+'_number').text_value||'')}" placeholder="03XXXXXXXXX"><label>Account name</label><input id="s_${k}m" maxlength="60" value="${esc(sv('pay_'+k+'_name').text_value||'')}" placeholder="Name on your ${t} account"><div style="margin-top:8px">${B('ok','Save',`savePay2('${k}')`)}</div></div>`).join('')}
 async function savePay2(k){const n=$('s_'+k+'n').value.trim(),m=$('s_'+k+'m').value.trim();for(const[key,val]of[['pay_'+k+'_number',n],['pay_'+k+'_name',m]]){const{error}=await sb.rpc('set_text_setting',{p_key:key,p_text:val});if(error){toast(error.message);return}}toast('Saved');await load()}
@@ -684,7 +700,7 @@ function annUi(){
 function annPick(k,m){ANN.mode=k;ANN.mins=m;if(k==='custom'){const d=new Date(Date.now()+10*60000);d.setSeconds(0,0);const dt=$('ann_dt');if(dt&&!dt.value){const z=n=>String(n).padStart(2,'0');dt.value=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())}}annUi()}
 function announceCard(){
  const chips=ANN_PRE.map(([k,t,m])=>`<button type="button" data-k="${k}" class="${k===ANN.mode?'on':''}" onclick="annPick('${k}',${m})">${t}</button>`).join('');
- return `<div class="card ann"><div class="ann-h"><div class="ann-ic">📢</div><div><b>Announcement <span style="font-size:11px;font-weight:600;opacity:.6">· schedule build 73</span></b><small>Shown on every user's Home and sent as a phone alert</small></div></div>
+ return `<div class="card ann"><div class="ann-h"><div class="ann-ic">📢</div><div><b>Announcement <span style="font-size:11px;font-weight:600;opacity:.6">· schedule build 75</span></b><small>Shown on every user's Home and sent as a phone alert</small></div></div>
 <textarea id="s_an" maxlength="1000" rows="3" placeholder="e.g. New tasks added today!" oninput="annUi()">${esc(sv('announcement').text_value||'')}</textarea>
 <div class="ann-cnt" id="ann_cnt"></div>
 <div class="ann-pv"><span>Preview</span><div id="ann_pv"></div></div>
@@ -731,8 +747,8 @@ async function annList(){
  el.innerHTML=h;
 }
 var _annT=0;setInterval(()=>{const t=$('s_an');if(!t)return;if(!t.dataset.i){t.dataset.i='1';annUi();annList();_annT=0}else if(++_annT>=15){_annT=0;annList()}},1000);
-async function saveAnn(){annGo()}
-const _sv=settingsV;settingsV=function(){return _sv().replace(/<div class="card"><label style="margin-top:0">Deposit number shown to users<\/label>.*?<\/div><\/div>/,'').replace('<h1>Settings</h1>','<h1>Settings</h1>'+payCards()+announceCard())};
+
+
 const _draw=draw;
 draw=function(){_draw();document.querySelectorAll('button[onclick*="review_submission"][onclick*="p_ok:false"]').forEach(b=>{const m=/p_id:(\d+)/.exec(b.getAttribute('onclick'));if(m)b.setAttribute('onclick','rejW('+m[1]+')')});document.querySelectorAll('button[onclick*="review_withdraw"][onclick*="p_ok:true"]').forEach(b=>{const m=/p_id:(\d+)/.exec(b.getAttribute('onclick'));if(m)b.setAttribute('onclick','payW('+m[1]+')')});if(window.Chat){if(tab==='msgs'&&TH)Chat.open($('chat'),TH,'admin',TR);else Chat.close()}
  const tt=$('tt');if(tab==='tasks'&&tt&&!$('lg')){const lb=tt.previousElementSibling;if(lb)lb.insertAdjacentHTML('beforebegin','<label>Task picture (app icon, game logo or video thumbnail)</label><input id="lg" type="file" accept="image/*"><label>How should people do it? (steps)</label><textarea id="st" rows="3" maxlength="800" placeholder="1. Open the link  2. Do this  3. Take a screenshot"></textarea><label>Example screenshot (optional)</label><input id="ex" type="file" accept="image/*">')}};
@@ -762,7 +778,7 @@ async function fetchDetail(id){try{
   sb.from('profiles').select('id',{count:'exact',head:true}).eq('referred_by',id)]);
  const sum=(a,st)=>(a.data||[]).filter(x=>x.status===st).reduce((t,x)=>t+Number(x.amount_pkr),0);
  UD[id]={led:l.data||[],dep:sum(d,'approved'),wd:sum(w,'paid'),wdp:sum(w,'pending'),refs:r.count||0}}catch(e){}}
-loadX=async function(){try{
+async function loadX(){try{
  const[m,sr,bl,dw]=await Promise.all([sb.from('messages').select('*').order('id',{ascending:false}).limit(1500),sb.rpc('admin_stats'),
   sb.from('profiles').select('id').eq('is_blocked',true).limit(1000),sb.from('draws').select('*').order('id',{ascending:false}).limit(50)]);
  MG=(m.data||[]).reverse();ST=sr.data||{};BL=Object.fromEntries((bl.data||[]).map(x=>[x.id,true]));DR=dw.data||[];
@@ -774,7 +790,7 @@ loadX=async function(){try{
  const miss=[...need].filter(id=>!(id in NM)||!(id in EM));
  for(let i=0;i<miss.length;i+=100){const r=await sb.from('profiles').select('id,name,email').in('id',miss.slice(i,i+100));(r.data||[]).forEach(p=>{NM[p.id]=p.name;EM[p.id]=p.email||''})}
  need.forEach(id=>{if(!(id in D.name)&&(id in NM))D.name[id]=NM[id]});
- if(UO)await fetchDetail(UO)}catch(e){console.error(e)}};
+ if(UO)await fetchDetail(UO)}catch(e){console.error(e)}}
 async function userSearch(q){UQ=q===undefined?$('uq').value.trim():q;UO=null;await fetchUsers();draw()}
 async function openU(id){if(UO===id){UO=null;draw();return}UO=id;await fetchDetail(id);draw()}
 const pr=()=>+(sv('pkr_per_point').value)||0.01;
@@ -797,7 +813,7 @@ function ceSameDev(u){const g=u.device_id&&SIB[u.device_id];if(!g||g.length<2)re
 function userCard(u){const d=UD[u.id],open=UO===u.id;
  return `<div class="card"><div class="row"><div><b>${esc(u.name)}</b> ${u.is_admin?'<span class="tag">admin</span>':''}${u.is_blocked?'<span class="tag" style="background:var(--bad);color:#fff">blocked</span>':''}<div class="mute">${esc(u.email||'')} · Joined ${new Date(u.created_at).toLocaleDateString()} (${ceAgo(u.created_at)})</div>${ceSameDev(u)}</div><div class="mute" style="text-align:right">${u.points} pts<br>Credit PKR ${u.credit_pkr}</div></div>
 ${u.is_blocked&&u.block_reason?`<div class="hlp mute" style="margin-top:6px;color:var(--bad)">Reason shown to user: ${esc(u.block_reason)}</div>`:''}<div style="margin-top:8px">${B('o',open?'Hide':'Details',`openU('${u.id}')`)} ${B('o','Message',`openT('${u.id}')`)} ${u.is_admin?'':u.is_blocked?B('ok','Unblock',`blk('${u.id}',false)`):B('no','Block',`blk('${u.id}',true)`)}</div>${open&&d?detailV(u,d):''}</div>`}
-usersV=function(){return `<h1>Users${ST.users?' ('+ST.users+')':''}</h1><div class="card"><input id="uq" value="${esc(UQ)}" placeholder="Search by name or email" onkeydown="if(event.key==='Enter')userSearch()"><div style="margin-top:8px">${B('ok','Search','userSearch()')} ${UQ?B('o','Clear',"userSearch('')"):''}</div></div><div class="mute" style="margin:6px 0">${UQ?'Results':'Newest users'}</div>`+(UR.map(userCard).join('')||'<div class="mute">No users found</div>')};
+function usersV(){return `<h1>Users${ST.users?' ('+ST.users+')':''}</h1><div class="card"><input id="uq" value="${esc(UQ)}" placeholder="Search by name or email" onkeydown="if(event.key==='Enter')userSearch()"><div style="margin-top:8px">${B('ok','Search','userSearch()')} ${UQ?B('o','Clear',"userSearch('')"):''}</div></div><div class="mute" style="margin:6px 0">${UQ?'Results':'Newest users'}</div>`+(UR.map(userCard).join('')||'<div class="mute">No users found</div>')}
 function entriesV(d){const l=EN[d.id]||[],done=d.status==='drawn';
  return `<div style="margin-top:8px">${l.map(e=>`<div class="card row"><div><b>${esc(e.uname)}</b><div class="mute">${esc(e.uemail||'')}</div></div>${!done?B('ok','Winner',`pickW(${d.id},'${e.uid}')`):d.winner_id===e.uid?'<span class="tag">🏆 Winner</span>':''}</div>`).join('')||'<div class="mute">No entries yet</div>'}</div>`}
 function drawsV(){
@@ -820,24 +836,31 @@ async function pickW(id,uid){const d=DR.find(x=>x.id===id),e=(EN[id]||[]).find(x
  await rpc('admin_pick_winner',{p_draw:id,p_user:uid},'Winner selected, points sent')}
 
 /* ---- VIP dashboard tiles + settings grouped like the app (Wallet, Tasks, Referral...) ---- */
-statsHtml=function(){const r=+((D.st.find(x=>x.key==='pkr_per_point')||{}).value||0.01),s=ST||{},owed=Math.round((s.points||0)*r),sur=Math.round((s.dep_total||0)-(s.paid_total||0)-(s.credit||0)-owed);
+function statsHtml(){const r=+((D.st.find(x=>x.key==='pkr_per_point')||{}).value||0.01),s=ST||{},owed=Math.round((s.points||0)*r),sur=Math.round((s.dep_total||0)-(s.paid_total||0)-(s.credit||0)-owed);
  const t=(i,v,l)=>`<div class="stl"><span>${i} ${l}</span><b>${v}</b></div>`;
- return `<div class="hd" style="margin-top:28px">Dashboard</div><div class="sg">${t('👥',s.users||0,'Users')}${t('✅',s.done_today||0,'Approved today')}${t('📥','PKR '+FN(s.dep_total||0),'Deposited')}${t('📤','PKR '+FN(s.paid_total||0),'Paid out')}${t('🪙','PKR '+FN(owed),'Owed (points)')}${t('🧾','PKR '+FN(Math.round(s.credit||0)),'Owed (task credit)')}${t('⏳','PKR '+FN(s.pend_dep||0),'Deposits waiting')}${t('💸','PKR '+FN(s.pend_wd||0),'Withdrawals waiting')}<div class="stl w2 ${sur<0?'bad':'good'}"><span>${sur<0?'⚠️ More is owed than deposited':'🏦 Balance after paying everyone'}</span><b>PKR ${FN(sur)}</b></div></div>${s.blocked?`<div class="mute" style="margin-top:6px">Blocked users: ${s.blocked}</div>`:''}`};
+ return `<div class="hd" style="margin-top:28px">Dashboard</div><div class="sg">${t('👥',s.users||0,'Users')}${t('✅',s.done_today||0,'Approved today')}${t('📥','PKR '+FN(s.dep_total||0),'Deposited')}${t('📤','PKR '+FN(s.paid_total||0),'Paid out')}${t('🪙','PKR '+FN(owed),'Owed (points)')}${t('🧾','PKR '+FN(Math.round(s.credit||0)),'Owed (task credit)')}${t('⏳','PKR '+FN(s.pend_dep||0),'Deposits waiting')}${t('💸','PKR '+FN(s.pend_wd||0),'Withdrawals waiting')}<div class="stl w2 ${sur<0?'bad':'good'}"><span>${sur<0?'⚠️ More is owed than deposited':'🏦 Balance after paying everyone'}</span><b>PKR ${FN(sur)}</b></div></div>${s.blocked?`<div class="mute" style="margin-top:6px">Blocked users: ${s.blocked}</div>`:''}`}
 let SO={};
 function grp(k,ic,cl,title,sub,body){const o=SO[k]===undefined?k==='wallet':SO[k];
  return `<details class="grp" ${o?'open':''} ontoggle="SO['${k}']=this.open"><summary><span class="ic ${cl}">${ic}</span><div><div class="sec">${title}</div><div class="mute hlp">${sub}</div></div></summary><div class="gb">${body}</div></details>`}
 const numC=k=>`<div class="card"><label style="margin-top:0">${NUM[k]}</label><div class="row" style="flex-wrap:nowrap"><input id="s_${k}" inputmode="decimal" value="${esc(sv(k).value)}">${B('ok','Save',`saveS('${k}')`)}</div></div>`;
-settingsV=function(){return `<h1>Settings</h1>`
+function settingsV(){return `<h1>Settings</h1>`
  +grp('wallet','👛','c0','Wallet &amp; withdrawals','Point value, minimum withdrawal, minimum deposit',['pkr_per_point','min_withdraw_points','min_deposit','wd_max_per_day','wd_max_pkr_day'].map(numC).join(''))
  +grp('tasks','📋','c1','Tasks','Fee taken from tasks that users create',['fee_percent','min_task_price','min_task_slots'].map(numC).join(''))
  +grp('referral','🤝','c2','Referral','Commission and first-task bonus for inviting friends',['referral_percent','referral_first_bonus'].map(numC).join(''))
  +grp('bonus','🎁','c3','Daily bonus','Points users get for the daily claim',numC('daily_bonus'))
  +grp('pay','💳','c0','Payment accounts','Numbers shown to users when they deposit',payCards())
  +grp('news','📢','c1','Announcement &amp; support','Home announcement and support hours',announceCard()+`<div class="card"><label style="margin-top:0">Support hours shown to users</label><input id="s_sh" value="${esc(sv('support_hours').text_value||'')}" placeholder="Daily 6 PM to 10 PM"><div style="margin-top:8px">${B('ok','Save','saveSH()')}</div></div>`)
-};
+}
 const _d3=draw;
-draw=function(){const mine=tab==='draws';if(mine)tab='inbox';_d3();if(mine){tab='draws';$('app').innerHTML=drawsV()}
- const n=$('nav');if(n){if(mine)n.querySelectorAll('button.on').forEach(b=>b.classList.remove('on'));n.insertAdjacentHTML('beforeend',`<button class="${mine?'on':''}" onclick="tab='draws';draw();scrollTo(0,0)">Draw</button>`)}};
+/* Extra tabs live outside the base tab list. A module adds one with addTab(id,label,viewFn[,afterFn]).
+   (Draw is registered here; the Report tab is registered by admin-extras.js.) */
+const XTABS=[];
+function addTab(id,label,view,after){XTABS.push({id,label,view,after})}
+draw=function(){const cur=XTABS.find(x=>x.id===tab);if(cur)tab='inbox';_d3();if(cur){tab=cur.id;$('app').innerHTML=cur.view()}
+ const n=$('nav');if(n){if(cur)n.querySelectorAll('button.on').forEach(b=>b.classList.remove('on'));
+  XTABS.forEach(x=>n.insertAdjacentHTML('beforeend',`<button class="${cur&&cur.id===x.id?'on':''}" onclick="tab='${x.id}';draw();scrollTo(0,0)">${x.label}</button>`));
+  if(cur&&cur.after)cur.after()}};
+addTab('draws','Draw',()=>drawsV());
 
 /* ===== admin4 ===== */
 /* Admin: Auto cleanup settings (how many days to keep notifications and chat) + Clean now. Load after admin3.js in admin.html */
