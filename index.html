@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://challenges.cloudflare.com">
+<!-- Human check (Cloudflare Turnstile) is ON. To turn it off: disable CAPTCHA in Supabase (Authentication > Attack Protection) FIRST, then empty the key below and remove the ce-ts script. -->
+<link rel="preconnect" href="https://challenges.cloudflare.com" crossorigin>
 <script id="ce-key">window.CE_TURNSTILE="0x4AAAAAAG1MODnrCWtCNXms";</script>
 <script id="ce-ts" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script id="ce-fb">if(window.top!==window.self){try{window.top.location=window.location.href}catch(e){document.documentElement.style.display="none"}}</script>
@@ -102,7 +104,7 @@ input{width:100%;font:inherit;font-size:18px;padding:11px;border-radius:14px;bor
 .cf{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .cf i{position:absolute;top:-14px;width:8px;height:14px;border-radius:2px;animation:fall 1.8s ease-in forwards}
 @keyframes fall{to{top:105%;opacity:.5}}
-.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .qa button{display:block;padding:8px 4px;font-size:14px;line-height:1.5}
 .qa span{display:block;font-size:24px}
 .tp{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
@@ -146,7 +148,7 @@ a.bt{display:inline-block;text-decoration:none;font-weight:700;border-radius:14p
 @media(prefers-reduced-motion:reduce){#ce-splash svg,#ce-splash .t,#ce-splash .b i{animation:none}}
 </style>
 <noscript><style>#ce-splash{display:none}</style></noscript>
-<link rel="stylesheet" href="theme.css?v=42">
+<link rel="stylesheet" href="theme.css?v=44">
 </head>
 <body>
 <div id="ce-splash" role="status" aria-live="polite" aria-label="Loading CrownEarn"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="80 88 352 376"><defs>
@@ -178,20 +180,20 @@ if(c.l&&c.l.loading){var m=document.querySelector('.ld0');if(m){var im=new Image
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>window.supabase||document.write('<script src="https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
-<script src="themes.js?v=92"></script>
-<script src="chat.js?v=92"></script>
-<script src="sfx.js?v=92"></script>
-<script src="core.js?v=92"></script>
-<script src="lucky.js?v=92"></script>
-<script src="home.js?v=92"></script>
-<script src="lang.js?v=92"></script>
-<script src="notify.js?v=92"></script>
-<script src="branding.js?v=92"></script>
-<script src="alerts-ui.js?v=92"></script>
-<script src="terms-default.js?v=92"></script>
-<script src="ui-patch.js?v=92"></script>
-<script src="features.js?v=92"></script>
-<script src="boot.js?v=92"></script>
+<script src="themes.js?v=95"></script>
+<script src="chat.js?v=95"></script>
+<script src="sfx.js?v=95"></script>
+<script src="core.js?v=95"></script>
+<script src="lucky.js?v=95"></script>
+<script src="home.js?v=95"></script>
+<script src="lang.js?v=95"></script>
+<script src="notify.js?v=95"></script>
+<script src="branding.js?v=95"></script>
+<script src="alerts-ui.js?v=95"></script>
+<script src="terms-default.js?v=95"></script>
+<script src="ui-patch.js?v=95"></script>
+<script src="features.js?v=95"></script>
+<script src="boot.js?v=95"></script>
 <script src="offers.js?v=1"></script>
 </body>
 </html>

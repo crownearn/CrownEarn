@@ -110,8 +110,8 @@ function tfSet(k){TFLT=k;try{window.SFX&&SFX.play('tap')}catch(e){}draw()}
 function mineCard(m){return `<div class="card"><div class="row"><b>${esc(m.title)}</b><span class="tag">${esc(m.kind)}</span></div><div class="mute">PKR ${m.price_pkr} per task · ${m.slots} people · ${ST[m.status]||esc(m.status)}</div><div class="pb" style="background:var(--soft);height:12px"><i style="width:${m.slots?m.done_count/m.slots*100:0}%"></i></div><div class="mute">${m.done_count} / ${m.slots} done</div>${m.status==='live'&&m.done_count<m.slots?`<button class="o" style="margin-top:10px" onclick="closeMine(${m.id})">${L('Close task & refund','ٹاسک بند کریں اور رقم واپس لیں')}</button>`:''}</div>`}
 function tasksView(){
  const av=avail(),site=av.filter(t=>!t.owner),usr=av.filter(t=>t.owner&&t.owner!==U.id),mine=D.tasks.filter(t=>t.owner===U.id),ms=D.subs.filter(x=>x.user_id===U.id),rev=ms.filter(x=>x.status==='pending'),dn=ms.filter(x=>x.status==='approved');
- const tabs=[['all',L('All','سب'),av.length],['site',L('Website','ویب سائٹ'),site.length],['users',L('Users','صارفین'),usr.length],['mine',L('My tasks','میرے ٹاسک'),mine.length],['rev',L('In review','جانچ میں'),rev.length],['done',L('Completed','مکمل'),dn.length]];
- const bar='<div class="tfb" role="tablist">'+tabs.map(t=>`<button role="tab" aria-selected="${TFLT===t[0]}" class="${TFLT===t[0]?'on':''}" onclick="tfSet('${t[0]}')">${t[1]}<i>${t[2]}</i></button>`).join('')+'</div>';
+ const tabs=[['all',L('All','سب'),av.length],['site',L('Website','ویب سائٹ'),site.length],['users',L('Users','صارفین'),usr.length],['offers',L('Offers','آفرز'),(window.offersCount?offersCount():null)],['mine',L('My tasks','میرے ٹاسک'),mine.length],['rev',L('In review','جانچ میں'),rev.length],['done',L('Completed','مکمل'),dn.length]];
+ const bar='<div class="tfb" role="tablist">'+tabs.map(t=>`<button role="tab" aria-selected="${TFLT===t[0]}" class="${TFLT===t[0]?'on':''}" onclick="tfSet('${t[0]}')">${t[1]}${t[2]===null?'':'<i>'+t[2]+'</i>'}</button>`).join('')+'</div>';
  const head=`<div class="hd" style="margin:4px 2px">${L('Tasks','ٹاسک')} 📋</div><div class="mute" style="margin:0 2px">${av.length} ${L('available · every proof is reviewed','دستیاب · ہر ثبوت کی جانچ ہوتی ہے')}</div>`+bar;
  const sec=(ic,t,sub,n)=>`<div class="tfh">${ic} ${t}<span>${sub}</span></div>`;
  let body='';
@@ -121,9 +121,11 @@ function tasksView(){
  else if(TFLT==='mine'){
   body=`<button class="g w" style="margin:6px 0 10px" onclick="go('create')">＋ ${L('Add your task','اپنا ٹاسک شامل کریں')}</button>`+(mine.length?mine.map(mineCard).join(''):emptyCard('📣',L('You have not added any task yet.','آپ نے ابھی کوئی ٹاسک شامل نہیں کیا۔')));
  }else if(TFLT==='site'){body=site.map(taskCard).join('')||emptyCard('🌐',L('No website tasks right now. Check back soon!','ابھی ویب سائٹ کے ٹاسک نہیں ہیں۔ جلد دوبارہ دیکھیں!'))}
+ else if(TFLT==='offers'){body=window.offersBody?offersBody():emptyCard('🎁',L('Offers are coming soon','آفرز جلد آ رہے ہیں'))}
  else if(TFLT==='users'){body=usr.map(taskCard).join('')||emptyCard('👥',L('No tasks from users right now.','ابھی صارفین کے کوئی ٹاسک نہیں۔'))}
  else{
-  body=(site.length?sec('🌐',L('Website tasks','ویب سائٹ کے ٹاسک'),site.length+'')+site.map(taskCard).join(''):'')+(usr.length?sec('👥',L("Users' tasks",'صارفین کے ٹاسک'),usr.length+'')+usr.map(taskCard).join(''):'');
+  const on=window.offersCount?offersCount():0;
+  body=(on>0?`<div class="tkoffer"><span class="tkoi">🎁</span><div><b>${L('Offers','آفرز')}</b><div class="mute">${L('Finish offers from our partners and points are added to your balance automatically.','ہمارے شراکت داروں کے آفرز مکمل کریں، پوائنٹس خود بخود آپ کے بیلنس میں جمع ہو جاتے ہیں۔')}</div></div><button class="o" onclick="tfSet('offers')">${L('Open','کھولیں')} ›</button></div>`:'')+(site.length?sec('🌐',L('Website tasks','ویب سائٹ کے ٹاسک'),site.length+'')+site.map(taskCard).join(''):'')+(usr.length?sec('👥',L("Users' tasks",'صارفین کے ٹاسک'),usr.length+'')+usr.map(taskCard).join(''):'');
   if(!body)body=emptyCard('📭',L('No tasks right now. Check back soon!','ابھی کوئی ٹاسک نہیں۔ جلد دوبارہ دیکھیں!'));
  }
  return head+body}

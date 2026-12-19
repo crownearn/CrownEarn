@@ -374,3 +374,27 @@ body.blkon{overflow:hidden}
 #app textarea,#sheet textarea{width:100%;box-sizing:border-box;min-height:84px}
 #app input[type=file],#sheet input[type=file]{padding:8px;font-size:14px;max-width:100%;box-sizing:border-box}
 #app input[type=file]::file-selector-button,#sheet input[type=file]::file-selector-button{margin-inline-end:10px;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;background:var(--soft);color:var(--pri);cursor:pointer}
+/* tasks 28: task card and Offers tab. Colours come from the theme variables. */
+.tk{padding:14px;border-radius:20px}
+.tkh{display:flex;align-items:center;gap:12px}
+.tkh .ic{flex:none;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:24px}
+.tkm{min-width:0;flex:1}
+.tkt{font-weight:800;font-size:15.5px;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tks{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.tkk,.tkl{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--pri) 14%,transparent);color:var(--cy)}
+.tkl{background:color-mix(in srgb,#22c55e 16%,transparent);color:color-mix(in srgb,#15803d 80%,var(--ink))}.tkl.full{background:color-mix(in srgb,#ef4444 14%,transparent);color:#dc2626}
+.tkr{display:flex;align-items:center;gap:10px;margin-top:12px}
+.tk .rw{flex:none;display:inline-flex;align-items:center;padding:6px 12px;border-radius:12px;font-weight:900;font-size:14px;color:color-mix(in srgb,#b97a00 80%,var(--ink));background:linear-gradient(180deg,color-mix(in srgb,#f5b82e 26%,transparent),color-mix(in srgb,#f5b82e 12%,transparent));border:1px solid color-mix(in srgb,#f5b82e 55%,transparent)}
+.tkp{flex:1;height:7px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.tkp i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22c55e,#86efac)}
+.tkoffer{display:flex;align-items:center;gap:12px;margin:10px 0 4px;padding:12px 14px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,#f5b82e 20%,var(--card)),var(--card));border:1px solid color-mix(in srgb,#f5b82e 50%,var(--line))}
+.tkoffer>div{flex:1;min-width:0;font-size:13px}.tkoffer .mute{font-size:12px;margin-top:2px}.tkoffer button{flex:none;padding:8px 14px}
+.tkoi{flex:none;font-size:28px}
+/* please-wait screen shown while logging in */
+#cebusy{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#cebusy.on{display:flex;animation:cbin .18s ease}
+#cebusy .cbx{display:flex;flex-direction:column;align-items:center;gap:16px;color:var(--ink);font-weight:800}
+#cebusy .cbl{position:relative;width:92px;height:92px;display:grid;place-items:center}
+#cebusy .cbl img{width:54px;height:54px;object-fit:contain}
+#cebusy .cbs{position:absolute;inset:0;border-radius:50%;border:4px solid color-mix(in srgb,var(--ink) 14%,transparent);border-top-color:#f5b82e;animation:cbsp .9s linear infinite}
+@keyframes cbsp{to{transform:rotate(360deg)}}@keyframes cbin{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#cebusy .cbs{animation-duration:2.4s}}
