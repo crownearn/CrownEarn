@@ -11,36 +11,46 @@ try{Object.assign(KIND,{draw_entry:'Lucky draw entry',draw_win:'Lucky draw prize
 'No draws right now. Check back soon!':'ابھی کوئی ڈرا نہیں۔ جلد دوبارہ دیکھیں!','No winners yet.':'ابھی کوئی فاتح نہیں۔',
 '🎉 Congratulations! You won a lucky draw.':'🎉 مبارک ہو! آپ لکی ڈرا جیت گئے۔','How it works':'یہ کیسے کام کرتا ہے',
 'Tap Join. When entries close, the winner is chosen and the prize points are added to their account.':'شامل ہوں دبائیں۔ انٹریاں بند ہونے پر فاتح چنا جاتا ہے اور انعام کے پوائنٹس اس کے اکاؤنٹ میں شامل ہو جاتے ہیں۔',
-'Lucky draw entry':'لکی ڈرا انٹری','Lucky draw prize':'لکی ڈرا انعام','Lucky draw refund':'لکی ڈرا کی واپسی','Admin adjustment':'ایڈمن کی تبدیلی'},
-[[/^🏆 (\d+) pts · PKR ([\d.]+)$/,(a,b)=>`🏆 ${a} پوائنٹس · ${b} روپے`],[/^🏆 (\d+) pts$/,n=>`🏆 ${n} پوائنٹس`],[/^≈ PKR ([\d.]+)$/,x=>`≈ ${x} روپے`],
+'LIVE':'لائیو','Entry':'انٹری','Joined':'شامل','View all draws ›':'سب ڈرا دیکھیں ›','Lucky draw entry':'لکی ڈرا انٹری','Lucky draw prize':'لکی ڈرا انعام','Lucky draw refund':'لکی ڈرا کی واپسی','Admin adjustment':'ایڈمن کی تبدیلی'},
+[[/^⏳ (.+) left$/,x=>`⏳ ${x} باقی`],[/^🏆 (\d+) pts · PKR ([\d.]+)$/,(a,b)=>`🏆 ${a} پوائنٹس · ${b} روپے`],[/^🏆 (\d+) pts$/,n=>`🏆 ${n} پوائنٹس`],[/^≈ PKR ([\d.]+)$/,x=>`≈ ${x} روپے`],
 [/^Entry: (\d+) pts$/,n=>`انٹری: ${n} پوائنٹس`],[/^(\d+) joined$/,n=>`${n} شامل`],[/^Ends: (.+)$/,x=>`اختتام: ${x}`],[/^\+(\d+) pts$/,n=>`+${n} پوائنٹس`],
 [/^🎉 (.+) won (\d+) pts$/,(n,p)=>`🎉 ${n} نے ${p} پوائنٹس جیتے`]])})();
 let B=null;
-const css=`.lk{position:relative;overflow:hidden;margin:14px 0;padding:16px 14px 14px;border-radius:22px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 0%,#7a45ff 0%,#4a22b8 45%,#1d0b4d 100%);border:2px solid #ffd54a;box-shadow:0 0 0 3px rgba(255,213,74,.25),0 10px 28px rgba(106,76,245,.45),0 0 26px rgba(255,213,74,.35)}
-.lk:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.3) 50%,transparent 65%);transform:translateX(-120%);animation:lksh 3.6s ease-in-out infinite;pointer-events:none}
-.lkt{display:flex;align-items:center;justify-content:center;gap:8px;font-size:22px}
-.lkt b,.lkg{background:linear-gradient(90deg,#ffe27a,#fff6c9,#ffbf1f);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
-.lkv{background:linear-gradient(180deg,#ffe27a,#ffbf1f);color:#4a2d00;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800}
-.lkreels{display:flex;justify-content:center;gap:8px;margin:12px 0}
-.lkr{width:46px;height:54px;border-radius:12px;background:#fff;overflow:hidden;box-shadow:inset 0 0 0 2px #ffd54a,0 4px 10px rgba(0,0,0,.35)}
-.lkr div{display:flex;flex-direction:column;animation:lksp 2.2s linear infinite}
-.lkr span{height:54px;line-height:54px;text-align:center;font-size:30px}
-.lkp{font-size:34px;font-weight:800;color:#ffd54a;text-shadow:0 0 14px rgba(255,213,74,.7),0 2px 0 #8a5a00;line-height:1.1}
-.lkn{opacity:.85;font-size:14px}.lkd{font-weight:700;font-size:17px;margin-top:6px}.lkm2{font-size:13px;opacity:.85;margin:2px 0 12px}
-.lkrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.lkb{background:linear-gradient(180deg,#ffe27a,#ffbf1f);color:#4a2d00;border:0;border-radius:14px;padding:10px 18px;font-weight:800;box-shadow:0 4px 0 #c78a00;cursor:pointer}
-.lko{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.4);border-radius:14px;padding:10px 14px;font-weight:700;cursor:pointer}
-.lkj{padding:10px 14px;border-radius:14px;background:rgba(22,185,128,.9);font-weight:800}.lkw{margin-top:10px;font-size:13px;color:#ffe9a6}
-.lks{position:absolute;font-style:normal;font-size:16px;animation:lktw 2.2s ease-in-out infinite;pointer-events:none}
-.lkgift{display:flex;justify-content:center;align-items:center;gap:10px;margin:10px 0 12px;height:74px}
-.lkgift span{display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
-.lkg2{font-size:58px;animation:lkbob 2.4s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(255,213,74,.75))!important}
-.lkg1,.lkg3{font-size:34px;opacity:.95}.lkg1{transform:rotate(-16deg)}.lkg3{transform:rotate(16deg)}
-@keyframes lkbob{0%,100%{transform:translateY(2px) scale(1)}50%{transform:translateY(-7px) scale(1.07)}}
-.lkimg{height:90px;max-width:80%;object-fit:cover;border-radius:16px;border:2px solid #ffd54a;box-shadow:0 8px 20px rgba(0,0,0,.45)}
-@keyframes lktw{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
-@keyframes lksh{55%,100%{transform:translateX(120%)}}@keyframes lksp{to{transform:translateY(-50%)}}
-@media(prefers-reduced-motion:reduce){.lk:after,.lkg2,.lks{animation:none}}`;
+const css=`/* Lucky draw card. Colours come from the theme variables (--card, --ink, --gold, --pri, --cy ...), so it fits every theme, light or dark. */
+.lcd{position:relative;overflow:hidden;margin:14px 0;padding:14px 14px 16px;border-radius:24px;text-align:center;color:var(--ink);background:radial-gradient(120% 70% at 50% 0,color-mix(in srgb,#f5b82e 26%,transparent),transparent 62%),linear-gradient(165deg,color-mix(in srgb,var(--pri) 14%,var(--card)),var(--card) 62%);border:1.5px solid color-mix(in srgb,#f5b82e 70%,var(--line));box-shadow:0 14px 34px color-mix(in srgb,#f5b82e 20%,transparent),inset 0 1px 0 color-mix(in srgb,#f5b82e 40%,transparent)}
+.lcdh{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:2}
+.lcdn{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:99px;font-weight:900;font-size:14px;letter-spacing:.3px;background:linear-gradient(180deg,#ffe58a,#f1b72b);color:#4a3100;box-shadow:0 2px 0 #b9820f}
+.lcdc{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800;color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent);border:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
+.lcdc i{width:7px;height:7px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 0 rgba(239,68,68,.6);animation:lcdlv 1.6s ease-out infinite}
+.lcds{position:relative;height:148px;margin:4px 0 0;display:flex;align-items:center;justify-content:center}
+.lcds:before{content:"";position:absolute;width:270px;height:270px;left:50%;top:50%;margin:-135px 0 0 -135px;background:repeating-conic-gradient(color-mix(in srgb,#f5b82e 38%,transparent) 0 7deg,transparent 7deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 66%);mask-image:radial-gradient(circle,#000 0,transparent 66%);animation:lcdsp 32s linear infinite}
+.lcds:after{content:"";position:absolute;width:128px;height:128px;left:50%;top:50%;margin:-64px 0 0 -64px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,#f5b82e 55%,transparent),transparent 70%)}
+.lcdg{position:relative;z-index:1;font-size:72px;line-height:1;animation:lcdbob 2.6s ease-in-out infinite;filter:drop-shadow(0 8px 12px rgba(0,0,0,.28))}
+.lcdt1,.lcdt2{position:absolute;z-index:1;top:50%;font-size:34px;filter:drop-shadow(0 5px 8px rgba(0,0,0,.25))}
+.lcdt1{left:calc(50% - 98px);transform:translateY(-50%) rotate(-18deg)}.lcdt2{left:calc(50% + 62px);transform:translateY(-50%) rotate(18deg)}
+.lcdi{position:relative;z-index:1;width:78%;height:128px;object-fit:cover;border-radius:18px;border:2px solid color-mix(in srgb,#f5b82e 80%,transparent);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.lcdf{position:absolute;z-index:1;width:7px;height:11px;border-radius:2px;opacity:.9;animation:lcdfl 3.2s ease-in-out infinite}
+.lcdp{font-size:36px;font-weight:900;line-height:1.15;margin-top:2px}
+.lcdpt{background:linear-gradient(180deg,#ffdf5c,#e39b0b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1.5px 0 rgba(120,70,0,.55))}
+.lcdp.sm{font-size:26px}
+.lcdk{color:var(--mute);font-size:13px;font-weight:700;margin-top:1px}
+.lcdd{font-weight:800;font-size:17px;margin-top:6px;overflow-wrap:anywhere}
+.lcdtk{display:flex;margin:12px 0;border-radius:14px;background:color-mix(in srgb,var(--pri) 13%,var(--card));border:1px solid color-mix(in srgb,var(--pri) 30%,var(--line));-webkit-mask:radial-gradient(circle 8px at 0 50%,transparent 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,transparent 97%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 8px at 0 50%,transparent 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,transparent 97%,#000) right/51% 100% no-repeat}
+.lcdtk>div{flex:1;padding:9px 6px}.lcdtk>div+div{border-inline-start:2px dashed color-mix(in srgb,var(--pri) 40%,var(--line))}
+.lcdtk small{display:block;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);font-weight:800}
+.lcdtk b{font-size:17px;font-weight:900}
+.lcd .lcdb{width:100%;position:relative;overflow:hidden;padding:13px 16px;border:0;border-radius:16px;font-weight:900;font-size:16px;cursor:pointer;background:linear-gradient(180deg,#ffe58a,#f1b72b);color:#4a3100;box-shadow:0 5px 0 #b9820f,0 12px 22px color-mix(in srgb,#f5b82e 35%,transparent)}
+.lcd .lcdb:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:lcdsh 3.4s ease-in-out infinite;pointer-events:none}
+.lcd .lcdb:active{transform:translateY(3px);box-shadow:0 2px 0 #b9820f}
+.lcdj{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;border-radius:16px;font-weight:800;background:color-mix(in srgb,#22c55e 18%,transparent);color:color-mix(in srgb,#15803d 80%,var(--ink));border:1px solid color-mix(in srgb,#22c55e 45%,transparent)}
+.lcd .lcdl{display:block;width:100%;margin-top:6px;padding:8px;background:none;border:0;box-shadow:none;border-radius:12px;color:var(--cy);font-weight:800;font-size:14px;cursor:pointer}
+.lcdw{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:7px 12px;border-radius:99px;background:color-mix(in srgb,#f5b82e 15%,transparent);border:1px dashed color-mix(in srgb,#f5b82e 55%,transparent);font-size:12.5px;font-weight:700}
+.lcdav{width:22px;height:22px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#4a3100;background:linear-gradient(180deg,#ffe58a,#f1b72b)}
+.lkg{background:linear-gradient(90deg,#f5b82e,color-mix(in srgb,#f5b82e 55%,#fff),#c8860a);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+@keyframes lcdsp{to{transform:rotate(360deg)}}@keyframes lcdbob{0%,100%{transform:translateY(3px) scale(1)}50%{transform:translateY(-8px) scale(1.06)}}
+@keyframes lcdsh{55%,100%{transform:translateX(120%)}}@keyframes lcdfl{0%,100%{transform:translateY(0) rotate(var(--r,0deg));opacity:.35}50%{transform:translateY(-9px) rotate(calc(var(--r,0deg) + 40deg));opacity:1}}
+@keyframes lcdlv{70%{box-shadow:0 0 0 7px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+@media(prefers-reduced-motion:reduce){.lcds:before,.lcdg,.lcdf,.lcd .lcdb:after,.lcdc i{animation:none}}`;
 document.head.insertAdjacentHTML('beforeend','<style id="lkcss">'+css+'</style>');
 const rsF=p=>{try{return rs(p)}catch(e){return Math.round(p*.01)}};
 const when=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
@@ -49,12 +59,17 @@ const isOpen=d=>d.status==='open'&&!(d.ends_at&&new Date(d.ends_at)<Date.now());
 const IT=d=>{const p=String((d&&d.title)||'').split('|');if(p.length<2)return null;const im=(p[1]||'').trim();const ok=/^(https:\/\/[^\s"'<>]+|[\w][\w./-]*)$/.test(im);return{n:p[0].trim(),img:ok?(im.startsWith('http')?im:logoUrl(im)):''}};
 const EM=['🍒','7️⃣','💎','🍀','👑','🎁'];
 const reel=(o,s)=>{const l=[...EM.slice(o),...EM.slice(0,o)];return `<div class="lkr"><div style="animation-duration:${s}s">${[...l,...l].map(e=>`<span>${e}</span>`).join('')}</div></div>`};
+const left=t=>{const m=Math.floor((new Date(t)-Date.now())/6e4);if(!(m>0))return '';const d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?d+'d '+h+'h':h?h+'h '+(m%60)+'m':m+'m'};
+const CONF=[['12%','16%','var(--pri)','20deg','0s'],['84%','12%','var(--gold)','-30deg','.5s'],['6%','56%','var(--cy)','50deg','1s'],['92%','58%','#ff5d8f','-20deg','1.5s'],['22%','86%','var(--gold)','35deg','.9s'],['76%','84%','var(--pri)','-45deg','.3s']];
+const confetti=()=>CONF.map(c=>`<i class="lcdf" style="left:${c[0]};top:${c[1]};background:${c[2]};--r:${c[3]};animation-delay:${c[4]}"></i>`).join('');
 function homeHtml(){const d=((B&&B.draws)||[]).filter(isOpen).sort((a,b)=>b.prize_points-a.prize_points)[0],w=((B&&B.winners)||[])[0];
- const it=d?IT(d):null;const body=d?`${d.prize_points>0?`<div class="lkp">🏆 ${d.prize_points} pts</div><div class="lkn">≈ PKR ${rsF(d.prize_points)}</div>`:'<div class="lkp" style="font-size:26px">🎁 Special prize</div>'}<div class="lkd">${esc(it?it.n:d.title)}</div><div class="lkm2"><span>${d.entry_cost>0?'Entry: '+d.entry_cost+' pts':'Free entry'}</span> · <span>${d.entries} joined</span></div>`:'<div class="lkd" style="margin:14px 0 12px">Next draw coming soon ✨</div>';
- const act=d?(d.joined?'<span class="lkj">Joined ✔ Good luck 🍀</span>':`<button class="lkb" onclick="LuckyDraw.join(${d.id})">Join now 🍀</button>`):'';
- return `<div class="lk" id="lkHome"><i class="lks" style="top:10px;left:14px">✨</i><i class="lks" style="top:16px;right:16px;animation-delay:.6s">💎</i><i class="lks" style="bottom:56px;left:10px;animation-delay:1.1s">⭐</i><i class="lks" style="bottom:70px;right:12px;animation-delay:1.6s">✨</i>
-<div class="lkt"><span>👑</span><b>Lucky Draw</b><span>👑</span></div><div class="lkpn">${it&&it.img?`<div class="lkgift" style="height:150px;padding:0;overflow:hidden"><img class="lkimg" style="width:100%;height:100%;object-fit:cover;border-radius:14px" src="${esc(it.img)}" alt="" onerror="this.style.display='none'"></div>`:'<div class="lkgift"><span class="lkg1">🎟️</span><span class="lkg2">🎁</span><span class="lkg3">🎟️</span></div>'}${body}</div>
-<div class="lkrow">${act}<button class="lko" onclick="LuckyDraw.open()">View all draws</button></div>${w?`<div class="lkw">🎉 ${esc(w.name)} won ${w.prize_points>0?w.prize_points+' pts':'a prize'}</div>`:''}</div>`}
+ const it=d?IT(d):null,lf=d&&d.ends_at?left(d.ends_at):'';
+ const chip=d?`<span class="lcdc">${lf?'⏳ '+lf+' left':'<i></i>LIVE'}</span>`:'';
+ const stage=it&&it.img?`<div class="lcds">${confetti()}<img class="lcdi" src="${esc(it.img)}" alt="" onerror="this.style.display='none'"></div>`:`<div class="lcds">${confetti()}<span class="lcdt1">🎟️</span><span class="lcdg">🎁</span><span class="lcdt2">🎟️</span></div>`;
+ const body=d?`${d.prize_points>0?`<div class="lcdp">🏆 <span class="lcdpt">${d.prize_points} pts</span></div><div class="lcdk">≈ PKR ${rsF(d.prize_points)}</div>`:'<div class="lcdp sm">🎁 <span class="lcdpt">Special prize</span></div>'}<div class="lcdd">${esc(it?it.n:d.title)}</div>
+<div class="lcdtk"><div><small>Entry</small><b>${d.entry_cost>0?d.entry_cost+' pts':'Free entry'}</b></div><div><small>Joined</small><b>${d.entries}</b></div></div>`:'<div class="lcdd" style="margin:6px 0 14px">Next draw coming soon ✨</div>';
+ const act=d?(d.joined?'<div class="lcdj">Joined ✔ Good luck 🍀</div>':`<button class="lcdb" onclick="LuckyDraw.join(${d.id})">Join now 🍀</button>`):'';
+ return `<div class="lcd" id="lkHome"><div class="lcdh"><span class="lcdn">🎟️ Lucky Draw</span>${chip}</div>${stage}${body}${act}<button class="lcdl" onclick="LuckyDraw.open()">View all draws ›</button>${w?`<div class="lcdw"><span class="lcdav">${esc(String(w.name||'?').trim().charAt(0).toUpperCase())}</span><span>🎉 ${esc(w.name)} won ${w.prize_points>0?w.prize_points+' pts':'a prize'}</span></div>`:''}</div>`}
 function inject(force){const app=document.getElementById('app');if(!app||!B)return;const qa=app.querySelector('.qa');if(!qa||!app.querySelector('.hero'))return;
  const ex=document.getElementById('lkHome');if(ex&&!force)return;if(ex)ex.remove();qa.insertAdjacentHTML('afterend',homeHtml())}
 function card(d){const open=isOpen(d),it=IT(d);

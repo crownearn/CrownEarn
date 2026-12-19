@@ -79,14 +79,6 @@ html #fab{background:var(--grad)!important;color:#fff!important;border:1px solid
 .rcp:before{top:-8px}.rcp:after{bottom:-8px}
 .rcp>b{color:var(--mint);font-size:15px}
 .rcp>.mute{border-top:1px dashed rgba(255,255,255,.18);margin-top:8px;padding-top:8px}
-/* Lucky Draw: game style, gold on glass */
-html .lk{background:linear-gradient(160deg,rgba(243,201,105,.16),rgba(138,92,255,.22) 60%,rgba(91,141,255,.16)),#0b1330;border:1px solid rgba(243,201,105,.5);border-radius:28px;box-shadow:0 0 0 3px rgba(243,201,105,.1),0 18px 40px rgba(138,92,255,.3),0 0 30px rgba(243,201,105,.18)}
-html .lkr{background:#0a1229;box-shadow:inset 0 0 0 1.5px rgba(243,201,105,.7),0 6px 14px rgba(0,0,0,.4)}
-html .lkp{color:var(--gold);text-shadow:0 0 18px rgba(243,201,105,.55)}
-html .lkb{background:linear-gradient(180deg,#f7d57f,#e3a93a);color:#2a1d00;border:0;box-shadow:0 6px 0 #a8741a,0 10px 20px rgba(227,169,58,.3);border-radius:14px}
-html .lkb:active{transform:translateY(3px);box-shadow:0 3px 0 #a8741a}
-html .lko{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);box-shadow:none}
-html .lkj{background:rgba(74,222,128,.2);color:var(--mint);border:1px solid rgba(74,222,128,.4)}
 /* loading screen */
 .ld0b i{background:linear-gradient(90deg,#5b8dff,#f3c969)}.ld0c img{box-shadow:0 10px 30px rgba(91,141,255,.45)}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
@@ -283,19 +275,7 @@ html[dir=rtl] .sh>.xcl,[dir=rtl] .sh>.xcl{float:left;margin:-8px 0 -34px -6px}
 .ce-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .2s}
 .ce-sw.on{background:linear-gradient(135deg,#22c55e,#16a34a)}
 .ce-sw.on i{transform:translateX(18px)}
-
-/* Lucky draw: ticket look (corner brackets, side lines, perforation, notches). Each theme sets its own colour/shape */
-.lk{--lkc:#ffd54a}
-html .lk{--lkc:#f3c969}
-.lkt:before,.lkt:after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--lkc))}
-.lkt:after{background:linear-gradient(270deg,transparent,var(--lkc))}
-.lk:before{content:"";position:absolute;inset:7px;border-radius:inherit;pointer-events:none;background:linear-gradient(var(--lkc),var(--lkc)) 0 0/18px 2px no-repeat,linear-gradient(var(--lkc),var(--lkc)) 0 0/2px 18px no-repeat,linear-gradient(var(--lkc),var(--lkc)) 100% 0/18px 2px no-repeat,linear-gradient(var(--lkc),var(--lkc)) 100% 0/2px 18px no-repeat,linear-gradient(var(--lkc),var(--lkc)) 0 100%/18px 2px no-repeat,linear-gradient(var(--lkc),var(--lkc)) 0 100%/2px 18px no-repeat,linear-gradient(var(--lkc),var(--lkc)) 100% 100%/18px 2px no-repeat,linear-gradient(var(--lkc),var(--lkc)) 100% 100%/2px 18px no-repeat}
-.lkrow{position:relative;margin-top:8px;padding-top:14px;border-top:2px dashed var(--lkc);border-top-color:color-mix(in srgb,var(--lkc) 60%,transparent)}
-.lkrow:before,.lkrow:after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg,#050a1a);border:2px solid var(--lkc);box-sizing:border-box}
-.lkrow:before{left:-26px}.lkrow:after{right:-26px}
-.lkw{margin-top:12px}
 .brand i.lg{width:40px!important;height:43px!important}
-.lk .lks[style*="bottom"]{bottom:auto!important;top:44%!important}
 
 /* instant tap feedback */
 button,a,[onclick],input,select,textarea,label,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -310,15 +290,6 @@ button,a,[onclick],input,select,textarea,label,summary{touch-action:manipulation
 a[onclick*="go('legal')"],#ce-foot a{display:inline-block;padding:9px 4px}
 #bell,#acctb{min-height:38px;min-width:42px}
 input::placeholder,textarea::placeholder{font-size:14px;text-overflow:ellipsis}
-
-/* Lucky draw v3: no perforation line / notches. Glass prize panel, pill details, soft divider */
-html body .lkrow{border-top:0!important;margin-top:12px;padding-top:14px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--lkc) 55%,transparent),transparent) top/100% 1px no-repeat}
-html body .lkrow:before,html body .lkrow:after{display:none!important}
-.lkpn{position:relative;margin:6px 0 0;padding:8px 10px 12px;border-radius:18px;border:1px solid color-mix(in srgb,var(--lkc) 38%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--lkc) 13%,transparent),color-mix(in srgb,var(--lkc) 4%,transparent));box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 18%,transparent)}
-.lkpn .lkgift{margin-top:0}
-.lkm2{display:flex!important;justify-content:center;gap:6px;flex-wrap:wrap;font-size:0!important;margin-top:8px}
-.lkm2 span{font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;background:color-mix(in srgb,var(--lkc) 16%,transparent);border:1px solid color-mix(in srgb,var(--lkc) 34%,transparent)}
-html body .lk .lkw{display:block;margin-top:12px;font-size:12.5px;text-align:center}
 
 /* Settings: Language row on ONE line (name left, current language right) */
 .ce-row.ce-lang .ce-tx{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;flex:1;min-width:0}
@@ -361,11 +332,6 @@ html body .lk .lkw{display:block;margin-top:12px;font-size:12.5px;text-align:cen
 .ptoast .pn{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700}
 .ptoast .pdots{flex:1;min-width:16px;border-bottom:2px dotted rgba(255,255,255,.35);height:0;align-self:center;margin-top:3px}
 .ptoast .pk{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#22c55e;color:#fff;font-size:12px;font-weight:800}
-
-/* Lucky draw: calmer look in every theme (no side stars, no corner brackets) */
-html body .lk .lks{display:none!important}
-html body .lk:before{inset:6px!important;border-radius:16px!important;background:none!important;border:1px solid color-mix(in srgb,var(--lkc) 24%,transparent)!important}
-html body .lkrow:before,html body .lkrow:after{display:none!important}
 
 /* ===== Blocked account page ===== */
 #blkpg{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));background:radial-gradient(120% 80% at 50% 0%,#7a0f22 0%,#3d0710 55%,#1a0308 100%);overflow:auto;-webkit-overflow-scrolling:touch}
