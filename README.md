@@ -11,8 +11,8 @@ invite friends, join lucky draws and withdraw money. The owner runs everything f
 
 | Path | What it is |
 |---|---|
-| `index.html`, `app.js`, `offers.js`, `editor.js`, `theme.css` | The member app |
-| `admin.html`, `admin.js`, `admin-extras.js` | The admin panel (extras = Report tab, offerwall partners, CSV downloads) |
+| `index.html`, `themes.js`, `chat.js`, `sfx.js`, `core.js`, `lucky.js`, `home.js`, `lang.js`, `notify.js`, `branding.js`, `alerts-ui.js`, `terms-default.js`, `ui-patch.js`, `features.js`, `boot.js`, `offers.js`, `editor.js`, `theme.css` | The member app (one script per topic, see `docs/ARCHITECTURE.md`) |
+| `admin.html`, `admin-*.js` | The admin panel (one script per topic; `admin-extras.js` = Report tab, offerwall partners, 2FA; it shares `themes.js` and `terms-default.js` with the app) |
 | `sw.js`, `manifest.json`, `icon-*.png`, `logo-mark.svg` | PWA: offline shell, install icon |
 | `supabase/security_fixes.sql` | The whole database: run it once in the Supabase SQL editor. Safe to run again |
 | `supabase/functions/` | Source of the two Edge Functions (push notifications, offerwall postback) |
@@ -26,7 +26,7 @@ invite friends, join lucky draws and withdraw money. The owner runs everything f
 1. Upload the changed files to the repo (same folder structure).
 2. If `supabase/security_fixes.sql` changed, paste the whole file into Supabase > SQL Editor and press Run.
 3. Wait one minute, open the site, and reload once. The service worker updates itself.
-4. Bump the version number in the `<script src="app.js?v=NN">` line (and in `sw.js`) whenever a script file changes, so phones fetch the new file.
+4. Bump the version number of the changed file in its `<script src="….js?v=NN">` line in `index.html` (and in the `SHELL` list in `sw.js`) whenever a script file changes, so phones fetch the new file.
 
 ## Running the tests
 
