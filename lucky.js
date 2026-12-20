@@ -28,7 +28,7 @@ const css=`/* Lucky draw card. Colours come from the theme variables (--card, --
 .lcdg{position:relative;z-index:1;font-size:72px;line-height:1;animation:lcdbob 2.6s ease-in-out infinite;filter:drop-shadow(0 8px 12px rgba(0,0,0,.28))}
 .lcdt1,.lcdt2{position:absolute;z-index:1;top:50%;font-size:34px;filter:drop-shadow(0 5px 8px rgba(0,0,0,.25))}
 .lcdt1{left:calc(50% - 98px);transform:translateY(-50%) rotate(-18deg)}.lcdt2{left:calc(50% + 62px);transform:translateY(-50%) rotate(18deg)}
-.lcdi{position:relative;z-index:1;width:78%;height:128px;object-fit:cover;border-radius:18px;border:2px solid color-mix(in srgb,#f5b82e 80%,transparent);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.lcdi{position:relative;z-index:1;width:auto;max-width:78%;height:auto;max-height:128px;object-fit:contain;border-radius:18px;border:2px solid color-mix(in srgb,#f5b82e 80%,transparent);box-shadow:0 10px 24px rgba(0,0,0,.3)}
 .lcdf{position:absolute;z-index:1;width:7px;height:11px;border-radius:2px;opacity:.9;animation:lcdfl 3.2s ease-in-out infinite}
 .lcdp{font-size:36px;font-weight:900;line-height:1.15;margin-top:2px}
 .lcdpt{background:linear-gradient(180deg,#ffdf5c,#e39b0b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1.5px 0 rgba(120,70,0,.55))}
@@ -62,7 +62,7 @@ const reel=(o,s)=>{const l=[...EM.slice(o),...EM.slice(0,o)];return `<div class=
 const left=t=>{const m=Math.floor((new Date(t)-Date.now())/6e4);if(!(m>0))return '';const d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?d+'d '+h+'h':h?h+'h '+(m%60)+'m':m+'m'};
 const CONF=[['12%','16%','var(--pri)','20deg','0s'],['84%','12%','var(--gold)','-30deg','.5s'],['6%','56%','var(--cy)','50deg','1s'],['92%','58%','#ff5d8f','-20deg','1.5s'],['22%','86%','var(--gold)','35deg','.9s'],['76%','84%','var(--pri)','-45deg','.3s']];
 const confetti=()=>CONF.map(c=>`<i class="lcdf" style="left:${c[0]};top:${c[1]};background:${c[2]};--r:${c[3]};animation-delay:${c[4]}"></i>`).join('');
-function homeHtml(){const d=((B&&B.draws)||[]).filter(isOpen).sort((a,b)=>b.prize_points-a.prize_points)[0],w=((B&&B.winners)||[])[0];
+function homeHtml(){const op=((B&&B.draws)||[]).filter(isOpen),fid=+((typeof D!=='undefined'&&D.cfg&&D.cfg.featured_draw)||0),d=op.find(x=>x.id===fid)||op.slice().sort((a,b)=>b.prize_points-a.prize_points)[0],w=((B&&B.winners)||[])[0];
  const it=d?IT(d):null,lf=d&&d.ends_at?left(d.ends_at):'';
  const chip=d?`<span class="lcdc">${lf?'⏳ '+lf+' left':'<i></i>LIVE'}</span>`:'';
  const stage=it&&it.img?`<div class="lcds">${confetti()}<img class="lcdi" src="${esc(it.img)}" alt="" onerror="this.style.display='none'"></div>`:`<div class="lcds">${confetti()}<span class="lcdt1">🎟️</span><span class="lcdg">🎁</span><span class="lcdt2">🎟️</span></div>`;
@@ -74,7 +74,7 @@ function inject(force){const app=document.getElementById('app');if(!app||!B)retu
  const ex=document.getElementById('lkHome');if(ex&&!force)return;if(ex)ex.remove();qa.insertAdjacentHTML('afterend',homeHtml())}
 function card(d){const open=isOpen(d),it=IT(d);
  const act=d.joined?'<span class="tag">Joined ✔</span>':open?`<button onclick="LuckyDraw.join(${d.id})">Join</button>`:'<span class="tag">Entries closed</span>';
- return `<div class="card"><div class="gr">${it&&it.img?`<img src="${esc(it.img)}" alt="" onerror="this.style.display='none'" style="width:96px;height:54px;border-radius:12px;object-fit:cover;flex:none;border:2px solid #ffd54a">`:'<span class="ic c1">🎁</span>'}<div><b>${esc(it?it.n:d.title)}</b><div class="mute">${d.entry_cost>0?'Entry: '+d.entry_cost+' pts':'Free entry'}</div></div></div>
+ return `<div class="card"><div class="gr">${it&&it.img?`<img src="${esc(it.img)}" alt="" onerror="this.style.display='none'" style="width:96px;height:54px;border-radius:12px;object-fit:contain;background:color-mix(in srgb,var(--ink) 6%,transparent);flex:none;border:2px solid #ffd54a">`:'<span class="ic c1">🎁</span>'}<div><b>${esc(it?it.n:d.title)}</b><div class="mute">${d.entry_cost>0?'Entry: '+d.entry_cost+' pts':'Free entry'}</div></div></div>
 <div class="row" style="margin-top:10px"><span class="rw">${d.prize_points>0?'🏆 '+d.prize_points+' pts · PKR '+rsF(d.prize_points):'🎁 Special prize'}</span>${act}</div>
 <div class="mute" style="margin-top:6px">${d.entries} joined</div>${d.ends_at?`<div class="mute">Ends: ${when(d.ends_at)}</div>`:''}${!open&&d.joined?'<div class="mute">Winner coming soon</div>':''}</div>`}
 const wn=w=>`<div class="card row"><div><b>${esc(String(w.title).split('|')[0].trim())}</b><div class="mute">${esc(w.name)}${w.me?' (you)':''}</div></div><span class="rw">${(String(w.title).includes('|')||!(w.prize_points>0))?'🎁':'+'+w.prize_points+' pts'}</span></div>`;

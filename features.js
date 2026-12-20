@@ -104,31 +104,44 @@ window.CE_GUIDE_DEF=[
 ];
 
 /* ===== Tasks page: Website tasks / Users' tasks / My tasks ===== */
-var TFLT='all';
-{const st=document.createElement('style');st.id='ce-tf-css';st.textContent='.tfb{display:flex;gap:6px;margin:12px 0 6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.tfb::-webkit-scrollbar{display:none}.tfb button{flex:1 0 auto;display:flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap;padding:8px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mute);font-size:13px;font-weight:700;box-shadow:none}.tfb button.on{background:var(--grad,var(--pri));color:#fff;border-color:transparent}.tfb i{font-style:normal;font-size:11px;padding:1px 7px;border-radius:99px;background:rgba(127,127,127,.25)}.tfh{display:flex;align-items:center;gap:8px;margin:16px 2px 6px;font-weight:800}.tfh span{font-size:12px;font-weight:600;color:var(--mute)}';document.head.appendChild(st)}
+var TFLT='offers',TSUB={offers:'new',site:'new',users:'new',mine:'run'};
+{const st=document.createElement('style');st.id='ce-tf-css';st.textContent='.tfb{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0 10px;padding:4px;border-radius:20px;background:var(--soft);border:1px solid var(--line)}.tfb button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;border-radius:16px;background:transparent;border:0;color:var(--mute);font-size:12px;font-weight:700;box-shadow:none;min-width:0;line-height:1.2;transition:background .2s,color .2s}.tfb button b{font-size:20px;line-height:1;font-weight:400}.tfb button span{max-width:100%;text-align:center;white-space:normal;overflow-wrap:anywhere;letter-spacing:0}.tfb button.on{background:var(--card);color:var(--ink);box-shadow:0 3px 12px rgba(0,0,0,.14),inset 0 0 0 1.5px color-mix(in srgb,var(--pri) 55%,transparent)}.tfs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}.tfs button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;padding:8px 4px;border-radius:12px;background:transparent;border:1px solid var(--line);color:var(--mute);font-size:12.5px;font-weight:700;box-shadow:none;white-space:nowrap}.tfs button em{font-style:normal;font-size:12px;opacity:.75}.tfs button.on{color:var(--ink);border-color:var(--pri);background:color-mix(in srgb,var(--pri) 13%,var(--card))}.tfs button.on em{opacity:1}.tfh{display:flex;align-items:center;gap:8px;margin:16px 2px 6px;font-weight:800}.tfh span{font-size:12px;font-weight:600;color:var(--mute)}';document.head.appendChild(st)}
 function tfSet(k){TFLT=k;try{window.SFX&&SFX.play('tap')}catch(e){}draw()}
-function mineCard(m){return `<div class="card"><div class="row"><b>${esc(m.title)}</b><span class="tag">${esc(m.kind)}</span></div><div class="mute">PKR ${m.price_pkr} per task · ${m.slots} people · ${ST[m.status]||esc(m.status)}</div><div class="pb" style="background:var(--soft);height:12px"><i style="width:${m.slots?m.done_count/m.slots*100:0}%"></i></div><div class="mute">${m.done_count} / ${m.slots} done</div>${m.status==='live'&&m.done_count<m.slots?`<button class="o" style="margin-top:10px" onclick="closeMine(${m.id})">${L('Close task & refund','ٹاسک بند کریں اور رقم واپس لیں')}</button>`:''}</div>`}
+function tfSub(k){TSUB[TFLT]=k;try{window.SFX&&SFX.play('tap')}catch(e){}draw()}
+function mineCard(m){const n=D.subs.filter(s=>s.task_id===m.id&&s.status==='pending'&&s.user_id!==U.id).length;return `<div class="card"><div class="row"><b>${esc(m.title)}</b><span class="tag">${esc(m.kind)}</span></div><div class="mute">PKR ${m.price_pkr} per task · ${m.slots} people · ${ST[m.status]||esc(m.status)}</div><div class="pb" style="background:var(--soft);height:12px"><i style="width:${m.slots?m.done_count/m.slots*100:0}%"></i></div><div class="mute">${m.done_count} / ${m.slots} done</div>${n?`<button class="g w" style="margin-top:10px" onclick="go('create')">🔎 ${L('Review proofs','ثبوت جانچیں')} (${n})</button>`:''}${m.status==='live'&&m.done_count<m.slots?`<button class="o" style="margin-top:10px" onclick="closeMine(${m.id})">${L('Close task & refund','ٹاسک بند کریں اور رقم واپس لیں')}</button>`:''}</div>`}
 function tasksView(){
- const av=avail(),site=av.filter(t=>!t.owner),usr=av.filter(t=>t.owner&&t.owner!==U.id),mine=D.tasks.filter(t=>t.owner===U.id),ms=D.subs.filter(x=>x.user_id===U.id),rev=ms.filter(x=>x.status==='pending'),dn=ms.filter(x=>x.status==='approved');
- const tabs=[['all',L('All','سب'),av.length],['site',L('Website','ویب سائٹ'),site.length],['users',L('Users','صارفین'),usr.length],['offers',L('Offers','آفرز'),(window.offersCount?offersCount():null)],['mine',L('My tasks','میرے ٹاسک'),mine.length],['rev',L('In review','جانچ میں'),rev.length],['done',L('Completed','مکمل'),dn.length]];
- const bar='<div class="tfb" role="tablist">'+tabs.map(t=>`<button role="tab" aria-selected="${TFLT===t[0]}" class="${TFLT===t[0]?'on':''}" onclick="tfSet('${t[0]}')">${t[1]}${t[2]===null?'':'<i>'+t[2]+'</i>'}</button>`).join('')+'</div>';
- const head=`<div class="hd" style="margin:4px 2px">${L('Tasks','ٹاسک')} 📋</div><div class="mute" style="margin:0 2px">${av.length} ${L('available · every proof is reviewed','دستیاب · ہر ثبوت کی جانچ ہوتی ہے')}</div>`+bar;
- const sec=(ic,t,sub,n)=>`<div class="tfh">${ic} ${t}<span>${sub}</span></div>`;
+ const pool=D.tasks.filter(t=>t.owner!==U.id),mineAll=D.tasks.filter(t=>t.owner===U.id),mineIds=new Set(mineAll.map(t=>t.id));
+ const mySub=t=>D.subs.find(x=>x.task_id===t.id&&x.user_id===U.id);
+ const bucket=k=>{const own=t=>k==='site'?!t.owner:!!t.owner;
+  const nw=pool.filter(t=>own(t)&&t.status==='live'&&t.done_count<t.slots&&(!mySub(t)||mySub(t).status==='rejected')),
+   rv=pool.filter(t=>own(t)&&mySub(t)&&mySub(t).status==='pending'),
+   dn=pool.filter(t=>own(t)&&mySub(t)&&mySub(t).status==='approved');
+  if(k==='site'){D.subs.filter(x=>x.user_id===U.id&&!D.tasks.some(t=>t.id===x.task_id)).forEach(x=>{(x.status==='pending'?rv:x.status==='approved'?dn:[]).push({__ph:x})})}
+  return{new:nw,rev:rv,done:dn}};
+ const B={site:bucket('site'),users:bucket('users')};
+ const pend=new Set(D.subs.filter(s=>s.status==='pending'&&mineIds.has(s.task_id)&&s.user_id!==U.id).map(s=>s.task_id));
+ const M={run:mineAll.filter(t=>t.status==='live'&&t.done_count<t.slots&&!pend.has(t.id)),rev:mineAll.filter(t=>t.status==='review'||(t.status==='live'&&pend.has(t.id))),done:mineAll.filter(t=>t.status==='closed'||t.status==='rejected'||(t.status==='live'&&t.done_count>=t.slots))};
+ const oc=window.offersCounts?offersCounts():null;
+ if(TFLT==='all'||!TSUB[TFLT])TFLT='offers';
+ const nAvail=B.site.new.length+B.users.new.length+(oc?oc.n:0);
+ const tabs=[['offers','🎁',L('Offers','آفرز')],['site','🌐',L('Website','ویب سائٹ')],['users','👥',L('Users','صارفین')],['mine','📣',L('My tasks','میرے ٹاسک')]];
+ const bar='<div class="tfb" role="tablist">'+tabs.map(t=>`<button role="tab" aria-selected="${TFLT===t[0]}" class="${TFLT===t[0]?'on':''}" onclick="tfSet('${t[0]}')"><b aria-hidden="true">${t[1]}</b><span>${t[2]}</span></button>`).join('')+'</div>';
+ const head=`<div class="hd" style="margin:4px 2px">${L('Tasks','ٹاسک')} 📋</div><div class="mute" style="margin:0 2px">${nAvail} ${L('available · offers pay automatically','دستیاب · آفرز کی ادائیگی خودکار')}</div>`+bar;
+ const subs=TFLT==='offers'?[['new',L('Available','دستیاب'),oc?oc.n:null],['started',L('Started','شروع کیے'),oc?oc.s:null],['done',L('Completed','مکمل'),oc?oc.d:null]]
+  :TFLT==='mine'?[['run',L('Started','جاری'),M.run.length],['rev',L('In review','جانچ میں'),M.rev.length],['done',L('Completed','مکمل'),M.done.length]]
+  :[['new',L('Available','دستیاب'),B[TFLT].new.length],['rev',L('In review','جانچ میں'),B[TFLT].rev.length],['done',L('Completed','مکمل'),B[TFLT].done.length]];
+ const cur=TSUB[TFLT];
+ const sbar='<div class="tfs" role="tablist">'+subs.map(x=>`<button role="tab" aria-selected="${cur===x[0]}" class="${cur===x[0]?'on':''}" onclick="tfSub('${x[0]}')">${x[1]}${x[2]===null?'':' <em>'+x[2]+'</em>'}</button>`).join('')+'</div>';
+ const row=(t,i)=>t.__ph?`<div class="card row"><span>${t.__ph.status==='approved'?'✅':'⏳'} ${esc('Task #'+t.__ph.task_id)}</span><span class="tag">${esc(t.__ph.status)}</span></div>`:taskCard(t,i);
+ const EM={
+  site:{new:['🌐',L('No website tasks right now. Check back soon!','ابھی ویب سائٹ کے ٹاسک نہیں ہیں۔ جلد دوبارہ دیکھیں!')],rev:['⏳',L('Nothing is under review right now.','ابھی کچھ جانچ میں نہیں۔')],done:['✅',L('No completed tasks yet.','ابھی کوئی ٹاسک مکمل نہیں۔')]},
+  users:{new:['👥',L('No tasks from users right now.','ابھی صارفین کے کوئی ٹاسک نہیں۔')],rev:['⏳',L('Nothing is under review right now.','ابھی کچھ جانچ میں نہیں۔')],done:['✅',L('No completed tasks yet.','ابھی کوئی ٹاسک مکمل نہیں۔')]},
+  mine:{run:['📣',L('You have not added any task yet.','آپ نے ابھی کوئی ٹاسک شامل نہیں کیا۔')],rev:['⏳',L('No task of yours is waiting for review.','آپ کا کوئی ٹاسک جانچ کے انتظار میں نہیں۔')],done:['🏁',L('No finished tasks yet.','ابھی کوئی ٹاسک ختم نہیں ہوا۔')]}};
  let body='';
- const subRow=(x,ic)=>{const t=D.tasks.find(k=>k.id===x.task_id);return t?taskCard(t):`<div class="card row"><span>${ic} ${esc('Task #'+x.task_id)}</span><span class="tag">${esc(x.status)}</span></div>`};
- if(TFLT==='rev'){body=rev.map(x=>subRow(x,'⏳')).join('')||emptyCard('⏳',L('Nothing is under review right now.','ابھی کچھ جانچ میں نہیں۔'))}
- else if(TFLT==='done'){body=dn.map(x=>subRow(x,'✅')).join('')||emptyCard('✅',L('No completed tasks yet.','ابھی کوئی ٹاسک مکمل نہیں۔'))}
- else if(TFLT==='mine'){
-  body=`<button class="g w" style="margin:6px 0 10px" onclick="go('create')">＋ ${L('Add your task','اپنا ٹاسک شامل کریں')}</button>`+(mine.length?mine.map(mineCard).join(''):emptyCard('📣',L('You have not added any task yet.','آپ نے ابھی کوئی ٹاسک شامل نہیں کیا۔')));
- }else if(TFLT==='site'){body=site.map(taskCard).join('')||emptyCard('🌐',L('No website tasks right now. Check back soon!','ابھی ویب سائٹ کے ٹاسک نہیں ہیں۔ جلد دوبارہ دیکھیں!'))}
- else if(TFLT==='offers'){body=window.offersBody?offersBody():emptyCard('🎁',L('Offers are coming soon','آفرز جلد آ رہے ہیں'))}
- else if(TFLT==='users'){body=usr.map(taskCard).join('')||emptyCard('👥',L('No tasks from users right now.','ابھی صارفین کے کوئی ٹاسک نہیں۔'))}
- else{
-  const on=window.offersCount?offersCount():0;
-  body=(on>0?`<div class="tkoffer"><span class="tkoi">🎁</span><div><b>${L('Offers','آفرز')}</b><div class="mute">${L('Finish offers from our partners and points are added to your balance automatically.','ہمارے شراکت داروں کے آفرز مکمل کریں، پوائنٹس خود بخود آپ کے بیلنس میں جمع ہو جاتے ہیں۔')}</div></div><button class="o" onclick="tfSet('offers')">${L('Open','کھولیں')} ›</button></div>`:'')+(site.length?sec('🌐',L('Website tasks','ویب سائٹ کے ٹاسک'),site.length+'')+site.map(taskCard).join(''):'')+(usr.length?sec('👥',L("Users' tasks",'صارفین کے ٹاسک'),usr.length+'')+usr.map(taskCard).join(''):'');
-  if(!body)body=emptyCard('📭',L('No tasks right now. Check back soon!','ابھی کوئی ٹاسک نہیں۔ جلد دوبارہ دیکھیں!'));
- }
- return head+body}
+ if(TFLT==='offers')body=window.offersBody?offersBody(cur):emptyCard('🎁',L('Offers are coming soon','آفرز جلد آ رہے ہیں'));
+ else if(TFLT==='mine'){const l=M[cur]||[];body=(cur==='run'?`<button class="g w" style="margin:0 0 10px" onclick="go('create')">＋ ${L('Add your task','اپنا ٹاسک شامل کریں')}</button>`:'')+(l.length?l.map(mineCard).join(''):emptyCard(EM.mine[cur][0],EM.mine[cur][1]))}
+ else{const l=B[TFLT][cur]||[];body=l.length?l.map(row).join(''):emptyCard(EM[TFLT][cur][0],EM[TFLT][cur][1])}
+ return head+sbar+body}
 
 /* ===== More languages (hi, bn, ar, id, tr, es): dictionaries + picker ===== */
 (function(){
