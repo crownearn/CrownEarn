@@ -81,7 +81,7 @@ async function saveS(k){await rpc('set_setting',{p_key:k,p_value:+$('s_'+k).valu
 
 function draw(){$('app').innerHTML={inbox,tasks:tasksV,users:usersV,msgs:msgsV,settings:settingsV}[tab]();
  const n=D.dep.length+D.wd.length+(D.disp||[]).length+D.tasks.filter(t=>t.status==='review').length+D.subs.filter(s=>(D.task[s.task_id]||{}).owner===null).length;
- $('nav').innerHTML=[['inbox','Inbox'+(n?' ('+n+')':'')],['tasks','Tasks'],['users','Users'],['msgs','Messages'+(window.unreadA&&unreadA()?' ('+unreadA()+')':'')],['settings','Settings']].map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';draw();scrollTo(0,0)">${t[1]}</button>`).join('')}
+ $('nav').innerHTML=[['inbox','Inbox'+(n?' ('+n+')':'')],['tasks','Tasks'],['users','Users'],['msgs','Chat'+(window.unreadA&&unreadA()?' ('+unreadA()+')':'')],['settings','Settings']].map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';draw();scrollTo(0,0)">${t[1]}</button>`).join('')}
 /* ===== Two-step login gate: runs before anything else once a staff member has enrolled an authenticator app ===== */
 async function ceMfaGate(){
  try{
