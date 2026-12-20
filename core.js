@@ -114,8 +114,7 @@ async function doChangePw(){
  if(!op){toast(L('Enter your current password','اپنا موجودہ پاس ورڈ لکھیں'));return}
  if(p.length<8){toast(L('Password must be at least 8 characters','پاس ورڈ کم از کم 8 حروف کا ہو'));return}
  if(p!==p2){toast(L('Passwords do not match','دونوں پاس ورڈ ایک جیسے نہیں ہیں'));return}
- let ct;try{ct=await ceCaptcha()}catch(e){toast(e.message);return}
- const{error:ve}=await sb.auth.signInWithPassword({email:U.email,password:op,options:{captchaToken:ct}});
+ const{error:ve}=await sb.auth.signInWithPassword({email:U.email,password:op});
  if(ve){toast(L('Current password is incorrect','موجودہ پاس ورڈ غلط ہے'));return}
  const{error}=await sb.auth.updateUser({password:p});
  if(error){toast(error.message);return}
@@ -151,8 +150,7 @@ async function fpSendOtp(resend){
   /* screen changes at once; the e-mail is sent while the person already sees the code screen */
   if(d&&!$('fpotp')){fpEmail=em;fpStep2(d)}
   fpStat('sending',L('Sending the code... this can take up to 30 seconds.','کوڈ بھیجا جا رہا ہے... اس میں 30 سیکنڈ تک لگ سکتے ہیں۔'));
-  let ct;try{ct=await ceCaptcha()}catch(e){fpStat('err',e.message);return}
-  const{error}=await sb.auth.resetPasswordForEmail(em,ct?{captchaToken:ct}:undefined);
+  const{error}=await sb.auth.resetPasswordForEmail(em);
   if(error){fpStat('err',/rate|limit|seconds/i.test(error.message)?L('Too many requests. Wait a few minutes and try again.','بہت زیادہ درخواستیں ہو گئیں۔ چند منٹ بعد دوبارہ کوشش کریں۔'):error.message);return}
   fpEmail=em;fpLast=Date.now();fpVerified=false;
   fpStat('sent',L('Code sent. Use the NEWEST email, a new code cancels the old one.','کوڈ بھیج دیا۔ سب سے نئی ای میل کا کوڈ استعمال کریں، نیا کوڈ پرانے کو ختم کر دیتا ہے۔'));
@@ -264,11 +262,10 @@ async function doAuthRun(){const em=$('em').value.trim(),pw=$('pw').value;
   if(pw!==$('pw2').value){toast('Passwords do not match');return}
   {const ag=$('ce_agree');if(ag&&!ag.checked){toast(L('Please tick "I agree" to the Terms & Conditions','براہِ کرم شرائط و ضوابط پر اتفاق کا نشان لگائیں'));ag.focus();return}}
   ceBusy(L('Creating your account…','اکاؤنٹ بن رہا ہے…'));
-  let ct;try{ct=await ceCaptcha()}catch(e){toast(e.message);return}
-  const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{captchaToken:ct,data:{name:($('nm').value.trim()||'Friend').slice(0,40),ref:($('rf').value||'').trim(),dev:devId()}}});
-  if(error){toast(ceAuthErr(error));return}
+  const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:($('nm').value.trim()||'Friend').slice(0,40),ref:($('rf').value||'').trim(),dev:devId()}}});
+  if(error){toast(error.message);return}
   if(!data.session){toast('Check your email to confirm, then log in');mode='login';auth();return}U=data.user}
- else{ceBusy(L('Signing you in…','لاگ اِن ہو رہا ہے…'));let ct;try{ct=await ceCaptcha()}catch(e){toast(e.message);return}const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw,options:{captchaToken:ct}});if(error){toast(ceAuthErr(error));return}U=data.user}
+ else{ceBusy(L('Signing you in…','لاگ اِن ہو رہا ہے…'));const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error){toast(error.message);return}U=data.user}
  await load();window.__obShown=1;showOnboarding()}
 /* ---------- tasks ---------- */
 const avail=()=>D.tasks.filter(t=>t.status==='live'&&t.owner!==U.id&&t.done_count<t.slots);

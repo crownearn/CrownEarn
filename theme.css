@@ -353,14 +353,6 @@ body.blkon{overflow:hidden}
 #app .rw,#app .tag{white-space:nowrap}
 #app .card .row:has(>.rw){flex-wrap:wrap;gap:8px}
 
-/* ===== Captcha window: only appears when Cloudflare needs a tap ===== */
-#cecap{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;background:transparent;opacity:0;pointer-events:none;transition:opacity .18s}
-#cecap.show{opacity:1;pointer-events:auto;background:rgba(4,8,22,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-#cecap .cecap-c{width:100%;max-width:340px;text-align:center;border-radius:22px;padding:22px 16px 18px;background:var(--card,#fff);color:var(--ink,#101a33);border:1px solid var(--line,#dbe3f7);box-shadow:0 24px 60px rgba(0,0,0,.45);transform:translateY(8px) scale(.98);transition:transform .18s}
-#cecap.show .cecap-c{transform:none}
-#cecap .cecap-t{font-weight:800;font-size:17px}
-#cecap .cecap-s{font-size:13px;opacity:.75;margin:4px 0 14px}
-#cecap .cecap-w{display:flex;justify-content:center;min-height:65px}
 
 /* ===== Mission editor: each condition = full-width select, then a roomy number box and a remove button ===== */
 #cem_rules .wrow{display:grid!important;grid-template-columns:minmax(0,1fr) 54px;gap:8px;align-items:center;margin-top:8px;padding:10px;border:1px solid var(--line,rgba(255,255,255,.14));border-radius:14px}
