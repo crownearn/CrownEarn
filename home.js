@@ -113,6 +113,12 @@ async function ceCaptcha(){
  if(CAP.tok)return take();
  if(CAP.err&&CAP.w!==null){CAP.err=false;try{window.turnstile.reset(CAP.w)}catch(e){}}
  else if(CAP.err&&CAP.w===null){CAP.err=false;CAP.loading=null;ceCapStart()}
- return new Promise((res,rej)=>{const x={res:t=>res(take()),rej,t:setTimeout(()=>{CAP.wait=CAP.wait.filter(y=>y!==x);rej(new Error(ceCapMsg()))},60000)};CAP.wait.push(x)})}
+ /* waiting for Cloudflare: show the seconds so the person knows what is slow, and open the check window after 6 s */
+ const t0=Date.now(),bEl=()=>{const o=document.getElementById('cebusy');return o&&o.classList.contains('on')?o.querySelector('b'):null},prev=(bEl()||{}).textContent;
+ const iv=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000),b=bEl();if(b&&s>=3)b.textContent=L('Security check… ','سکیورٹی چیک… ')+s+'s';if(s>=6)ceCapShow(true)},1000);
+ const done=()=>{clearInterval(iv);try{localStorage.setItem('ce_cap_ms',String(Date.now()-t0))}catch(e){}const b=bEl();if(b&&prev!=null)b.textContent=prev};
+ return new Promise((res,rej)=>{const x={res:t=>{done();res(take())},rej:e=>{done();rej(e)},t:setTimeout(()=>{CAP.wait=CAP.wait.filter(y=>y!==x);done();ceCapShow(false);try{if(CAP.w!==null)window.turnstile.reset(CAP.w)}catch(e){}rej(new Error(ceCapMsg()))},40000)};CAP.wait.push(x)})}
 onHook('authPre',ceCapStart);
+/* start the check as soon as the page opens (not only when the login button is pressed) when nobody is signed in */
+try{if(!Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))window.addEventListener('load',()=>setTimeout(ceCapStart,0))}catch(e){}
 function ceAuthErr(e){const m=(e&&e.message)||String(e||'');if(/captcha/i.test(m)){try{if(CAP.w!==null)window.turnstile.reset(CAP.w)}catch(x){}return L('Security check failed. ','سکیورٹی چیک ناکام ہو گیا۔ ')+m}return m}

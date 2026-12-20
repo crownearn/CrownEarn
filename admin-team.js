@@ -86,12 +86,12 @@ CE_TABHELP.settings+=' ٹیم: یہاں سے جی میل پر مینیجر یا 
 
 /* ===== Inbox hub: tiles with counts; each tile opens its own page ===== */
 var IBX='';
-const IBX_DEF=[['dep','📥','Deposits','Money users sent you'],['wd','📤','Withdrawals','Users asking to be paid'],['rev','🧩','Tasks to review','Tasks users want published'],['proof','🧾','Proofs','Proofs for your own tasks']];
+const IBX_DEF=[['dep','📥','Deposits','Money users sent you'],['wd','📤','Withdrawals','Users asking to be paid'],['rev','🧩','Tasks to review','Tasks users want published'],['proof','🧾','Proofs','Proofs for your own tasks'],['disp','⚖️','Rejected by owners','Check a task owner\'s rejection']];
 function ibx(k){IBX=k;draw();scrollTo(0,0)}
 function ibxView(html){
  try{
   const parts=html.split('<h2>'),head=parts[0],secs=parts.slice(1);
-  if(secs.length!==4)return html;
+  if(secs.length!==5)return html;
   const body=secs.map(x=>x.slice(x.indexOf('</h2>')+5)),cnt=secs.map(x=>{const m=/\((\d+)\)/.exec(x.slice(0,x.indexOf('</h2>')));return m?+m[1]:0});
   const i=IBX_DEF.findIndex(d=>d[0]===IBX);
   if(i>=0){const d=IBX_DEF[i];
