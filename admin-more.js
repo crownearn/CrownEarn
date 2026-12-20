@@ -240,8 +240,8 @@ async function rstCounts(){const c={};const q=async(t,f)=>{try{let r=sb.from(t).
 function rstCountsHtml(){const c=RSTC;if(!c)return 'Counting...';return `Users to be removed: <b>${c.profiles}</b> · Deposits: <b>${c.deposits}</b> · Withdrawals: <b>${c.withdrawals}</b> · Messages: <b>${c.messages}</b> · Proofs: <b>${c.submissions}</b>`}
 function resetV(){return `<div class="row"><h1 style="color:var(--bad)">Reset website</h1>${B('o','Back',"tab='inbox';draw();scrollTo(0,0)")}</div>
 <div class="card" style="border-color:var(--bad)"><b>Start the whole website again from zero</b>
-<div class="mute" style="margin-top:8px"><b>Deleted for good:</b> every user except your own admin account (their logins too), and all their points, deposits, withdrawals, proofs, chats, pictures, notifications, lucky draws, activity history and user-made tasks.</div>
-<div class="mute" style="margin-top:8px"><b>Kept:</b> all settings, design, logos, texts, payment accounts, announcements, your own tasks (their done-counts go back to 0) and your admin account (its points and credit go back to 0).</div>
+<div class="mute" style="margin-top:8px"><b>Deleted for good:</b> every user except your own admin account (their logins too), and all their points, deposits, withdrawals, proofs, chats, pictures, notifications, lucky draws, activity history, user-made tasks and every closed task of yours.</div>
+<div class="mute" style="margin-top:8px"><b>Kept:</b> all settings, design, logos, texts, payment accounts, announcements, your own live tasks (their done-counts go back to 0) and your admin account (its points and credit go back to 0).</div>
 <div class="mute" style="margin-top:10px" id="rstc">${rstCountsHtml()}</div>
 <div class="mute" style="margin-top:8px">You will be asked <b>3 times</b>. Each time the button unlocks after 5 seconds. The last step also needs the word RESET. <b>There is no undo.</b></div>
 <div style="margin-top:14px">${B('no','Reset the whole website','rstStart()')}</div></div>`}
