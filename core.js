@@ -45,10 +45,21 @@ const UNIT=()=>{try{return localStorage.getItem('ce_unit')==='pkr'?'pkr':'pts'}c
 function toggleUnit(){try{localStorage.setItem('ce_unit',UNIT()==='pkr'?'pts':'pkr')}catch(e){}try{window.SFX&&SFX.play('tap')}catch(e){}draw()}
 const balBig=()=>UNIT()==='pkr'?'<span class="bu">PKR </span><span id="cnt">0</span>':'<span id="cnt">0</span><span class="bu"> '+L('pts','پوائنٹس')+'</span>';
 const balNum=()=>UNIT()==='pkr'?rs(P.points):P.points;
+const balCls=()=>{const n=String(balNum()).length;return n>=7?'xl':n>=5?'lg':''};
 const balSub=()=>UNIT()==='pkr'?'= <b>'+P.points+'</b> '+L('points','پوائنٹس'):'≈ <b>PKR '+rs(P.points)+'</b>';
 const balBtn=()=>`<button class="unit" onclick="toggleUnit()" aria-label="${L('Switch between points and PKR','پوائنٹس اور PKR بدلیں')}">⇄ ${UNIT()==='pkr'?L('Show in points','پوائنٹس میں دیکھیں'):L('Show in PKR','PKR میں دیکھیں')}</button>`;
 const ICON={'App install':'📲','Sign up':'📝','Survey':'📋','Other':'⭐'};
-const KIND={daily_bonus:'Daily bonus',task_reward:'Task reward',deposit:'Deposit',withdraw_request:'Withdrawal',withdraw_refund:'Withdrawal refund',task_created:'Task created',task_refund:'Task refund',referral:'Friend commission',referral_bonus:'Friend bonus'};
+const KIND={daily_bonus:'Daily bonus',task_reward:'Task reward',deposit:'Deposit',withdraw_request:'Withdrawal',withdraw_refund:'Withdrawal refund',task_created:'Task created',task_refund:'Task refund',referral:'Friend commission',referral_bonus:'Friend bonus',draw_entry:'Lucky draw entry',draw_win:'Lucky draw prize',draw_refund:'Lucky draw refund',admin_adjust:'Admin adjustment',mission:'Mission reward',offer_reversal:'Offer reversed'};
+/* A draw title is saved as "Title | picture path". People must only ever see the title. */
+const cleanTitle=s=>String(s==null?'':s).split('|')[0].trim();
+const netName=n=>{n=String(n||'').trim();return n.length<=4?n.toUpperCase():n.charAt(0).toUpperCase()+n.slice(1)};
+const cleanNote=x=>{
+  if(/^draw_/.test(x.kind||''))return cleanTitle(x.note);
+  const m=/^(Offerwall|Offer reversed|Friend offer[a-z ]*)(?::\s*(.+))?$/.exec(x.note||'');
+  if(m&&m[2])return x.kind==='offer_reversal'?netName(m[2]):'Offerwall · '+netName(m[2]);
+  return x.note||''};
+/* PKR value of some points: keeps cents when the amount is small, so 5 points never shows as "PKR 0" */
+const pkrOf=p=>{const v=Math.abs(p)*rate();return v>=100?String(Math.round(v)):String(+v.toFixed(2))};
 const mascotSvg=s=>`<img src="logo-mark.svg?v=17" width="${s}" height="${s}" class="mas" alt="" style="object-fit:contain">`;
 const mascot=(s,k)=>{const u=window.CE&&CE.logo?CE.logo(k||'main'):'';return u?`<img src="${esc(u)}" width="${s}" height="${s}" class="mas" alt="" style="object-fit:contain;border-radius:22%">`:mascotSvg(s)};
 function toast(m){
@@ -271,7 +282,7 @@ function homeView(){const today=new Date(Date.now()+18e6).toISOString().slice(0,
  const left=Math.max(0,MINW()-P.points),pct=Math.min(100,P.points/MINW()*100),av=avail();
  const days=[...Array(7)].map((_,i)=>`<b class="${i<filled?'d':(i===filled&&!cl?'t':'')}">${i<filled?'✔':(i===6?'🎁':i+1)}</b>`).join('');
  return `<div class="top"><div><div class="brand" aria-label="CrownEarn"><i class="lg"><img src="logo-mark.svg?v=17" alt="" width="40" height="43"></i><span class="bn">CrownEarn</span></div><div class="hd">Hello, ${esc(P.name)} 👋</div><div class="mute">How much will you earn today?</div></div><span class="chip">🪙 ${P.points}</span></div>
-<div class="hero"><div class="hr"><div><small>Your earnings</small><div class="big">${balBig()}</div><div class="bsub">${balSub()}</div>${balBtn()}</div>${mascot(92)}</div><div class="pb"><i style="width:${pct}%"></i></div><div class="bub">${left>0?`CrownEarn says: Great job! Only ${left} points left to withdraw 💪`:'CrownEarn says: Wow! You can withdraw now 🎉'}</div></div>
+<div class="hero"><div class="hr"><div><small>Your earnings</small><div class="big ${balCls()}">${balBig()}</div><div class="bsub">${balSub()}</div>${balBtn()}</div>${mascot(92)}</div><div class="pb"><i style="width:${pct}%"></i></div><div class="bub">${left>0?`CrownEarn says: Great job! Only ${left} points left to withdraw 💪`:'CrownEarn says: Wow! You can withdraw now 🎉'}</div></div>
 <div class="card"><div class="row"><b>Daily bonus 🎁</b><span class="tag">${alive?P.streak:0}-day streak 🔥</span></div><div class="days">${days}</div><button class="${cl?'o':'g'} w" ${cl?'disabled':''} onclick="claim()">${cl?'Come back tomorrow':'Claim daily bonus +'+bonus}</button></div>
 <div class="qa"><button onclick="go('wallet')"><span class="ib"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>Withdraw</button><button onclick="go('refer')"><span class="ib"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14c2 .8 3 2.8 3 6"/></svg></span>Referral</button><button onclick="window.LuckyDraw&&LuckyDraw.open()"><span class="ib"><svg viewBox="0 0 24 24"><path d="M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9c-3 0-4-4-1-4 2 0 1 4 1 4zm0 0c3 0 4-4 1-4-2 0-1 4-1 4z"/></svg></span>Lucky Draw</button></div>
 <div class="sec">Tasks for you</div>${av.slice(0,2).map(taskCard).join('')||emptyCard('📭','No tasks right now. Check back soon!')}${av.length?'<button class="o w" style="margin-top:12px" onclick="go(\'tasks\')">See all tasks</button>':''}`}

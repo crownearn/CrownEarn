@@ -29,7 +29,7 @@ function uiConfirm(title,msg,okTxt,danger){
 
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
 let sb,tab='inbox',D={dep:[],wd:[],tasks:[],subs:[],users:[],st:[],name:{},task:{}};
-const NUM={pkr_per_point:'PKR per point (0.01 means PKR 10 per 1000 pts)',fee_percent:'Platform fee % on user tasks',min_withdraw_points:'Minimum withdrawal (points)',min_deposit:'Minimum deposit (PKR)',daily_bonus:'Daily bonus (points)',referral_percent:'Referral commission %',referral_first_bonus:'Referral bonus (points)',referral_min_tasks:'Tasks a friend must finish before the bonus',min_task_price:'Minimum reward per task for user-made tasks (PKR)',min_task_slots:'Minimum people per user-made task',wd_max_per_day:'Most withdrawals one user can request per day (0 = no limit)',wd_max_pkr_day:'Most money one user can withdraw per day, PKR (0 = no limit)'};
+const NUM={pkr_per_point:'PKR per point (0.01 means PKR 10 per 1000 pts)',usd_to_pkr:'US dollar in PKR (for the profit report, and offers paid in dollars)',offer_user_share:'Users\' share of offer earnings when a network pays in dollars (0.5 = 50%)',fee_percent:'Platform fee % on user tasks',min_withdraw_points:'Minimum withdrawal (points)',min_deposit:'Minimum deposit (PKR)',daily_bonus:'Daily bonus (points)',referral_percent:'Referral commission %',referral_first_bonus:'Referral bonus (points)',referral_min_tasks:'Tasks a friend must finish before the bonus',min_task_price:'Minimum reward per task for user-made tasks (PKR)',min_task_slots:'Minimum people per user-made task',wd_max_per_day:'Most withdrawals one user can request per day (0 = no limit)',wd_max_pkr_day:'Most money one user can withdraw per day, PKR (0 = no limit)'};
 const nm=id=>esc(D.name[id]||'User');
 const B=(c,t,fn)=>`<button class="${c}" onclick="${fn}">${t}</button>`;
 const empty='<div class="mute">Nothing pending</div>';
@@ -100,3 +100,8 @@ async function ceMfaGate(){
     $('app').innerHTML='<div class="card mute">Loading…</div>';res(true)};
    $('mfa_gb').onclick=go;$('mfa_g').addEventListener('keydown',e=>{if(e.key==='Enter')go()});$('mfa_g').focus()})
  }catch(e){return true}}
+
+/* Friendly names for ledger kinds, and draw titles without the picture path (admin side). */
+const KINDA={daily_bonus:'Daily bonus',task_reward:'Task reward',deposit:'Deposit',withdraw_request:'Withdrawal',withdraw_refund:'Withdrawal refund',task_created:'Task created',task_refund:'Task refund',referral:'Friend commission',referral_bonus:'Friend bonus',draw_entry:'Lucky draw entry',draw_win:'Lucky draw prize',draw_refund:'Lucky draw refund',admin_adjust:'Admin adjustment',mission:'Mission reward',offer_reversal:'Offer reversed'};
+const kindA=l=>KINDA[l.kind]||String(l.kind||'').replace(/_/g,' ');
+const noteA=l=>/^draw_/.test(l.kind||'')?String(l.note||'').split('|')[0].trim():(l.note||'');
