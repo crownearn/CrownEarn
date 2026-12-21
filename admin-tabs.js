@@ -81,14 +81,23 @@ async function pmSave(){const keep=PM.filter(m=>m.n&&m.a.trim()).map(m=>({n:m.n.
 let GV=null;
 function gvInit(){if(GV)return;try{const r=JSON.parse(sv('guide_videos').text_value||'[]');GV=Array.isArray(r)?r.map(x=>({t:String(x.t||''),u:String(x.u||'')})):[]}catch(e){GV=[]}}
 function gvCards(){gvInit();
- const rows=GV.map((v,i)=>`<div class="card" style="margin:8px 0"><div class="row"><b>Video ${i+1}</b>${B('o','Remove',`gvDel(${i})`)}</div><label>Title (shown to users)</label><input value="${esc(v.t)}" maxlength="80" oninput="GV[${i}].t=this.value" placeholder="How to earn your first points"><label>Video link</label><input value="${esc(v.u)}" maxlength="300" inputmode="url" oninput="GV[${i}].u=this.value" placeholder="https://youtu.be/... or a link ending in .mp4"></div>`).join('');
- return `<div class="card"><b>Guide videos</b><div class="mute" style="margin:4px 0 8px">Paste a YouTube or Vimeo link, or a direct .mp4 link (https only). Users see a Guide videos button on the home screen only while at least one video is saved here. Remove all videos and the button disappears.</div>${rows||'<div class="mute">No video yet, so users see no Guide videos button.</div>'}
- <div class="row" style="gap:8px;margin-top:10px">${B('o','+ Add a video','gvAdd()')}${B('ok','Save videos','gvSave()')}</div></div>`}
+ const rows=GV.map((v,i)=>`<div class="card" style="margin:8px 0"><div class="row"><b>Video ${i+1}</b>${B('o','Remove',`gvDel(${i})`)}</div><label>Title (shown to users)</label><input value="${esc(v.t)}" maxlength="80" oninput="GV[${i}].t=this.value" placeholder="How to earn your first points"><label>Video link</label><input value="${esc(v.u)}" maxlength="300" inputmode="url" oninput="GV[${i}].u=this.value" placeholder="YouTube / TikTok link, or upload below"></div>`).join('');
+ return `<div class="card"><b>Guide videos</b><div class="mute" style="margin:4px 0 8px">You can paste a YouTube or TikTok link, or upload a video file from your phone (mp4 or webm, up to 50 MB each). Users see a Guide videos button on the home screen only while at least one video is saved here. Remove all videos and the button disappears.</div>${rows||'<div class="mute">No video yet, so users see no Guide videos button.</div>'}
+ <div class="row" style="gap:8px;margin-top:10px">${B('o','+ Add a link','gvAdd()')}<button class="o" onclick="document.getElementById('gvfile').click()">⬆ Upload a video</button>${B('ok','Save videos','gvSave()')}</div><input id="gvfile" type="file" accept="video/mp4,video/webm,video/quicktime" hidden onchange="gvUpload(this)"><div class="mute" id="gvst" style="margin-top:8px"></div></div>`}
 function gvAdd(){gvInit();if(GV.length>=20){toast('Up to 20 videos');return}GV.push({t:'',u:''});draw()}
-function gvDel(i){GV.splice(i,1);draw()}
-async function gvSave(){const ok=GV.filter(v=>/^https:\/\/\S+$/i.test(v.u.trim())).map(v=>({t:v.t.trim().slice(0,80),u:v.u.trim().slice(0,300)})),skip=GV.length-ok.length;
+async function gvUpload(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const st=document.getElementById('gvst');
+ if(!/^video\/(mp4|webm|quicktime)$/.test(f.type)){toast('Please choose an mp4 or webm video');return}
+ if(f.size>52428800){toast('This video is '+Math.round(f.size/1048576)+' MB. The limit is 50 MB. Make it shorter or lower the quality');return}
+ if(GV.length>=20){toast('Up to 20 videos');return}
+ if(st)st.textContent='Uploading '+f.name+' ('+(f.size/1048576).toFixed(1)+' MB)… keep this page open';
+ try{const{data:{session}}=await sb.auth.getSession(),ext=f.type==='video/webm'?'webm':f.type==='video/quicktime'?'mov':'mp4',path=session.user.id+'/'+Date.now()+'.'+ext,up=await sb.storage.from('guide-videos').upload(path,f,{contentType:f.type,cacheControl:'31536000'});
+  if(up.error){if(st)st.textContent='';toast(up.error.message);return}
+  const url=sb.storage.from('guide-videos').getPublicUrl(path).data.publicUrl;GV.push({t:f.name.replace(/\.[^.]+$/,'').slice(0,80),u:url});await gvSave(true);if(st)st.textContent=''}
+ catch(e){if(st)st.textContent='';toast('Upload failed: '+(e.message||e))}}
+function gvDel(i){const u=(GV[i]||{}).u||'',m=u.match(/\/storage\/v1\/object\/public\/guide-videos\/(.+)$/);if(m)(window.GVD=window.GVD||[]).push(decodeURIComponent(m[1]));GV.splice(i,1);draw()}
+async function gvSave(quiet){const ok=GV.filter(v=>/^https:\/\/\S+$/i.test(v.u.trim())).map(v=>({t:v.t.trim().slice(0,80),u:v.u.trim().slice(0,300)})),skip=GV.length-ok.length;
  const{error}=await sb.rpc('set_text_setting',{p_key:'guide_videos',p_text:JSON.stringify(ok)});if(error){toast(error.message);return}
- GV=ok;toast(skip?'Saved. '+skip+' without a valid https link were left out':ok.length?'Saved. Users now see the Guide videos button':'Saved. The Guide videos button is hidden');await load()}
+ if(window.GVD&&window.GVD.length){try{await sb.storage.from('guide-videos').remove(window.GVD)}catch(e){}window.GVD=[]}GV=ok;if(quiet){toast('Video uploaded and saved. Users can watch it now');await load();return}toast(skip?'Saved. '+skip+' without a valid https link were left out':ok.length?'Saved. Users now see the Guide videos button':'Saved. The Guide videos button is hidden');await load()}
 window.ANN={mode:'now',mins:0};
 const ANN_PRE=[['now','Now',0],['m5','+5 min',5],['m10','+10 min',10],['m30','+30 min',30],['h1','+1 hour',60],['custom','Pick date & time',-1]];
 function annWhen(){if(ANN.mode==='now')return null;if(ANN.mode==='custom'){const v=($('ann_dt')||{}).value;return v?new Date(v):undefined}return new Date(Date.now()+ANN.mins*60000)}
