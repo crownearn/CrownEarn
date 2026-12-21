@@ -59,8 +59,24 @@ async function blk(u,b){
 async function rejW(id){const r=prompt('Reason for rejecting this proof (the user will see it):');if(r===null)return;await rpc('review_submission',{p_id:id,p_ok:false,p_reason:r.trim()||null},'Rejected')}
 
 const _inbox=inbox;inbox=function(){return statsHtml()+ibxView(_inbox())};
-function payCards(){return [['jazz','JazzCash'],['easy','Easypaisa']].map(([k,t])=>`<div class="card"><b>${t} account (shown to users when they deposit)</b><label>Number</label><input id="s_${k}n" inputmode="numeric" maxlength="11" value="${esc(sv('pay_'+k+'_number').text_value||'')}" placeholder="03XXXXXXXXX"><label>Account name</label><input id="s_${k}m" maxlength="60" value="${esc(sv('pay_'+k+'_name').text_value||'')}" placeholder="Name on your ${t} account"><div style="margin-top:8px">${B('ok','Save',`savePay2('${k}')`)}</div></div>`).join('')}
-async function savePay2(k){const n=$('s_'+k+'n').value.trim(),m=$('s_'+k+'m').value.trim();for(const[key,val]of[['pay_'+k+'_number',n],['pay_'+k+'_name',m]]){const{error}=await sb.rpc('set_text_setting',{p_key:key,p_text:val});if(error){toast(error.message);return}}toast('Saved');await load()}
+/* Deposit methods the owner can show to users: JazzCash, Easypaisa, wallets and every Pakistani bank. */
+const PKB=['JazzCash','Easypaisa','NayaPay','SadaPay','UPaisa','Zindigi (JS Bank)','HBL Konnect','Raast ID',
+ 'Allied Bank (ABL)','Askari Bank','Bank Alfalah','Bank Al Habib','Bank Islami','Bank of Khyber','Bank of Punjab','Citibank Pakistan','Dubai Islamic Bank','Faysal Bank','First Women Bank','Habib Bank (HBL)','Habib Metropolitan Bank','JS Bank','Khushhali Microfinance Bank','MCB Bank','MCB Islamic Bank','Meezan Bank','National Bank of Pakistan (NBP)','Samba Bank','Silkbank','Sindh Bank','SME Bank','Soneri Bank','Standard Chartered Pakistan','Summit Bank','United Bank (UBL)','Zarai Taraqiati Bank (ZTBL)','Al Baraka Bank','Mobilink Microfinance Bank','Telenor Microfinance Bank','U Microfinance Bank','FINCA Microfinance Bank','Advans Pakistan Microfinance Bank'];
+let PM=null;
+function pmInit(){if(PM)return;let raw=null;try{raw=JSON.parse(sv('pay_methods').text_value||'null')}catch(e){}
+ if(Array.isArray(raw))PM=raw.map(x=>({n:String(x.n||''),a:String(x.a||''),h:String(x.h||'')}));
+ else{PM=[];[['JazzCash','jazz'],['Easypaisa','easy']].forEach(([n,k])=>{const a=sv('pay_'+k+'_number').text_value||'';if(a)PM.push({n,a,h:sv('pay_'+k+'_name').text_value||''})})}}
+function payCards(){pmInit();const have=new Set(PM.map(m=>m.n));
+ const rows=PM.map((m,i)=>`<div class="card" style="margin:8px 0"><div class="row"><b>${esc(m.n)}</b>${B('o','Remove',`pmDel(${i})`)}</div><label>Account number or IBAN</label><input value="${esc(m.a)}" maxlength="40" oninput="PM[${i}].a=this.value" placeholder="03XXXXXXXXX / PK00XXXX..."><label>Account name</label><input value="${esc(m.h)}" maxlength="60" oninput="PM[${i}].h=this.value" placeholder="Name on the account"></div>`).join('');
+ return `<div class="card"><b>Deposit methods (shown to users when they deposit)</b><div class="mute" style="margin:4px 0 8px">Add only the ones you want. A method with an empty account number is not shown to users.</div>${rows||'<div class="mute">No method added yet. Users cannot deposit until you add one.</div>'}
+ <label>Add a method</label><div class="row" style="gap:8px"><select id="pmsel" style="flex:1;min-width:0">${PKB.filter(n=>!have.has(n)).map(n=>`<option>${esc(n)}</option>`).join('')}<option value="__other">Other (type the name)…</option></select>${B('o','Add','pmAdd()')}</div>
+ <div style="margin-top:12px">${B('ok','Save deposit methods','pmSave()')}</div></div>`}
+function pmAdd(){let n=$('pmsel').value;if(n==='__other'){n=(prompt('Name of the bank or wallet')||'').trim().slice(0,40);if(!n)return}
+ if(PM.some(m=>m.n===n)){toast('Already added');return}PM.push({n,a:'',h:''});draw()}
+function pmDel(i){PM.splice(i,1);draw()}
+async function pmSave(){const keep=PM.filter(m=>m.n&&m.a.trim()).map(m=>({n:m.n.slice(0,40),a:m.a.trim().slice(0,40),h:m.h.trim().slice(0,60)})),skipped=PM.length-keep.length;
+ const{error}=await sb.rpc('set_text_setting',{p_key:'pay_methods',p_text:JSON.stringify(keep)});if(error){toast(error.message);return}
+ PM=keep;toast(skipped?'Saved. '+skipped+' method(s) without a number were left out':'Saved');await load()}
 window.ANN={mode:'now',mins:0};
 const ANN_PRE=[['now','Now',0],['m5','+5 min',5],['m10','+10 min',10],['m30','+30 min',30],['h1','+1 hour',60],['custom','Pick date & time',-1]];
 function annWhen(){if(ANN.mode==='now')return null;if(ANN.mode==='custom'){const v=($('ann_dt')||{}).value;return v?new Date(v):undefined}return new Date(Date.now()+ANN.mins*60000)}
@@ -229,7 +245,7 @@ function settingsV(){return `<h1>Settings</h1>`
  +grp('tasks','📋','c1','Tasks','Fee taken from tasks that users create',['fee_percent','min_task_price','min_task_slots'].map(numC).join(''))
  +grp('referral','🤝','c2','Referral','Commission and first-task bonus for inviting friends',['referral_percent','referral_first_bonus'].map(numC).join(''))
  +grp('bonus','🎁','c3','Daily bonus','Points users get for the daily claim',numC('daily_bonus'))
- +grp('pay','💳','c0','Payment accounts','Numbers shown to users when they deposit',payCards())
+ +grp('pay','💳','c0','Deposit methods','JazzCash, Easypaisa and any bank you choose',payCards())
  +grp('news','📢','c1','Announcement &amp; support','Home announcement and support hours',announceCard()+`<div class="card"><label style="margin-top:0">Support hours shown to users</label><input id="s_sh" value="${esc(sv('support_hours').text_value||'')}" placeholder="Daily 6 PM to 10 PM"><div style="margin-top:8px">${B('ok','Save','saveSH()')}</div></div>`)
 }
 const _d3=draw;

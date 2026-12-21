@@ -114,36 +114,31 @@ label{display:block;font-weight:700;margin:12px 0 4px}
 nav button{font-size:13px}
 a.bt{display:inline-block;text-decoration:none;font-weight:700;border-radius:14px;padding:6px 14px;background:var(--soft);color:var(--pri);font-size:14px}
 .sh{max-height:90vh;overflow:auto}
-.ld0{min-height:72vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
-.ld0r{position:relative;width:84px;height:84px;margin-bottom:4px}
-.ld0r i{position:absolute;inset:0;border-radius:50%;border:4px solid transparent;animation:ld0r 1.15s linear infinite}
-.ld0r i:nth-child(1){border-top-color:#ffd54a;border-right-color:rgba(255,213,74,.35);filter:drop-shadow(0 0 8px rgba(255,213,74,.6))}
-.ld0r i:nth-child(2){inset:12px;border-bottom-color:#5b8dff;border-left-color:rgba(91,141,255,.35);animation-duration:1.7s;animation-direction:reverse;filter:drop-shadow(0 0 8px rgba(91,141,255,.6))}
-.ld0r i:nth-child(3){inset:26px;border-top-color:#8a5cff;border-right-color:rgba(138,92,255,.35);animation-duration:.95s}
-@keyframes ld0r{to{transform:rotate(360deg)}}
-.ld0t{font:800 34px/1.1 'Sora',system-ui,sans-serif;letter-spacing:.5px;background:linear-gradient(90deg,#c98a00,#ffe27a,#c98a00,#ffe27a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ld0t 2.6s linear infinite}
-@keyframes ld0t{to{background-position:-200% 0}}
-.ld0b{width:190px;height:9px;border-radius:99px;background:rgba(106,76,245,.18);overflow:hidden}
-.ld0b i{display:block;width:45%;height:100%;border-radius:99px;background:linear-gradient(90deg,#6a4cf5,#ffc83d);animation:ld0b 1.3s ease-in-out infinite}
-.ld0s{font-size:14px;color:var(--mute,#8b93b8);animation:ld0p 1.6s ease-in-out infinite}@keyframes ld0p{50%{opacity:.45}}
-@keyframes ld0f{50%{transform:translateY(-8px)}}@keyframes ld0s{60%,100%{transform:translateX(120%)}}@keyframes ld0b{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
-@media(prefers-reduced-motion:reduce){.ld0r i,.ld0t,.ld0s,.ld0b i{animation:none}}
 </style>
 <style id="ce-splash-css">
-#ce-splash{position:fixed;inset:0;z-index:99999;background:#050a1a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s;animation:cesAuto .01s 7s forwards}
+#ce-splash{position:fixed;inset:0;z-index:99999;background:var(--bg,#050a1a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s;animation:cesAuto .01s 7s forwards}
 #ce-splash.out{opacity:0;visibility:hidden;pointer-events:none}
 #ce-splash svg{width:118px;height:auto;display:block;filter:drop-shadow(0 12px 30px rgba(243,201,105,.5));animation:cesBob 2.4s ease-in-out infinite}
-#ce-splash .t{font:800 30px/1.1 Sora,system-ui,sans-serif;letter-spacing:.6px;background:linear-gradient(90deg,#c98a00,#ffe27a,#c98a00,#ffe27a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cesSh 2.6s linear infinite}
-#ce-splash .b{width:168px;height:6px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
-#ce-splash .b i{display:block;width:42%;height:100%;border-radius:99px;background:linear-gradient(90deg,#f3c969,#fff0bd);animation:cesBar 1.2s ease-in-out infinite}
+#ce-splash .t{font:800 30px/1.1 Sora,system-ui,sans-serif;letter-spacing:.6px;background:linear-gradient(90deg,#a86a00,#e0a000,#a86a00,#e0a000);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cesSh 2.6s linear infinite}
+#ce-splash .b{width:168px;height:6px;border-radius:99px;background:var(--line,rgba(255,255,255,.14));overflow:hidden}
+#ce-splash .b i{display:block;width:42%;height:100%;border-radius:99px;background:var(--grad,linear-gradient(90deg,#f3c969,#fff0bd));animation:cesBar 1.2s ease-in-out infinite}
 @keyframes cesBob{50%{transform:translateY(-6px) scale(1.03)}}
 @keyframes cesSh{to{background-position:-200% 0}}
 @keyframes cesBar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 @keyframes cesAuto{to{opacity:0;visibility:hidden;pointer-events:none}}
 @media(prefers-reduced-motion:reduce){#ce-splash svg,#ce-splash .t,#ce-splash .b i{animation:none}}
+html.ce-wait #ce-splash{opacity:0;transition:none}html.ce-wait,html.ce-wait body{background:#f2f3f7}@media(prefers-color-scheme:dark){html.ce-wait,html.ce-wait body{background:#0e1224}}
 </style>
 <noscript><style>#ce-splash{display:none}</style></noscript>
-<link rel="stylesheet" href="theme.css?v=50">
+<script src="themes.js?v=95"></script>
+<script>/* the chosen theme is applied before anything is painted */
+(function(){var d=document.documentElement,c={},U='https://moumogjmoawzxgdpilyl.supabase.co',K='sb_publishable_qkWWMMgwtQV9SqvY3FcBKw_MsaNjdTt';try{c=JSON.parse(localStorage.getItem('ce_ui')||'{}')||{}}catch(e){}
+function put(css,tc){var s=document.getElementById('ce-ui');if(!s){s=document.createElement('style');s.id='ce-ui';document.head.appendChild(s)}s.textContent=css;if(tc){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',tc)}}
+function apply(th){if(window.CE_THEME_CSS)put(CE_THEME_CSS(th),window.CE_THEME_TC?CE_THEME_TC(th):'')}
+var known=!!c.css;if(known)put(c.css,c.tc);else{d.classList.add('ce-wait')}
+var fin=function(){d.classList.remove('ce-wait')};if(!known)setTimeout(fin,1100);
+try{fetch(U+'/rest/v1/settings?select=text_value&key=eq.ui_config',{headers:{apikey:K}}).then(function(r){return r.json()}).then(function(j){var u={};try{u=JSON.parse((j[0]||{}).text_value||'{}')||{}}catch(e){}var th=u.th||'aurora';if(!known||th!==((c.u||{}).th||'aurora'))apply(th)}).catch(function(){}).then(fin)}catch(e){fin()}})();</script>
+<link rel="stylesheet" href="theme.css?v=51">
 </head>
 <body>
 <div id="ce-splash" role="status" aria-live="polite" aria-label="Loading CrownEarn"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="80 88 352 376"><defs>
@@ -168,14 +163,12 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
 </script>
 <main id="app"><div class="ld0" role="status" aria-live="polite"><div class="ld0r"><i></i><i></i><i></i></div><div class="ld0t">CrownEarn</div><div class="ld0b"><i></i></div><div class="ld0s">Loading…</div></div></main>
 <noscript><div class="card"><h1>CrownEarn</h1><p>CrownEarn is a task-based rewards platform. Complete tasks, earn points and withdraw to JazzCash or Easypaisa in PKR. Please turn on JavaScript to use the app.</p></div></noscript>
-<script>try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}');if(c.tc){var tm=document.querySelector('meta[name=theme-color]');if(tm)tm.setAttribute('content',c.tc);var sp=document.getElementById('ce-splash');if(sp)sp.style.background=c.tc}if(c.css){var st=document.createElement('style');st.id='ce-ui';st.textContent=c.css;document.head.appendChild(st)}
-if(c.l&&c.l.loading){var m=document.querySelector('.ld0');if(m){var im=new Image();im.src=c.l.loading;im.width=im.height=96;im.alt='';im.style.cssText='object-fit:contain;border-radius:22%';m.insertBefore(im,m.firstChild)}}}catch(e){}</script>
+<script>try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}');if(c.l&&c.l.loading){var m=document.querySelector('.ld0');if(m){var im=new Image();im.src=c.l.loading;im.width=im.height=96;im.alt='';im.style.cssText='object-fit:contain;border-radius:22%';m.insertBefore(im,m.firstChild)}}}catch(e){}</script>
 <div id="sheet"></div>
 <nav id="nav"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>window.supabase||document.write('<script src="https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
-<script src="themes.js?v=95"></script>
 <script src="chat.js?v=95"></script>
 <script src="sfx.js?v=95"></script>
 <script src="core.js?v=102"></script>
@@ -183,7 +176,7 @@ if(c.l&&c.l.loading){var m=document.querySelector('.ld0');if(m){var im=new Image
 <script src="home.js?v=97"></script>
 <script src="lang.js?v=95"></script>
 <script src="notify.js?v=95"></script>
-<script src="branding.js?v=99"></script>
+<script src="branding.js?v=100"></script>
 <script src="alerts-ui.js?v=95"></script>
 <script src="terms-default.js?v=95"></script>
 <script src="ui-patch.js?v=96"></script>

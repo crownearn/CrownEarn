@@ -410,3 +410,25 @@ button.unit:active{transform:scale(.96)}
 .hero .hr>div:first-child,.wc>div{min-width:0}
 #cnt{white-space:nowrap}
 .big.lg .bu,.big.xl .bu{display:block;font-size:15px;line-height:1.2;margin-top:2px}
+
+/* deposit methods list */
+.ms.dm{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:240px;overflow:auto;padding:2px}
+.ms.dm button{justify-content:flex-start;padding:9px 10px;min-width:0;text-align:start}
+.ms.dm button span:not(.plm){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.plm{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;color:#fff;font:800 11px/1 system-ui,sans-serif;flex:none;letter-spacing:.3px}
+
+/* opening / loading screens: they use the chosen theme's colours */
+.ld0{min-height:72vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.ld0r{position:relative;width:84px;height:84px;margin-bottom:4px}
+.ld0r i{position:absolute;inset:0;border-radius:50%;border:4px solid transparent;animation:ld0r 1.15s linear infinite}
+.ld0r i:nth-child(1){border-top-color:var(--gold,#ffd54a);border-right-color:color-mix(in srgb,var(--gold,#ffd54a) 35%,transparent)}
+.ld0r i:nth-child(2){inset:12px;border-bottom-color:var(--pri,#5b8dff);border-left-color:color-mix(in srgb,var(--pri,#5b8dff) 35%,transparent);animation-duration:1.7s;animation-direction:reverse}
+.ld0r i:nth-child(3){inset:26px;border-top-color:var(--cy,#8a5cff);border-right-color:color-mix(in srgb,var(--cy,#8a5cff) 35%,transparent);animation-duration:.95s}
+@keyframes ld0r{to{transform:rotate(360deg)}}
+.ld0t{font:800 34px/1.1 'Sora',system-ui,sans-serif;letter-spacing:.5px;background:linear-gradient(90deg,#a86a00,#e0a000,#a86a00,#e0a000);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ld0t 2.6s linear infinite}
+@keyframes ld0t{to{background-position:-200% 0}}
+.ld0b{width:190px;height:9px;border-radius:99px;background:var(--line,rgba(106,76,245,.18));overflow:hidden}
+.ld0b i{display:block;width:45%;height:100%;border-radius:99px;background:var(--grad,linear-gradient(90deg,#6a4cf5,#ffc83d));animation:ld0b 1.3s ease-in-out infinite}
+.ld0s{font-size:14px;color:var(--mute,#8b93b8);animation:ld0p 1.6s ease-in-out infinite}@keyframes ld0p{50%{opacity:.45}}
+@keyframes ld0f{50%{transform:translateY(-8px)}}@keyframes ld0s{60%,100%{transform:translateX(120%)}}@keyframes ld0b{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){.ld0r i,.ld0t,.ld0s,.ld0b i{animation:none}}

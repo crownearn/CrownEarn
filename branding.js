@@ -3,9 +3,22 @@
 const acctMem=()=>{try{return JSON.parse(localStorage.getItem('acct')||'{}')}catch(e){return{}}};
 const acctSave=o=>{try{localStorage.setItem('acct',JSON.stringify({...acctMem(),...o}))}catch(e){}};
 let ACC={};
-function showAcct(){const k=M==='Easypaisa'?'easy':'jazz',num=ACC['pay_'+k+'_number'],nm=ACC['pay_'+k+'_name'],e=$('acct');if(e)e.innerHTML=num?`Send money to this account:<br>Number: <b dir="ltr">${esc(num)}</b><br>Account name: <b>${esc(nm||'-')}</b>`:'Not set yet. Please contact Customer Service.'}
-async function openD2(){M='JazzCash';ACC={};try{const{data}=await sb.from('settings').select('key,text_value').in('key',['pay_jazz_number','pay_jazz_name','pay_easy_number','pay_easy_name']);(data||[]).forEach(r=>{ACC[r.key]=r.text_value||''})}catch(e){}
- sheet('Make a deposit','Send the money, enter the transaction ID, and your credit is added after review.',MSF('showAcct()')+`<div class="sum" id="acct"></div><label>Amount (PKR)</label><input id="da" inputmode="numeric" placeholder="500"><label>Transaction ID</label><input id="dt" placeholder="1234567890">`,'Send request','reqD()');showAcct()}
+/* Deposit methods: JazzCash, Easypaisa and any bank the owner added. A method without an account number is never shown. */
+let DM=[];
+const dmCol=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return 'hsl('+h+',55%,42%)'};
+const dmIni=n=>{const w=n.replace(/[^A-Za-z0-9 ]/g,' ').trim().split(/\s+/).filter(Boolean);return ((w[0]||'?')[0]+(w[1]?w[1][0]:(w[0]||'').slice(1,2))).toUpperCase()};
+const dmIcon=n=>PL[n]||`<span class="plm" style="background:${dmCol(n)}">${esc(dmIni(n))}</span>`;
+function dmBtns(){return DM.map((m,i)=>`<button class="${i?'':'on'}" onclick="pick(this,()=>{M=DM[${i}].n;showAcct()})">${dmIcon(m.n)}<span>${esc(m.n)}</span></button>`).join('')}
+function showAcct(){const m=DM.find(x=>x.n===M),e=$('acct');if(!e)return;e.innerHTML=m?`${L('Send money to this account','اس اکاؤنٹ میں رقم بھیجیں')}:<br><b>${esc(m.n)}</b><br>${L('Account','اکاؤنٹ')}: <b dir="ltr" id="dmnum">${esc(m.a)}</b> <button class="o" style="padding:3px 12px;font-size:12px;margin-inline-start:6px" onclick="dmCopy()">${L('Copy','کاپی')}</button>${m.h?`<br>${L('Account name','اکاؤنٹ کا نام')}: <b>${esc(m.h)}</b>`:''}`:''}
+function dmCopy(){const t=($('dmnum')||{}).textContent||'';try{navigator.clipboard.writeText(t).then(()=>toast(L('Copied','کاپی ہو گیا')),()=>prompt(L('Copy:','کاپی کریں:'),t))}catch(e){prompt(L('Copy:','کاپی کریں:'),t)}}
+async function openD2(){DM=[];let raw=null,S={};
+ try{const{data}=await sb.from('settings').select('key,text_value').in('key',['pay_methods','pay_jazz_number','pay_jazz_name','pay_easy_number','pay_easy_name']);(data||[]).forEach(r=>{S[r.key]=r.text_value||''})}catch(e){}
+ try{raw=S.pay_methods?JSON.parse(S.pay_methods):null}catch(e){raw=null}
+ if(Array.isArray(raw))DM=raw.filter(x=>x&&x.n&&String(x.a||'').trim()).map(x=>({n:String(x.n),a:String(x.a).trim(),h:String(x.h||'').trim()}));
+ else{[['JazzCash','jazz'],['Easypaisa','easy']].forEach(([n,k])=>{if((S['pay_'+k+'_number']||'').trim())DM.push({n,a:S['pay_'+k+'_number'].trim(),h:(S['pay_'+k+'_name']||'').trim()})})}
+ M=DM.length?DM[0].n:'';
+ if(!DM.length){sheet(L('Make a deposit','ڈپازٹ کریں'),L('Deposits are not available right now. Please contact support.','ابھی ڈپازٹ دستیاب نہیں۔ براہ کرم سپورٹ سے رابطہ کریں۔'),'','','');return}
+ sheet(L('Make a deposit','ڈپازٹ کریں'),L('Send the money, enter the transaction ID, and your credit is added after review.','رقم بھیجیں، ٹرانزیکشن آئی ڈی لکھیں، جانچ کے بعد آپ کا کریڈٹ شامل ہو جائے گا۔'),`<div class="ms dm">${dmBtns()}</div><div class="sum" id="acct"></div><label>${L('Amount (PKR)','رقم (PKR)')}</label><input id="da" inputmode="numeric" placeholder="500"><label>${L('Transaction ID','ٹرانزیکشن آئی ڈی')}</label><input id="dt" placeholder="1234567890">`,L('Send request','درخواست بھیجیں'),'reqD()');showAcct()}
 let WSEL=null;
 const wdOpts=()=>((window.CE&&CE.tiers)||[]).filter(x=>+x.a>0);
 const wdPts=x=>Math.ceil(((+x.a||0)+(+x.f||0))/rate());
