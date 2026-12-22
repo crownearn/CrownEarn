@@ -1,0 +1,160 @@
+/* ===== features2.js: maintenance screen, level card, new-user checklist, notification choices, FAQ with search,
+   privacy policy and a small client error reporter. Everything here fails quietly: if a call does not work,
+   the rest of the app keeps running. ===== */
+(function(){
+ var ur=function(){try{return localStorage.getItem('lang')==='ur'}catch(e){return false}};
+ var T=function(e,u){return ur()?u:e};
+ var H=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+ var me=function(){try{return (typeof P!=='undefined'&&P&&P.id)?P:null}catch(e){return null}};
+ var isStaff=function(){var p=me();return !!(p&&(p.is_admin||p.staff_role))};
+ var num=function(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0})};
+
+ /* ---------- 1) error reporter (throttled, never throws) ---------- */
+ var sent={},sentN=0;
+ function report(msg,src){
+  try{
+   msg=String(msg||'').slice(0,400);if(!msg||/^Script error/i.test(msg)||/ResizeObserver|Non-Error promise rejection|Load failed|Failed to fetch|NetworkError|AbortError/i.test(msg))return;
+   var k=msg+'|'+src;if(sent[k]||sentN>=6||typeof sb==='undefined')return;sent[k]=1;sentN++;
+   Promise.resolve(sb.rpc('log_client_error',{p_msg:msg,p_src:String(src||'').slice(0,200),p_ua:String(navigator.userAgent||'').slice(0,200)})).catch(function(){});
+  }catch(e){}}
+ window.addEventListener('error',function(e){report(e&&e.message,(e&&e.filename||'')+':'+(e&&e.lineno||''))});
+ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;report(r&&r.message||r,'promise')});
+
+ /* ---------- 2) maintenance screen ---------- */
+ var MT={on:false,msg:'',t:0};
+ function mtFetch(){
+  if(typeof sb==='undefined'||Date.now()-MT.t<20000)return;MT.t=Date.now();
+  Promise.resolve(sb.from('settings').select('key,value,text_value').in('key',['maintenance','maintenance_msg'])).then(function(r){
+   var m={};((r&&r.data)||[]).forEach(function(x){m[x.key]=x});
+   MT.on=Number((m.maintenance||{}).value)===1;MT.msg=String((m.maintenance_msg||{}).text_value||'').trim();mtShow()}).catch(function(){});}
+ function mtShow(){
+  var old=document.getElementById('ce-mt'),p=me();
+  /* staff always get in. Before anyone is logged in the login screen stays reachable so staff can sign in. */
+  if(!MT.on||isStaff()||!p){if(old)old.remove();return}
+  if(old){var b=old.querySelector('.mtm');if(b)b.textContent=MT.msg||T('We are making things better. Please come back in a little while.','ہم ایپ کو بہتر بنا رہے ہیں۔ براہِ کرم تھوڑی دیر بعد آئیں۔');return}
+  var d=document.createElement('div');d.id='ce-mt';d.setAttribute('role','alertdialog');d.setAttribute('aria-live','polite');
+  d.innerHTML='<div class="mtc"><div class="mti">🛠️</div><b>'+T('Under maintenance','مینٹیننس جاری ہے')+'</b><p class="mtm">'+H(MT.msg||T('We are making things better. Please come back in a little while.','ہم ایپ کو بہتر بنا رہے ہیں۔ براہِ کرم تھوڑی دیر بعد آئیں۔'))+'</p><button class="g w" id="mtr">'+T('Try again','دوبارہ کوشش')+'</button><button class="o w" id="mto" style="margin-top:8px">'+T('Log out','لاگ آؤٹ')+'</button></div>';
+  document.body.appendChild(d);
+  d.querySelector('#mtr').onclick=function(){MT.t=0;mtFetch();toast(T('Checking…','چیک ہو رہا ہے…'))};
+  d.querySelector('#mto').onclick=function(){try{logout()}catch(e){}};}
+ setInterval(function(){MT.t=0;mtFetch()},60000);
+
+ /* ---------- 3) level card ---------- */
+ var LV={t:0,d:null,busy:false};
+ function lvFetch(){
+  if(LV.busy||Date.now()-LV.t<45000||typeof sb==='undefined')return;LV.busy=true;
+  Promise.resolve(sb.rpc('my_level')).then(function(r){LV.busy=false;LV.t=Date.now();if(r&&r.data&&typeof r.data==='object'){LV.d=r.data;lvCard()}},function(){LV.busy=false});}
+ var LN={bronze:['🥉','Bronze','برونز'],silver:['🥈','Silver','سلور'],gold:['🥇','Gold','گولڈ']};
+ function lvCard(){
+  var old=document.getElementById('lvc');if(old)old.remove();
+  if(typeof tab==='undefined'||tab!=='home'||!LV.d)return;var app=document.getElementById('app');if(!app)return;
+  var d=LV.d,lv=LN[d.level]||LN.bronze,earned=Number(d.earned)||0,s=Number(d.silver)||0,g=Number(d.gold)||0;
+  var next=d.level==='bronze'?s:d.level==='silver'?g:0,base=d.level==='bronze'?0:d.level==='silver'?s:g;
+  var pct=next>0?Math.max(2,Math.min(100,Math.round((earned-base)/Math.max(1,next-base)*100))):100;
+  var nn=d.level==='bronze'?LN.silver:d.level==='silver'?LN.gold:null;
+  var el=document.createElement('div');el.id='lvc';el.className='lvc lv-'+(d.level||'bronze');
+  el.innerHTML='<span class="lvb" aria-hidden="true">'+lv[0]+'</span><span class="lvt"><b>'+T(lv[1]+' level',ur()?'':'')+(ur()?lv[2]+' لیول':'')+'</b><span class="lvbar"><i style="width:'+pct+'%"></i></span><small>'+(next>0&&nn?T(num(Math.max(0,next-earned))+' more points to reach '+nn[1],num(Math.max(0,next-earned))+' مزید پوائنٹس سے '+nn[2]+' لیول'):T('Top level reached. Thank you!','سب سے اونچا لیول مل گیا۔ شکریہ!'))+'</small></span>';
+  var gv=document.getElementById('gvc'),hero=app.querySelector('.hero')||app.firstElementChild;
+  if(gv)app.insertBefore(el,gv);else if(hero&&hero.nextSibling)app.insertBefore(el,hero.nextSibling);else app.appendChild(el)}
+
+ /* ---------- 4) new-user checklist ---------- */
+ var OB={t:0,d:null,busy:false};
+ function obFetch(){
+  if(OB.busy||Date.now()-OB.t<30000||typeof sb==='undefined')return;OB.busy=true;
+  Promise.resolve(sb.rpc('onboarding_state')).then(function(r){OB.busy=false;OB.t=Date.now();if(r&&r.data&&typeof r.data==='object'){OB.d=r.data;obCard()}},function(){OB.busy=false});}
+ function obCard(){
+  var old=document.getElementById('obc');if(old)old.remove();
+  var d=OB.d;if(typeof tab==='undefined'||tab!=='home'||!d||d.claimed)return;var app=document.getElementById('app');if(!app)return;
+  var bonus=Number(d.bonus)||0,done=(d.task?1:0)+(d.push?1:0),ready=d.task&&d.push;
+  var row=function(ok,txt,btn){return '<div class="obr'+(ok?' ok':'')+'"><span class="obk">'+(ok?'✓':'')+'</span><span>'+txt+'</span>'+(!ok&&btn?btn:'')+'</div>'};
+  var el=document.createElement('div');el.id='obc';el.className='card obc';
+  el.innerHTML='<div class="obh"><b>'+T('Get started','شروع کریں')+'</b><span class="mute">'+done+'/2</span></div>'
+   +row(d.task,T('Send proof for your first task','اپنے پہلے ٹاسک کا ثبوت بھیجیں'),'<button class="o" onclick="go(\'tasks\')">'+T('Open','کھولیں')+'</button>')
+   +row(d.push,T('Turn on phone alerts','فون الرٹ آن کریں'),'<button class="o" onclick="window.Notify&&Notify.open()">'+T('Turn on','آن کریں')+'</button>')
+   +'<button class="g w" id="obclaim" '+(ready?'':'disabled style="opacity:.5"')+'>'+(bonus>0?T('Claim '+num(bonus)+' bonus points','بونس '+num(bonus)+' پوائنٹس لیں'):T('Finish setup','سیٹ اپ مکمل کریں'))+'</button>';
+  var anchor=document.getElementById('lvc')||document.getElementById('gvc')||app.querySelector('.hero')||app.firstElementChild;
+  if(anchor&&anchor.nextSibling)app.insertBefore(el,anchor.nextSibling);else app.appendChild(el);
+  var b=el.querySelector('#obclaim');if(b&&ready)b.onclick=function(){b.disabled=true;
+   Promise.resolve(sb.rpc('claim_onboarding')).then(function(r){if(r&&r.error){toast(r.error.message);b.disabled=false;return}
+    toast(bonus>0?T('Bonus added to your points','بونس آپ کے پوائنٹس میں شامل ہو گیا'):T('Done','مکمل'));OB.t=Date.now();LV.t=0;if(typeof P==='object'&&P&&r&&typeof r.data==='number'&&r.data>0)P.points=Number(P.points||0)+r.data;
+    OB.d=Object.assign({},OB.d,{claimed:true});obCard();try{if(typeof draw==='function')draw()}catch(e){}},function(){toast(T('Network error. Try again','نیٹ ورک کا مسئلہ۔ دوبارہ کوشش کریں'));b.disabled=false})}}
+
+ /* ---------- 5) notification choices ---------- */
+ window.CE_notifPrefs=function(){
+  var off=(me()&&me().notif_off)||[];if(!Array.isArray(off))off=[];
+  var G=[['tasks',T('Task results','ٹاسک کے نتائج'),T('Proof approved or rejected, new tasks','ثبوت منظور یا مسترد، نئے ٹاسک')],['draws',T('Lucky draws','لکی ڈرا'),T('Draw results and prizes','ڈرا کے نتائج اور انعامات')],['news',T('News','خبریں'),T('Announcements from CrownEarn','کراؤن ارن کے اعلانات')]];
+  var rows=G.map(function(g){var on=off.indexOf(g[0])<0;
+   return '<div class="ce-row" role="switch" tabindex="0" aria-checked="'+on+'" data-g="'+g[0]+'" style="--c1:#f59e0b;--c2:#fbbf24"><span class="ce-tx"><b>'+g[1]+'</b><small>'+g[2]+'</small></span><span class="ce-sw'+(on?' on':'')+'"><i></i></span></div>'}).join('');
+  sheet(T('Notification choices','نوٹیفکیشن کی پسند'),T('Choose what you want to hear about','چنیں کہ آپ کو کیا بتایا جائے'),'<div class="ce-set">'+rows+'</div><div class="mute" style="margin-top:10px">'+T('Money messages (deposits, withdrawals, rewards) are always sent.','رقم سے متعلق پیغام (ڈپازٹ، نکلوانا، انعام) ہمیشہ بھیجے جاتے ہیں۔')+'</div>',T('Close','بند کریں'),'closeW()');
+  setTimeout(function(){document.querySelectorAll('.ce-row[data-g]').forEach(function(r){
+   var go1=function(){var g=r.getAttribute('data-g'),on=r.getAttribute('aria-checked')!=='true';
+    r.setAttribute('aria-checked',on);r.querySelector('.ce-sw').classList.toggle('on',on);
+    Promise.resolve(sb.rpc('set_notif_pref',{p_group:g,p_on:on})).then(function(x){
+     if(x&&x.error){toast(x.error.message);r.setAttribute('aria-checked',!on);r.querySelector('.ce-sw').classList.toggle('on',!on);return}
+     var p=me();if(p){var a=(Array.isArray(p.notif_off)?p.notif_off:[]).filter(function(z){return z!==g});if(!on)a.push(g);p.notif_off=a}},function(){toast(T('Network error. Try again','نیٹ ورک کا مسئلہ۔ دوبارہ کوشش کریں'));r.setAttribute('aria-checked',!on);r.querySelector('.ce-sw').classList.toggle('on',!on)})};
+   r.onclick=go1;r.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go1()}}})},0)};
+
+ /* ---------- 6) FAQ with search (shown on the Help page) ---------- */
+ var FQ={t:0,items:null,busy:false};
+ var FQD=[
+  ['How do I earn points?','Open Tasks or Offers, complete a task, and send a clear screenshot as proof. Points are added after a person checks it.','پوائنٹس کیسے کمائوں؟','ٹاسک یا آفرز کھولیں، کام مکمل کریں اور واضح اسکرین شاٹ بطور ثبوت بھیجیں۔ جانچ کے بعد پوائنٹس شامل ہو جاتے ہیں۔'],
+  ['How long does a proof check take?','Usually within a day. You get a message when it is approved or rejected.','ثبوت کی جانچ میں کتنا وقت لگتا ہے؟','عموماً ایک دن کے اندر۔ منظور یا مسترد ہونے پر آپ کو پیغام ملتا ہے۔'],
+  ['My proof was rejected. What now?','Read the reason, fix the problem and send a new proof if the task is still open. If you think it was a mistake, use "Ask admin to check" on that task.','میرا ثبوت مسترد ہو گیا، اب کیا کروں؟','وجہ پڑھیں، مسئلہ ٹھیک کریں اور ٹاسک کھلا ہو تو نیا ثبوت بھیجیں۔ اگر غلطی لگے تو اسی ٹاسک پر "ایڈمن سے چیک کروائیں" دبائیں۔'],
+  ['How do I withdraw money?','Open Wallet, choose Withdraw, pick JazzCash, Easypaisa or a bank, enter your account details and the amount. Requests are paid after review.','پیسے کیسے نکلوائوں؟','والٹ کھولیں، نکلوانا چنیں، جاز کیش، ایزی پیسہ یا بینک منتخب کریں، اکاؤنٹ کی تفصیل اور رقم لکھیں۔ جانچ کے بعد ادائیگی ہوتی ہے۔'],
+  ['Why can I not log in or why was I blocked?','Check your email and password first. If your account was blocked, the reason is shown on screen. Write to Customer Service from the Help page.','لاگ اِن کیوں نہیں ہوتا یا بلاک کیوں ہوا؟','پہلے ای میل اور پاس ورڈ دیکھیں۔ اکاؤنٹ بلاک ہو تو وجہ اسکرین پر دکھائی جاتی ہے۔ مدد کے صفحے سے کسٹمر سروس کو لکھیں۔'],
+  ['Can I have more than one account?','No. One person, one account. Extra accounts can be blocked.','کیا ایک سے زیادہ اکاؤنٹ بن سکتے ہیں؟','نہیں۔ ایک شخص، ایک اکاؤنٹ۔ اضافی اکاؤنٹ بلاک ہو سکتے ہیں۔']];
+ function faqList(){
+  var a=Array.isArray(FQ.items)&&FQ.items.length?FQ.items.map(function(x){return[x.q,x.a,x.qu||x.q,x.au||x.a]}):FQD;
+  return a.map(function(x){return{q:ur()?x[2]:x[0],a:ur()?x[3]:x[1]}})}
+ function faqFetch(){
+  if(FQ.busy||Date.now()-FQ.t<120000||typeof sb==='undefined')return;FQ.busy=true;
+  Promise.resolve(sb.from('settings').select('text_value').eq('key','faq_items').maybeSingle()).then(function(r){FQ.busy=false;FQ.t=Date.now();
+   try{var a=JSON.parse((r&&r.data&&r.data.text_value)||'[]');FQ.items=Array.isArray(a)?a.filter(function(x){return x&&x.q&&x.a}).slice(0,60):null}catch(e){FQ.items=null}
+   var b=document.getElementById('faqb');if(b)b.innerHTML=faqInner()},function(){FQ.busy=false})}
+ function faqInner(){return faqList().map(function(f){return '<details class="faqi"><summary>'+H(f.q)+'</summary><div>'+H(f.a).replace(/\n/g,'<br>')+'</div></details>'}).join('')+'<div class="mute faqn" style="display:none;padding:8px 2px">'+T('No answer found. Ask us in the chat below.','جواب نہیں ملا۔ نیچے چیٹ میں ہم سے پوچھیں۔')+'</div>'}
+ window.faqHtml=function(){
+  return '<div class="card faq"><b>'+T('Common questions','عام سوالات')+'</b><input id="faqs" type="search" placeholder="'+T('Search answers…','جواب تلاش کریں…')+'" aria-label="'+T('Search answers','جواب تلاش کریں')+'" oninput="CE_faqFilter(this.value)" autocomplete="off"><div id="faqb">'+faqInner()+'</div></div>'};
+ window.CE_faqFilter=function(v){
+  v=String(v||'').trim().toLowerCase();var n=0;
+  document.querySelectorAll('#faqb .faqi').forEach(function(d){var ok=!v||d.textContent.toLowerCase().indexOf(v)>=0;d.style.display=ok?'':'none';if(ok)n++;if(v&&ok)d.open=n===1});
+  var e=document.querySelector('#faqb .faqn');if(e)e.style.display=(v&&!n)?'':'none'};
+
+ /* ---------- 7) privacy policy ---------- */
+ var PR={t:0,en:'',ur:''};
+ var PRD={en:'# Privacy Policy\nThis page explains what CrownEarn keeps about you and why.\n\n# What we keep\n- Your name, email address and the password you choose (stored securely, we cannot read it).\n- Your points, tasks, proofs (screenshots), deposits, withdrawals and chat messages.\n- A device code and basic technical details, used only to stop fake or duplicate accounts and to fix errors.\n- If you turn on phone alerts, the address your phone gives us so we can send alerts.\n\n# How we use it\n- To run your account, check proofs and pay withdrawals.\n- To keep the platform safe from cheating.\n- To contact you about your account.\n\n# What we do not do\n- We do not sell your personal data.\n- We never ask for your password, card details or PIN.\n\n# Who can see it\nOnly the CrownEarn team, and only to do their work. Proofs and messages are private. Payment and offer partners may receive the minimum needed to credit your reward.\n\n# Age\nCrownEarn is for people aged 18 or older.\n\n# Your choices\nYou can turn alerts on or off and choose what you hear about in Settings. To ask for your account or data to be removed, write to Customer Service from the Help page.\n\n# Changes\nWe may update this page. Continuing to use CrownEarn means you accept the latest version.',
+  ur:'# رازداری کی پالیسی\nیہ صفحہ بتاتا ہے کہ کراؤن ارن آپ کے بارے میں کیا محفوظ رکھتا ہے اور کیوں۔\n\n# ہم کیا محفوظ رکھتے ہیں\n- آپ کا نام، ای میل اور آپ کا چنا ہوا پاس ورڈ (محفوظ طریقے سے، ہم اسے پڑھ نہیں سکتے)۔\n- آپ کے پوائنٹس، ٹاسک، ثبوت (اسکرین شاٹ)، ڈپازٹ، نکلوانے کی درخواستیں اور چیٹ پیغام۔\n- ڈیوائس کوڈ اور بنیادی تکنیکی معلومات، صرف جعلی یا دہرے اکاؤنٹ روکنے اور خرابی ٹھیک کرنے کے لیے۔\n- فون الرٹ آن کریں تو آپ کے فون کا وہ پتہ جس پر الرٹ بھیجے جاتے ہیں۔\n\n# ہم اسے کیسے استعمال کرتے ہیں\n- آپ کا اکاؤنٹ چلانے، ثبوت جانچنے اور ادائیگی کرنے کے لیے۔\n- پلیٹ فارم کو دھوکے سے محفوظ رکھنے کے لیے۔\n- آپ کے اکاؤنٹ کے بارے میں رابطے کے لیے۔\n\n# ہم کیا نہیں کرتے\n- ہم آپ کا ذاتی ڈیٹا فروخت نہیں کرتے۔\n- ہم آپ سے کبھی پاس ورڈ، کارڈ کی تفصیل یا پن نہیں مانگتے۔\n\n# کون دیکھ سکتا ہے\nصرف کراؤن ارن ٹیم، اور صرف اپنا کام کرنے کے لیے۔ ثبوت اور پیغام نجی ہیں۔ ادائیگی اور آفر پارٹنرز کو انعام جمع کرنے کے لیے کم سے کم ضروری معلومات مل سکتی ہیں۔\n\n# عمر\nکراؤن ارن 18 سال یا اس سے زیادہ عمر کے افراد کے لیے ہے۔\n\n# آپ کے اختیارات\nسیٹنگز میں الرٹ آن یا بند کریں اور چنیں کہ کیا سننا ہے۔ اکاؤنٹ یا ڈیٹا ہٹوانے کے لیے مدد کے صفحے سے کسٹمر سروس کو لکھیں۔\n\n# تبدیلیاں\nہم یہ صفحہ تبدیل کر سکتے ہیں۔ کراؤن ارن استعمال جاری رکھنے کا مطلب ہے کہ آپ تازہ ورژن مانتے ہیں۔'};
+ function prGet(){
+  if(Date.now()-PR.t<60000||typeof sb==='undefined')return Promise.resolve();
+  return Promise.resolve(sb.from('settings').select('key,text_value').in('key',['privacy_text','privacy_text_ur'])).then(function(r){var m={};((r&&r.data)||[]).forEach(function(x){m[x.key]=(x.text_value||'').trim()});PR={t:Date.now(),en:m.privacy_text||'',ur:m.privacy_text_ur||''}}).catch(function(){})}
+ window.CE_openPrivacy=function(){
+  prGet().then(function(){
+   var txt=ur()?(PR.ur||PRD.ur):(PR.en||PRD.en);
+   var body='<div class="ce-tbody gd">'+(typeof guideHtml==='function'?guideHtml(txt):H(txt))+'</div>';
+   sheet(T('Privacy Policy','رازداری کی پالیسی'),'',body,T('Close','بند کریں'),'closeW()')})};
+
+ /* ---------- wiring ---------- */
+ function onDraw(){mtFetch();mtShow();
+  if(typeof tab!=='undefined'&&tab==='home'){lvFetch();obFetch();lvCard();obCard()}
+  if(typeof tab!=='undefined'&&tab==='help')faqFetch()}
+ onHook('draw',onDraw);
+ /* the first screen can be drawn before this file runs, so run once right away and once more after load */
+ setTimeout(onDraw,0);window.addEventListener('load',function(){setTimeout(onDraw,400)});
+ /* some screens refresh part of the page without a full redraw; put the cards back if that removed them */
+ var rq=0;function ensure(){rq=0;try{if(typeof tab==='undefined'||tab!=='home'||!document.getElementById('app'))return;
+  if(LV.d&&!document.getElementById('lvc'))lvCard();if(OB.d&&!OB.d.claimed&&!document.getElementById('obc'))obCard()}catch(e){}}
+ try{new MutationObserver(function(){if(!rq)rq=setTimeout(ensure,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ onHook('auth',function(){MT.t=0;mtFetch();LV.t=0;OB.t=0});
+ setTimeout(mtFetch,0);window.addEventListener('load',function(){setTimeout(mtFetch,500)});
+
+ var css=document.createElement('style');
+ css.textContent='#ce-mt{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg,#0b0b14);color:var(--ink,#fff)}'
+ +'#ce-mt .mtc{max-width:360px;width:100%;text-align:center}#ce-mt .mti{font-size:52px;margin-bottom:8px}#ce-mt b{font-size:20px}#ce-mt p{margin:10px 0 18px;line-height:1.6;opacity:.85}'
+ +'.lvc{display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px 14px;border-radius:18px;background:var(--card,rgba(128,128,160,.12));border:1px solid var(--line,rgba(128,128,160,.25))}'
+ +'.lvb{font-size:30px;line-height:1}.lvt{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.lvt small{opacity:.7;font-size:12px}'
+ +'.lvbar{display:block;height:7px;border-radius:99px;background:rgba(128,128,160,.25);overflow:hidden}.lvbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#cd7f32,#f59e0b)}'
+ +'.lv-silver .lvbar i{background:linear-gradient(90deg,#9ca3af,#e5e7eb)}.lv-gold .lvbar i{background:linear-gradient(90deg,#f59e0b,#fde047)}'
+ +'.obc .obh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.obr{display:flex;align-items:center;gap:10px;padding:8px 0}.obr>span:nth-child(2){flex:1}'
+ +'.obk{width:22px;height:22px;border-radius:50%;border:2px solid var(--line,rgba(128,128,160,.4));display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}.obr.ok .obk{background:#12994a;border-color:#12994a;color:#fff}'
+ +'.obc .g{margin-top:8px}.faq input{width:100%;margin:10px 0 6px}.faqi{border-top:1px solid var(--line,rgba(128,128,160,.25));padding:8px 0}.faqi summary{cursor:pointer;font-weight:600}.faqi div{margin-top:6px;opacity:.85;line-height:1.55}';
+ document.head.appendChild(css);
+})();

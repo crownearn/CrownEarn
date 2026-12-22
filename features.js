@@ -181,7 +181,7 @@ window.CE_about=async function(){
  <b>${T('Your safety','آپ کی حفاظت')}</b>
  <ul style="margin:6px 0 10px;padding-inline-start:20px">${li([T('We never ask for your password, card details or PIN.','ہم آپ سے کبھی پاس ورڈ، کارڈ کی تفصیل یا پن نہیں مانگتے۔'),T('One person, one account.','ایک شخص، ایک اکاؤنٹ۔'),T('Proofs and messages are private.','ثبوت اور پیغام نجی ہیں۔')])}</ul>
  <b>${T('Contact us','ہم سے رابطہ')}</b>${contact}
- <button class="o w" style="margin-top:8px" onclick="closeW();CE_openTerms&&CE_openTerms()">${T('Terms & Conditions','شرائط و ضوابط')}</button></div>`;
+ <button class="o w" style="margin-top:8px" onclick="closeW();CE_openTerms&&CE_openTerms()">${T('Terms & Conditions','شرائط و ضوابط')}</button><button class="o w" style="margin-top:8px" onclick="closeW();window.CE_openPrivacy&&CE_openPrivacy()">${T('Privacy policy','رازداری کی پالیسی')}</button></div>`;
  sheet(T('About CrownEarn','کراؤن ارن کے بارے میں'),'',html,T('Close','بند کریں'),'closeW()');
 };
 function foot(){

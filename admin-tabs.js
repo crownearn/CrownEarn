@@ -58,7 +58,9 @@ async function blk(u,b){
  if(!await uiConfirm('Unblock this user?','They will be able to use the app again.','Unblock',false))return;await rpc('admin_block',{p_user:u,p_block:false,p_reason:null},'User unblocked')}
 async function rejW(id){const r=prompt('Reason for rejecting this proof (the user will see it):');if(r===null)return;await rpc('review_submission',{p_id:id,p_ok:false,p_reason:r.trim()||null},'Rejected')}
 
-const _inbox=inbox;inbox=function(){return statsHtml()+ibxView(_inbox())};
+const _inbox=inbox;inbox=function(){const v=ibxView(_inbox());
+ /* a tile was opened: show ONLY that page (no stats on top, no other tiles) */
+ return v.indexOf("onclick=\"ibx('')\"")>=0&&v.indexOf("onclick=\"ibx('')\"")<400?'<div class="ibpage">'+v+'</div>':statsHtml()+v};
 /* Deposit methods the owner can show to users: JazzCash, Easypaisa, wallets and every Pakistani bank. */
 const PKB=['JazzCash','Easypaisa','NayaPay','SadaPay','UPaisa','Zindigi (JS Bank)','HBL Konnect','Raast ID',
  'Allied Bank (ABL)','Askari Bank','Bank Alfalah','Bank Al Habib','Bank Islami','Bank of Khyber','Bank of Punjab','Citibank Pakistan','Dubai Islamic Bank','Faysal Bank','First Women Bank','Habib Bank (HBL)','Habib Metropolitan Bank','JS Bank','Khushhali Microfinance Bank','MCB Bank','MCB Islamic Bank','Meezan Bank','National Bank of Pakistan (NBP)','Samba Bank','Silkbank','Sindh Bank','SME Bank','Soneri Bank','Standard Chartered Pakistan','Summit Bank','United Bank (UBL)','Zarai Taraqiati Bank (ZTBL)','Al Baraka Bank','Mobilink Microfinance Bank','Telenor Microfinance Bank','U Microfinance Bank','FINCA Microfinance Bank','Advans Pakistan Microfinance Bank'];
