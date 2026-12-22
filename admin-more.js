@@ -191,7 +191,9 @@
     };
 
     /* ---------- put everything into the Settings page ---------- */
+    window.CE_CARDS = function () { try { return pagesCard() + termsCard() + contactCard(); } catch (e) { return ''; } };
     function mount() {
+      if (window.CE_HUB) return;
       /* Settings page marker: the support-hours input. The three editors are direct children of #app. */
       if (!$x('s_sh') || $x('ce-gp')) return;
       var g = $x('app') && $x('app').querySelector('.grp');

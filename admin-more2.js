@@ -28,6 +28,13 @@
   var t=$('s_mtm');if(t&&t.value.trim()!==((sv('maintenance_msg').text_value)||''))await rpc('set_text_setting',{p_key:'maintenance_msg',p_text:t.value.trim()});
   await rpc('set_setting',{p_key:'maintenance',p_value:v},v?'Maintenance is ON':'Maintenance is off')};
 
+ /* ----- "Get started" card for new members: on/off ----- */
+ function obSwitchCard(){
+  var row=sv('onboard_card'),has=row.key!==undefined,on=has?Number(row.value)!==0:true;
+  return '<div class="card"><b>New-member "Get started" card: '+(on?'<span style="color:#12994a">ON</span>':'<span style="color:#e11d48">OFF</span>')+'</b><div class="mute hlp">A small checklist on the home page of new members: send a first proof and turn on phone alerts. When both are done they can press a button, and get the bonus below (if you set one). Turning it off hides it for everyone.</div>'
+   +(has?'<div class="row" style="margin-top:8px"><button class="'+(on?'r':'ok')+'" onclick="obToggle('+(on?0:1)+')">'+(on?'Hide the card':'Show the card')+'</button></div>':'<div class="mute hlp" style="color:#e11d48;margin-top:6px">To use this switch, run SQL section 32 once, then reload this page.</div>')+'</div>'}
+ window.obToggle=async function(v){await rpc('set_setting',{p_key:'onboard_card',p_value:v},v?'The card is shown':'The card is hidden')};
+
  /* ----- privacy text and FAQ editor ----- */
  function txtCard(){
   return '<div class="card"><b>Privacy policy text</b><div class="mute hlp">Leave empty to show the built-in text. A line starting with "# " is a heading and "- " is a bullet.</div>'
@@ -165,11 +172,12 @@
   var c='<div class="card"><b>Your data</b><div class="mute hlp">Keep a copy of your members and money records on your own device. Owner only.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button class="ok" onclick="xBackup()">💾 Full backup</button><button class="o" onclick="xUsersCsv()">👥 Export users</button></div></div>';
   return i<0?c+v:v.slice(0,i+5)+c+v.slice(i+5)};
 
- if(SO.tools===undefined)SO.tools=false;
+ 
  var _sv=settingsV;settingsV=function(){
   var base=_sv();
-  var g=grp('tools','🛡️','c1','Safety and tools','Maintenance switch, levels, privacy, questions, backup and reports',
-   mtCard()+numC('lvl_silver')+numC('lvl_gold')+numC('onboard_bonus')+txtCard()+faqCard()+toolsCard());
+  var g=grp('safety','🛡️','c1','Maintenance, backup and reports','Maintenance switch, full backup, offer log, errors and suspicious accounts',mtCard()+toolsCard())
+   +grp('lvl','🏅','c3','Levels and welcome card','Bronze, Silver and Gold levels and the new-member checklist',numC('lvl_silver')+numC('lvl_gold')+obSwitchCard()+numC('onboard_bonus'))
+   +grp('texts','📝','c2','Privacy policy and questions','Privacy policy text and the Help page questions',txtCard()+faqCard());
   var m='<div class="card"><button class="o" onclick="sb.auth.signOut()';
   return base.includes(m)?base.replace(m,g+m):base+g};
 
@@ -178,5 +186,6 @@
   +'#xm .xmb{background:var(--bg,#fff);color:var(--ink,#111);width:100%;max-width:640px;max-height:88vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column}'
   +'#xm .xmh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line,rgba(128,128,160,.25))}'
   +'#xm .xmc{padding:12px 16px 24px;overflow:auto}#xm .xmr{margin:0 0 8px}';
+ css.textContent+='.vip{position:relative;overflow:hidden;border:0;border-radius:14px;padding:10px 16px;font-weight:800;letter-spacing:.2px;color:#3b2a00;background:linear-gradient(135deg,#fff1b8 0%,#f3c969 45%,#e0a63a 100%);box-shadow:0 6px 18px -6px rgba(224,166,58,.75),inset 0 1px 0 rgba(255,255,255,.7);display:inline-flex;align-items:center;gap:8px}.vip:active{transform:scale(.98)}.vip::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:vipsh 3.2s ease-in-out infinite}@keyframes vipsh{0%,60%{left:-60%}100%{left:130%}}@media (prefers-reduced-motion:reduce){.vip::after{animation:none}}';
  document.head.appendChild(css);
 })();

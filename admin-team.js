@@ -134,7 +134,7 @@ const SS_DEF=[['team','👥','Team','Managers and viewers'],['guide','📖','Gui
 document.head.appendChild(st)}
 function ssOpen(k){SSEC=k;ssApply();scrollTo(0,0)}
 function ssApply(){const app=document.getElementById('app');if(!app)return;
- if(tab!=='settings'||(window.ROLE&&window.ROLE!=='owner')){delete app.dataset.ss;['sshub','ssb'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()});return}
+ if(window.CE_HUB||tab!=='settings'||(window.ROLE&&window.ROLE!=='owner')){delete app.dataset.ss;['sshub','ssb'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()});return}
  const h=app.querySelector('h1');if(!h)return;['sshub','ssb'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()});
  if(SSEC){app.dataset.ss=SSEC;const d=SS_DEF.find(x=>x[0]===SSEC)||SS_DEF[0];h.insertAdjacentHTML('afterend','<div id="ssb" class="ssb"><button class="o" onclick="ssOpen(\'\')">← Settings</button><b>'+d[1]+' '+d[2]+'</b></div>')}
  else{delete app.dataset.ss;h.insertAdjacentHTML('afterend','<div id="sshub" class="ssg">'+SS_DEF.map(d=>'<button class="sst" aria-label="'+d[2].replace(/&amp;/g,'&')+'" onclick="ssOpen(\''+d[0]+'\')"><span class="i">'+d[1]+'</span><b>'+d[2]+'</b><span class="m">'+d[3]+'</span></button>').join('')+'</div>')}}

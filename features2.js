@@ -44,27 +44,36 @@
  function lvFetch(){
   if(LV.busy||Date.now()-LV.t<45000||typeof sb==='undefined')return;LV.busy=true;
   Promise.resolve(sb.rpc('my_level')).then(function(r){LV.busy=false;LV.t=Date.now();if(r&&r.data&&typeof r.data==='object'){LV.d=r.data;lvCard()}},function(){LV.busy=false});}
- var LN={bronze:['🥉','Bronze','برونز'],silver:['🥈','Silver','سلور'],gold:['🥇','Gold','گولڈ']};
+ var LN={bronze:['🥉','Bronze','برونز'],silver:['🥈','Silver','سلور'],gold:['🥇','Gold','گولڈ']},LO=['bronze','silver','gold'];
+ var dfmt=function(x){try{return new Date(x).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
+ function lvInfo(){
+  var d=LV.d;if(!d)return null;var th={bronze:0,silver:Number(d.silver)||0,gold:Number(d.gold)||0},at={bronze:d.bronze_at,silver:d.silver_at,gold:d.gold_at};
+  return{d:d,th:th,at:at,earned:Number(d.earned)||0,cur:LO.indexOf(d.level)<0?'bronze':d.level}}
  function lvCard(){
   var old=document.getElementById('lvc');if(old)old.remove();
   if(typeof tab==='undefined'||tab!=='home'||!LV.d)return;var app=document.getElementById('app');if(!app)return;
-  var d=LV.d,lv=LN[d.level]||LN.bronze,earned=Number(d.earned)||0,s=Number(d.silver)||0,g=Number(d.gold)||0;
-  var next=d.level==='bronze'?s:d.level==='silver'?g:0,base=d.level==='bronze'?0:d.level==='silver'?s:g;
-  var pct=next>0?Math.max(2,Math.min(100,Math.round((earned-base)/Math.max(1,next-base)*100))):100;
-  var nn=d.level==='bronze'?LN.silver:d.level==='silver'?LN.gold:null;
-  var el=document.createElement('div');el.id='lvc';el.className='lvc lv-'+(d.level||'bronze');
-  el.innerHTML='<span class="lvb" aria-hidden="true">'+lv[0]+'</span><span class="lvt"><b>'+T(lv[1]+' level',ur()?'':'')+(ur()?lv[2]+' لیول':'')+'</b><span class="lvbar"><i style="width:'+pct+'%"></i></span><small>'+(next>0&&nn?T(num(Math.max(0,next-earned))+' more points to reach '+nn[1],num(Math.max(0,next-earned))+' مزید پوائنٹس سے '+nn[2]+' لیول'):T('Top level reached. Thank you!','سب سے اونچا لیول مل گیا۔ شکریہ!'))+'</small></span>';
-  var gv=document.getElementById('gvc'),hero=app.querySelector('.hero')||app.firstElementChild;
-  if(gv)app.insertBefore(el,gv);else if(hero&&hero.nextSibling)app.insertBefore(el,hero.nextSibling);else app.appendChild(el)}
+  var I=lvInfo(),ci=LO.indexOf(I.cur),lv=LN[I.cur],ni=ci<2?LO[ci+1]:null,nn=ni?LN[ni]:null;
+  var base=I.th[I.cur],next=ni?I.th[ni]:0,pct=next>0?Math.max(3,Math.min(100,Math.round((I.earned-base)/Math.max(1,next-base)*100))):100;
+  var steps=LO.map(function(k,i){return '<span class="lvs'+(i<ci?' done':i===ci?' now':'')+'" title="'+LN[k][1]+'"><b>'+LN[k][0]+'</b></span>'}).join('<i class="lvl"></i>');
+  var el=document.createElement('button');el.type='button';el.id='lvc';el.className='lvc lv-'+I.cur;el.setAttribute('aria-label',T('Your level. Tap to see all levels','آپ کا لیول۔ سب لیول دیکھنے کے لیے دبائیں'));
+  el.innerHTML='<span class="lvb" aria-hidden="true">'+lv[0]+'</span><span class="lvt"><span class="lvk">'+T('YOUR LEVEL','آپ کا لیول')+'</span><span class="lvn">'+(ur()?lv[2]+' لیول':lv[1]+' level')+'</span><span class="lvbar"><i style="width:'+pct+'%"></i></span><small>'+(ni?T(num(Math.max(0,next-I.earned))+' more points to reach '+nn[1],num(Math.max(0,next-I.earned))+' مزید پوائنٹس سے '+nn[2]+' لیول'):T('Top level reached. Thank you!','سب سے اونچا لیول مل گیا۔ شکریہ!'))+'</small></span><span class="lvr"><span class="lvst">'+steps+'</span><em aria-hidden="true">›</em></span>';
+  el.onclick=function(){window.CE_lvSheet&&CE_lvSheet()};
+  app.insertBefore(el,app.firstElementChild)}
+ window.CE_lvSheet=function(){
+  var I=lvInfo();if(!I)return;var ci=LO.indexOf(I.cur);
+  var rows=LO.map(function(k,i){var l=LN[k],reached=i<=ci,when=I.at[k],cur=i===ci,pts=I.th[k];
+   var st=reached?(i===0?T('Started with your account','آپ کے اکاؤنٹ کے ساتھ شروع')+(when?' · '+dfmt(when):''):T('Reached','حاصل ہوا')+(when?' '+dfmt(when):'')+' · '+T('at '+num(pts)+' points',num(pts)+' پوائنٹس پر')):T('Needs '+num(pts)+' points · '+num(Math.max(0,pts-I.earned))+' to go',num(pts)+' پوائنٹس درکار · '+num(Math.max(0,pts-I.earned))+' باقی');
+   return '<div class="lvrow lv-'+k+(reached?' on':' off')+(cur?' cur':'')+'"><span class="lvb">'+l[0]+'</span><span class="lvt"><b>'+(ur()?l[2]:l[1])+(cur?' <em class="lvhere">'+T('You are here','آپ یہاں ہیں')+'</em>':'')+'</b><small>'+st+'</small></span><span class="lvtick" aria-hidden="true">'+(reached?'✓':'🔒')+'</span></div>'}).join('');
+  sheet(T('Your levels','آپ کے لیول'),T('Total earned: '+num(I.earned)+' points','کل کمائی: '+num(I.earned)+' پوائنٹس'),'<div class="lvlad">'+rows+'</div><div class="mute" style="margin-top:10px">'+T('Levels grow with the points you earn from tasks, offers, bonuses and prizes. Deposits do not count.','لیول ان پوائنٹس سے بڑھتا ہے جو آپ ٹاسک، آفرز، بونس اور انعام سے کماتے ہیں۔ ڈپازٹ شمار نہیں ہوتا۔')+'</div>',T('Close','بند کریں'),'closeW()')};
 
  /* ---------- 4) new-user checklist ---------- */
  var OB={t:0,d:null,busy:false};
  function obFetch(){
   if(OB.busy||Date.now()-OB.t<30000||typeof sb==='undefined')return;OB.busy=true;
-  Promise.resolve(sb.rpc('onboarding_state')).then(function(r){OB.busy=false;OB.t=Date.now();if(r&&r.data&&typeof r.data==='object'){OB.d=r.data;obCard()}},function(){OB.busy=false});}
+  Promise.all([sb.rpc('onboarding_state'),Promise.resolve(sb.from('settings').select('value').eq('key','onboard_card').maybeSingle()).catch(function(){return{}})]).then(function(x){var r=x[0],sw=x[1];OB.busy=false;OB.t=Date.now();if(r&&r.data&&typeof r.data==='object'){OB.d=r.data;OB.off=!!(sw&&sw.data&&Number(sw.data.value)===0);obCard()}},function(){OB.busy=false});}
  function obCard(){
   var old=document.getElementById('obc');if(old)old.remove();
-  var d=OB.d;if(typeof tab==='undefined'||tab!=='home'||!d||d.claimed)return;var app=document.getElementById('app');if(!app)return;
+  var d=OB.d;if(typeof tab==='undefined'||tab!=='home'||!d||d.claimed||OB.off)return;var app=document.getElementById('app');if(!app)return;
   var bonus=Number(d.bonus)||0,done=(d.task?1:0)+(d.push?1:0),ready=d.task&&d.push;
   var row=function(ok,txt,btn){return '<div class="obr'+(ok?' ok':'')+'"><span class="obk">'+(ok?'✓':'')+'</span><span>'+txt+'</span>'+(!ok&&btn?btn:'')+'</div>'};
   var el=document.createElement('div');el.id='obc';el.className='card obc';
@@ -141,7 +150,7 @@
  setTimeout(onDraw,0);window.addEventListener('load',function(){setTimeout(onDraw,400)});
  /* some screens refresh part of the page without a full redraw; put the cards back if that removed them */
  var rq=0;function ensure(){rq=0;try{if(typeof tab==='undefined'||tab!=='home'||!document.getElementById('app'))return;
-  if(LV.d&&!document.getElementById('lvc'))lvCard();if(OB.d&&!OB.d.claimed&&!document.getElementById('obc'))obCard()}catch(e){}}
+  if(LV.d&&!document.getElementById('lvc'))lvCard();if(OB.d&&!OB.d.claimed&&!OB.off&&!document.getElementById('obc'))obCard()}catch(e){}}
  try{new MutationObserver(function(){if(!rq)rq=setTimeout(ensure,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
  onHook('auth',function(){MT.t=0;mtFetch();LV.t=0;OB.t=0});
  setTimeout(mtFetch,0);window.addEventListener('load',function(){setTimeout(mtFetch,500)});
@@ -149,10 +158,16 @@
  var css=document.createElement('style');
  css.textContent='#ce-mt{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg,#0b0b14);color:var(--ink,#fff)}'
  +'#ce-mt .mtc{max-width:360px;width:100%;text-align:center}#ce-mt .mti{font-size:52px;margin-bottom:8px}#ce-mt b{font-size:20px}#ce-mt p{margin:10px 0 18px;line-height:1.6;opacity:.85}'
- +'.lvc{display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px 14px;border-radius:18px;background:var(--card,rgba(128,128,160,.12));border:1px solid var(--line,rgba(128,128,160,.25))}'
- +'.lvb{font-size:30px;line-height:1}.lvt{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.lvt small{opacity:.7;font-size:12px}'
- +'.lvbar{display:block;height:7px;border-radius:99px;background:rgba(128,128,160,.25);overflow:hidden}.lvbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#cd7f32,#f59e0b)}'
- +'.lv-silver .lvbar i{background:linear-gradient(90deg,#9ca3af,#e5e7eb)}.lv-gold .lvbar i{background:linear-gradient(90deg,#f59e0b,#fde047)}'
+ +'.lvc{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;margin:2px 0 12px;padding:14px 14px 14px 12px;border-radius:22px;cursor:pointer;position:relative;overflow:hidden;color:var(--ink,#fff);background:linear-gradient(135deg,var(--lc1,rgba(205,127,50,.28)),var(--lc2,rgba(245,158,11,.10)));border:1px solid var(--lc3,rgba(245,158,11,.45));box-shadow:0 8px 24px -12px var(--lc3,rgba(245,158,11,.6))}'
+ +'.lvc:focus-visible{outline:2px solid var(--pri,#6d5dfc);outline-offset:2px}.lvc:active{transform:scale(.99)}'
+ +'.lv-bronze{--lc1:rgba(205,127,50,.30);--lc2:rgba(245,158,11,.08);--lc3:rgba(205,127,50,.55)}.lv-silver{--lc1:rgba(203,213,225,.34);--lc2:rgba(148,163,184,.10);--lc3:rgba(203,213,225,.6)}.lv-gold{--lc1:rgba(251,191,36,.38);--lc2:rgba(245,158,11,.12);--lc3:rgba(251,191,36,.7)}'
+ +'.lvb{flex:none;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.55),var(--lc1));border:2px solid var(--lc3);box-shadow:inset 0 -4px 10px rgba(0,0,0,.18)}'
+ +'.lvt{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.lvk{font-size:10px;letter-spacing:.14em;font-weight:800;opacity:.65}.lvn{font-size:18px;font-weight:800;line-height:1.1}.lvt small{opacity:.75;font-size:12px}'
+ +'.lvbar{display:block;height:8px;border-radius:99px;background:rgba(128,128,160,.25);overflow:hidden}.lvbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#cd7f32,#f59e0b);box-shadow:0 0 10px rgba(245,158,11,.6)}'
+ +'.lv-silver .lvbar i{background:linear-gradient(90deg,#94a3b8,#e2e8f0)}.lv-gold .lvbar i{background:linear-gradient(90deg,#f59e0b,#fde047)}'
+ +'.lvr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}.lvr em{font-style:normal;font-size:22px;opacity:.6;line-height:1}'
+ +'.lvst{display:flex;align-items:center;gap:2px}.lvs{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;background:rgba(128,128,160,.2);filter:grayscale(1);opacity:.55}.lvs b{font-weight:400}.lvs.done,.lvs.now{filter:none;opacity:1;background:var(--lc1)}.lvs.now{box-shadow:0 0 0 2px var(--lc3)}.lvl{width:6px;height:2px;background:rgba(128,128,160,.4);border-radius:2px}'
+ +'.lvlad{display:flex;flex-direction:column;gap:8px}.lvrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;border:1px solid var(--lc3,rgba(128,128,160,.3));background:linear-gradient(135deg,var(--lc1),var(--lc2))}.lvrow.off{opacity:.6;filter:saturate(.5)}.lvrow .lvb{width:44px;height:44px;font-size:24px}.lvrow b{font-size:15px}.lvhere{font-style:normal;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--pri,#6d5dfc);color:#fff;margin-inline-start:6px;vertical-align:middle}.lvtick{font-weight:800;font-size:16px;color:#12994a}.lvrow.off .lvtick{color:inherit;opacity:.7}.lvrow.cur{box-shadow:0 0 0 2px var(--lc3)}'
  +'.obc .obh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.obr{display:flex;align-items:center;gap:10px;padding:8px 0}.obr>span:nth-child(2){flex:1}'
  +'.obk{width:22px;height:22px;border-radius:50%;border:2px solid var(--line,rgba(128,128,160,.4));display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}.obr.ok .obk{background:#12994a;border-color:#12994a;color:#fff}'
  +'.obc .g{margin-top:8px}.faq input{width:100%;margin:10px 0 6px}.faqi{border-top:1px solid var(--line,rgba(128,128,160,.25));padding:8px 0}.faqi summary{cursor:pointer;font-weight:600}.faqi div{margin-top:6px;opacity:.85;line-height:1.55}';

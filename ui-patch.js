@@ -88,11 +88,11 @@
       var h = '<div class="ce-set">' +
         row(I.globe, '#3b82f6', '#22d3ee', u ? 'زبان' : 'Language', (window.CE_LANGNAME?CE_LANGNAME():(u ? 'اردو' : 'English')), "Lang.toggle()", "ce-lang") +
         row(I.info, '#10b981', '#34d399', u ? 'ہمارے بارے میں اور رابطہ' : 'About and contact', u ? 'کیسے کام کرتا ہے، شرائط، رابطہ' : 'How it works, terms, contact', "closeW();CE_about()") +
-        row(I.lock, '#7c4dff', '#c77dff', u ? 'پاس ورڈ بدلیں' : 'Change password', '', "closeW();openChangePw()") +
         row(I.bell, '#f59e0b', '#fbbf24', u ? 'فون الرٹ' : 'Phone alerts', u ? 'الرٹ آن یا بند کریں' : 'Turn alerts on or off', "closeW();window.Notify&&Notify.open()") +
         row(I.tune, '#f59e0b', '#fbbf24', u ? 'نوٹیفکیشن کی پسند' : 'Notification choices', u ? 'ٹاسک، ڈرا، خبریں' : 'Tasks, draws, news', "closeW();window.CE_notifPrefs&&CE_notifPrefs()") +
         row(I.shield, '#0ea5e9', '#22d3ee', u ? 'رازداری کی پالیسی' : 'Privacy policy', u ? 'ہم آپ کا ڈیٹا کیسے سنبھالتے ہیں' : 'How we handle your data', "closeW();window.CE_openPrivacy&&CE_openPrivacy()") +
         ((window.CE && CE.bip) ? row(I.down, '#12994a', '#2fd08a', u ? 'ایپ انسٹال کریں' : 'Install app', u ? 'ہوم اسکرین پر لگائیں' : 'Add to your home screen', "closeW();CE.install()") : '') +
+        row(I.lock, '#7c4dff', '#c77dff', u ? 'پاس ورڈ بدلیں' : 'Change password', '', "closeW();openChangePw()") +
         row(I.out, '#e11d48', '#fb7185', u ? 'لاگ آؤٹ' : 'Log out', '', "closeW();logout()", 'ce-danger') +
         '</div><div style="text-align:center;font-size:11px;opacity:.55;margin-top:12px">CrownEarn \u00b7 build 62</div>';
       sheet(u ? 'سیٹنگز' : 'Settings', who, h, '', '');
