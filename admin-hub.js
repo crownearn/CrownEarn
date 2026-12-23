@@ -55,13 +55,15 @@
  var _sv=settingsV;
  settingsV=function(){
   var base=_sv();
+  var teamG=grp('team','👥','c0','Team','Invite managers and viewers by Gmail, change roles',(typeof teamHtml==='function'?'<div class="card" id="teamc">'+teamHtml()+'</div>':''));
+  setTimeout(function(){try{if(typeof teamLoad==='function'&&!window.TEAM)teamLoad();else if(typeof teamPaint==='function')teamPaint()}catch(e){}},50);
   var appG=grp('app','📲','c2','Admin app, alerts and password','Install the app, phone alerts for every event, your own admin password',window.CEAPP?CEAPP():'');
-  var lockG=appG+grp('lock','🔐','c1','Admin lock','PIN, pattern or fingerprint to open this panel',CELu());
+  var lockG=appG+teamG+grp('lock','🔐','c1','Admin lock','PIN, pattern or fingerprint to open this panel',CELu());
   window.CE_HUB=true;var cards='';try{cards=window.CE_CARDS?window.CE_CARDS():''}catch(e){}
   var doc=new DOMParser().parseFromString('<body>'+base+cards+lockG+'</body>','text/html');
   REG={};TIT={};var sign='';
   Array.prototype.forEach.call(doc.body.children,function(el){
-   if(el.tagName==='H1')return;if(el.id==='sshub'||el.id==='ssb'||(el.querySelector&&el.querySelector('#sshub,#g_en,#g_ur,#gmode')))return;var k=keyOf(el);
+   if(el.tagName==='H1')return;if(el.id==='sshub'||el.id==='ssb'||el.id==='teamc'||(el.classList&&el.classList.contains('ssg'))||(el.querySelector&&el.querySelector('#sshub,#g_en,#g_ur,#gmode')))return;var k=keyOf(el);
    if(k==='signout'){sign=el.outerHTML;return}
    if(k==='other'){k='contacts'}
    var tag=el.tagName==='DETAILS'?el.outerHTML:el.outerHTML;
@@ -77,6 +79,7 @@
   var body=cur[5].map(function(k){return REG[k]||''}).join('');
   return '<div class="shp"><button class="o" onclick="shOpen(\'\')" style="margin-bottom:8px">← Settings</button><h1 style="margin-top:4px">'+cur[1]+' '+cur[3]+'</h1><div class="mute hlp" style="margin:-6px 0 10px">'+cur[4]+'</div>'+body+'</div>'+sign};
 
+ window.CE_SH=function(){return SH};
  window.shOpen=function(k){setSH(k);draw();scrollTo(0,0)};
  window.shClear=function(){var i=document.getElementById('shq');if(i)i.value='';shSearch('')};
  window.shSearch=function(v){

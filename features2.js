@@ -13,7 +13,7 @@
  var sent={},sentN=0;
  function report(msg,src){
   try{
-   msg=String(msg||'').slice(0,400);if(!msg||/^Script error/i.test(msg)||/ResizeObserver|Non-Error promise rejection|Load failed|Failed to fetch|NetworkError|AbortError/i.test(msg))return;
+   msg=String(msg||'').slice(0,400);if(!msg||/^Script error/i.test(msg)||/^Rejected$|^undefined$|^null$|^\[object|ResizeObserver|Non-Error promise rejection|Load failed|Failed to fetch|NetworkError|AbortError/i.test(msg))return;
    var k=msg+'|'+src;if(sent[k]||sentN>=6||typeof sb==='undefined')return;sent[k]=1;sentN++;
    Promise.resolve(sb.rpc('log_client_error',{p_msg:msg,p_src:String(src||'').slice(0,200),p_ua:String(navigator.userAgent||'').slice(0,200)})).catch(function(){});
   }catch(e){}}
@@ -44,28 +44,32 @@
  function lvFetch(){
   if(LV.busy||Date.now()-LV.t<45000||typeof sb==='undefined')return;LV.busy=true;
   Promise.resolve(sb.rpc('my_level')).then(function(r){LV.busy=false;LV.t=Date.now();if(r&&r.data&&typeof r.data==='object'){LV.d=r.data;try{localStorage.setItem('ce_lv',JSON.stringify(r.data))}catch(e){}lvCard()}},function(){LV.busy=false});}
- var LN={bronze:['🥉','Bronze','برونز'],silver:['🥈','Silver','سلور'],gold:['🥇','Gold','گولڈ']},LO=['bronze','silver','gold'];
  var dfmt=function(x){try{return new Date(x).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
  function lvInfo(){
-  var d=LV.d;if(!d)return null;var th={bronze:0,silver:Number(d.silver)||0,gold:Number(d.gold)||0},at={bronze:d.bronze_at,silver:d.silver_at,gold:d.gold_at};
-  return{d:d,th:th,at:at,earned:Number(d.earned)||0,cur:LO.indexOf(d.level)<0?'bronze':d.level}}
+  var d=LV.d;if(!d||!d.levels||!d.levels.length)return null;
+  var L=d.levels,cur=Math.max(1,Math.min(L.length,Number(d.level)||1));
+  return{L:L,cur:cur,n:L.length,earned:Number(d.earned)||0}}
+ var lvName=function(l){return T('Level '+l.n,'لیول '+l.n)+(l.name?' · '+l.name:'')};
  function lvHtml(){
   var I=lvInfo();if(!I)return '';
-  var ci=LO.indexOf(I.cur),lv=LN[I.cur],ni=ci<2?LO[ci+1]:null,nn=ni?LN[ni]:null;
-  var base=I.th[I.cur],next=ni?I.th[ni]:0,pct=next>0?Math.max(4,Math.min(100,Math.round((I.earned-base)/Math.max(1,next-base)*100))):100;
-  var steps=LO.map(function(k,i){return '<span class="lvs'+(i<ci?' done':i===ci?' now':'')+'" title="'+LN[k][1]+'"><b>'+LN[k][0]+'</b></span>'}).join('<i class="lvl"></i>');
-  return '<span class="lvm lv-'+I.cur+'" aria-hidden="true">'+lv[0]+'</span><span class="lvx"><span class="lvtop"><span class="lvk">'+T('YOUR LEVEL','آپ کا لیول')+'</span><span class="lvst">'+steps+'</span></span><span class="lvn">'+(ur()?lv[2]+' لیول':lv[1]+' level')+'</span><span class="lvbar"><i style="width:'+pct+'%"></i></span><small>'+(ni?T(num(Math.max(0,next-I.earned))+' more points to reach '+nn[1],num(Math.max(0,next-I.earned))+' مزید پوائنٹس سے '+nn[2]+' لیول'):T('Top level reached. Thank you!','سب سے اونچا لیول مل گیا۔ شکریہ!'))+'</small></span><span class="lvr"><em aria-hidden="true">›</em></span>'}
- window.CE_lvHero=function(){try{if(!LV.d){var c=localStorage.getItem('ce_lv');if(c)LV.d=JSON.parse(c)}}catch(e){}return lvHtml()};
+  var c=I.L[I.cur-1],nx=I.cur<I.n?I.L[I.cur]:null;
+  var base=Number(c.p)||0,next=nx?Number(nx.p):0,pct=nx?Math.max(4,Math.min(100,Math.round((I.earned-base)/Math.max(1,next-base)*100))):100;
+  var segs=I.L.map(function(l){return '<i class="'+(l.n<I.cur?'d':l.n===I.cur?'c':'')+'"></i>'}).join('');
+  var left=nx?T(num(Math.max(0,next-I.earned))+' more points to reach '+lvName(nx),num(Math.max(0,next-I.earned))+' مزید پوائنٹس سے '+lvName(nx)):T('Top level reached. Thank you!','سب سے اونچا لیول مل گیا۔ شکریہ!');
+  return '<span class="lvring" style="--p:'+(pct*3.6)+'deg" aria-hidden="true"><span class="lvin"><small>'+T('LEVEL','لیول')+'</small><b>'+I.cur+'</b></span></span>'
+   +'<span class="lvx"><span class="lvk">'+T('YOUR LEVEL','آپ کا لیول')+' · '+I.cur+' / '+I.n+'</span><span class="lvn">'+lvName(c)+'</span><span class="lvsegs">'+segs+'</span><small>'+left+'</small></span>'
+   +'<span class="lvr"><em aria-hidden="true">›</em></span><img class="lvcr" src="logo-mark.svg?v=17" alt="" aria-hidden="true">'}
+ window.CE_lvHero=function(){try{if(!LV.d){var c=localStorage.getItem('ce_lv');if(c){var o=JSON.parse(c);if(o&&o.levels)LV.d=o}}}catch(e){}return lvHtml()};
  function lvCard(){
   if(typeof tab==='undefined'||tab!=='home'||!LV.d)return;var el=document.getElementById('lvc');if(!el)return;
   var h=lvHtml();if(el.getAttribute('data-h')!==h){el.innerHTML=h;el.setAttribute('data-h',h)}
   el.setAttribute('aria-label',T('Your level. Tap to see all levels','آپ کا لیول۔ سب لیول دیکھنے کے لیے دبائیں'));
   el.onclick=function(){window.CE_lvSheet&&CE_lvSheet()};el.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}}}
  window.CE_lvSheet=function(){
-  var I=lvInfo();if(!I)return;var ci=LO.indexOf(I.cur);
-  var rows=LO.map(function(k,i){var l=LN[k],reached=i<=ci,when=I.at[k],cur=i===ci,pts=I.th[k];
-   var st=reached?(i===0?T('Started with your account','آپ کے اکاؤنٹ کے ساتھ شروع')+(when?' · '+dfmt(when):''):T('Reached','حاصل ہوا')+(when?' '+dfmt(when):'')+' · '+T('at '+num(pts)+' points',num(pts)+' پوائنٹس پر')):T('Needs '+num(pts)+' points · '+num(Math.max(0,pts-I.earned))+' to go',num(pts)+' پوائنٹس درکار · '+num(Math.max(0,pts-I.earned))+' باقی');
-   return '<div class="lvrow lv-'+k+(reached?' on':' off')+(cur?' cur':'')+'"><span class="lvb">'+l[0]+'</span><span class="lvt"><b>'+(ur()?l[2]:l[1])+(cur?' <em class="lvhere">'+T('You are here','آپ یہاں ہیں')+'</em>':'')+'</b><small>'+st+'</small></span><span class="lvtick" aria-hidden="true">'+(reached?'✓':'🔒')+'</span></div>'}).join('');
+  var I=lvInfo();if(!I)return;
+  var rows=I.L.map(function(l){var reached=l.n<=I.cur,cur=l.n===I.cur,pts=Number(l.p)||0;
+   var st=reached?(l.n===1?T('Started with your account','آپ کے اکاؤنٹ کے ساتھ شروع')+(l.at?' · '+dfmt(l.at):''):T('Reached','حاصل ہوا')+(l.at?' '+dfmt(l.at):'')+' · '+T('at '+num(pts)+' points',num(pts)+' پوائنٹس پر')):T('Needs '+num(pts)+' points · '+num(Math.max(0,pts-I.earned))+' to go',num(pts)+' پوائنٹس درکار · '+num(Math.max(0,pts-I.earned))+' باقی');
+   return '<div class="lvrow'+(reached?' on':' off')+(cur?' cur':'')+'"><span class="lvq">'+l.n+'</span><span class="lvt"><b>'+lvName(l)+(cur?' <em class="lvhere">'+T('You are here','آپ یہاں ہیں')+'</em>':'')+'</b><small>'+st+'</small></span><span class="lvtick" aria-hidden="true">'+(reached?'✓':'🔒')+'</span></div>'}).join('');
   sheet(T('Your levels','آپ کے لیول'),T('Total earned: '+num(I.earned)+' points','کل کمائی: '+num(I.earned)+' پوائنٹس'),'<div class="lvlad">'+rows+'</div><div class="mute" style="margin-top:10px">'+T('Levels grow with the points you earn from tasks, offers, bonuses and prizes. Deposits do not count.','لیول ان پوائنٹس سے بڑھتا ہے جو آپ ٹاسک، آفرز، بونس اور انعام سے کماتے ہیں۔ ڈپازٹ شمار نہیں ہوتا۔')+'</div>',T('Close','بند کریں'),'closeW()')};
 
  /* ---------- 4) new-user checklist ---------- */
@@ -160,16 +164,17 @@
  var css=document.createElement('style');
  css.textContent='#ce-mt{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg,#0b0b14);color:var(--ink,#fff)}'
  +'#ce-mt .mtc{max-width:360px;width:100%;text-align:center}#ce-mt .mti{font-size:52px;margin-bottom:8px}#ce-mt b{font-size:20px}#ce-mt p{margin:10px 0 18px;line-height:1.6;opacity:.85}'
- +'.lvh{display:flex!important;align-items:center;gap:14px;cursor:pointer;min-height:112px;margin-bottom:12px;padding:18px 16px;color:#fff;text-align:start}.lvh:focus-visible{outline:2px solid #fff;outline-offset:2px}.lvh:active{transform:scale(.99)}'
- +'.lv-bronze{--lc1:rgba(205,127,50,.30);--lc2:rgba(245,158,11,.08);--lc3:rgba(205,127,50,.55)}.lv-silver{--lc1:rgba(203,213,225,.34);--lc2:rgba(148,163,184,.10);--lc3:rgba(203,213,225,.6)}.lv-gold{--lc1:rgba(251,191,36,.38);--lc2:rgba(245,158,11,.12);--lc3:rgba(251,191,36,.7)}'
- +'.lvm{flex:none;width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;line-height:1;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.75),var(--lc1) 70%);border:3px solid var(--lc3);box-shadow:0 8px 20px rgba(0,0,0,.28),inset 0 -5px 12px rgba(0,0,0,.18)}.lvtop{display:flex;align-items:center;justify-content:space-between;gap:8px}.lvx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.lvh .lvk{font-size:11px;letter-spacing:.16em;font-weight:800;opacity:.75}.lvh .lvn{font-size:24px;font-weight:800;line-height:1.1}.lvh .lvx small{opacity:.85;font-size:12.5px}.lvh .lvbar{height:9px;background:rgba(255,255,255,.22)}.lvh .lvbar i{background:linear-gradient(90deg,#fff,#ffe08a);box-shadow:0 0 12px rgba(255,224,138,.7)}.lvh .lvs{background:rgba(255,255,255,.18)}.lvh .lvl{background:rgba(255,255,255,.35)}.lvh .lvr em{opacity:.85;font-size:26px}'
- +'.lvb{flex:none;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.55),var(--lc1));border:2px solid var(--lc3);box-shadow:inset 0 -4px 10px rgba(0,0,0,.18)}'
- +'.lvt{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.lvk{font-size:10px;letter-spacing:.14em;font-weight:800;opacity:.65}.lvn{font-size:18px;font-weight:800;line-height:1.1}.lvt small{opacity:.75;font-size:12px}'
- +'.lvbar{display:block;height:8px;border-radius:99px;background:rgba(128,128,160,.25);overflow:hidden}.lvbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#cd7f32,#f59e0b);box-shadow:0 0 10px rgba(245,158,11,.6)}'
- +'.lv-silver .lvbar i{background:linear-gradient(90deg,#94a3b8,#e2e8f0)}.lv-gold .lvbar i{background:linear-gradient(90deg,#f59e0b,#fde047)}'
- +'.lvr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}.lvr em{font-style:normal;font-size:22px;opacity:.6;line-height:1}'
- +'.lvst{display:flex;align-items:center;gap:2px}.lvs{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;background:rgba(128,128,160,.2);filter:grayscale(1);opacity:.55}.lvs b{font-weight:400}.lvs.done,.lvs.now{filter:none;opacity:1;background:var(--lc1)}.lvs.now{box-shadow:0 0 0 2px var(--lc3)}.lvl{width:6px;height:2px;background:rgba(128,128,160,.4);border-radius:2px}'
- +'.lvlad{display:flex;flex-direction:column;gap:8px}.lvrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;border:1px solid var(--lc3,rgba(128,128,160,.3));background:linear-gradient(135deg,var(--lc1),var(--lc2))}.lvrow.off{opacity:.6;filter:saturate(.5)}.lvrow .lvb{width:44px;height:44px;font-size:24px}.lvrow b{font-size:15px}.lvhere{font-style:normal;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--pri,#6d5dfc);color:#fff;margin-inline-start:6px;vertical-align:middle}.lvtick{font-weight:800;font-size:16px;color:#12994a}.lvrow.off .lvtick{color:inherit;opacity:.7}.lvrow.cur{box-shadow:0 0 0 2px var(--lc3)}'
+ +'.lvh{display:flex!important;align-items:center;gap:16px;cursor:pointer;min-height:118px;margin-bottom:12px;padding:18px 16px;color:#fff;text-align:start;overflow:hidden}.lvh:focus-visible{outline:2px solid #fff;outline-offset:2px}.lvh:active{transform:scale(.99)}'
+ +'.lvring{flex:none;width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#ffe08a var(--p,0deg),rgba(255,255,255,.2) 0);box-shadow:0 0 0 1px rgba(255,255,255,.25),0 8px 22px rgba(0,0,0,.25)}'
+ +'.lvin{width:62px;height:62px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(8,16,60,.92),rgba(24,48,140,.92));line-height:1}.lvin small{font-size:8.5px;letter-spacing:.18em;font-weight:800;opacity:.75;margin-bottom:2px}.lvin b{font-size:30px;font-weight:800;color:#ffe08a}'
+ +'.lvx{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;position:relative;z-index:2}.lvh .lvk{font-size:10.5px;letter-spacing:.14em;font-weight:800;opacity:.75}.lvh .lvn{font-size:22px;font-weight:800;line-height:1.1}.lvh .lvx small{opacity:.88;font-size:12.5px;line-height:1.35}'
+ +'.lvsegs{display:flex;gap:4px}.lvsegs i{flex:1;height:7px;border-radius:99px;background:rgba(255,255,255,.2)}.lvsegs i.d{background:#ffe08a}.lvsegs i.c{background:linear-gradient(90deg,#ffe08a,rgba(255,255,255,.35));box-shadow:0 0 10px rgba(255,224,138,.6)}'
+ +'.lvr{flex:none;position:relative;z-index:2}.lvr em{font-style:normal;font-size:28px;opacity:.85;line-height:1}.lvcr{position:absolute;right:-14px;bottom:-16px;width:92px;opacity:.16;pointer-events:none;z-index:1}'
+ +'.lvq{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;background:var(--grad,linear-gradient(135deg,#3566ff,#6d5dfc));color:#fff}'
+ +'.lvt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.lvt small{opacity:.75;font-size:12px}'
+ +'.lvrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;border:1px solid var(--line,rgba(128,128,160,.3));background:rgba(128,128,160,.08)}.lvrow.off{opacity:.62}.lvrow.off .lvq{background:rgba(128,128,160,.3);color:inherit}.lvrow b{font-size:15px}.lvrow.cur{border-color:var(--pri,#6d5dfc);box-shadow:0 0 0 2px var(--pri,#6d5dfc)}'
+ +'.lvhere{font-style:normal;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--pri,#6d5dfc);color:#fff;margin-inline-start:6px;vertical-align:middle}.lvtick{font-weight:800;font-size:16px;color:#12994a}.lvrow.off .lvtick{color:inherit;opacity:.7}'
+ +'.lvlad{display:flex;flex-direction:column;gap:8px}'
  +'.obc .obh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.obr{display:flex;align-items:center;gap:10px;padding:8px 0}.obr>span:nth-child(2){flex:1}'
  +'.obk{width:22px;height:22px;border-radius:50%;border:2px solid var(--line,rgba(128,128,160,.4));display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}.obr.ok .obk{background:#12994a;border-color:#12994a;color:#fff}'
  +'.obc .g{margin-top:8px}.faq input{width:100%;margin:10px 0 6px}.faqi{border-top:1px solid var(--line,rgba(128,128,160,.25));padding:8px 0}.faqi summary{cursor:pointer;font-weight:600}.faqi div{margin-top:6px;opacity:.85;line-height:1.55}';

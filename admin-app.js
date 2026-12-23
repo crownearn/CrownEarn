@@ -2,11 +2,6 @@
 (function(){
  /* ----- app manifest + service worker (same sw.js as the main app: it also shows push alerts) ----- */
  try{
-  var l=document.createElement('link');l.rel='manifest';l.href='admin-manifest.json?v=1';document.head.appendChild(l);
-  var a=document.createElement('link');a.rel='apple-touch-icon';a.href='icon-192.png?v=24';document.head.appendChild(a);
-  var m=document.createElement('meta');m.name='apple-mobile-web-app-capable';m.content='yes';document.head.appendChild(m);
-  m=document.createElement('meta');m.name='mobile-web-app-capable';m.content='yes';document.head.appendChild(m);
-  m=document.createElement('meta');m.name='theme-color';m.content='#050a1a';document.head.appendChild(m);
   if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
  }catch(e){}
  var IP=null;
@@ -14,6 +9,18 @@
  addEventListener('appinstalled',function(){IP=null;try{toast('App installed')}catch(e){}});
  var standalone=function(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true};
  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+
+ /* ----- gentle reminder when no admin lock is set ----- */
+ function lockHint(){
+  try{
+   var app=document.getElementById('app');if(!app||typeof tab==='undefined'||tab!=='inbox'||document.getElementById('lkhint'))return;
+   if(!window.CEL||CEL.status().on||window.ROLE&&window.ROLE!=='owner')return;
+   if(localStorage.getItem('adm_lockhint')==='1')return;
+   var d=document.createElement('div');d.id='lkhint';d.className='card';d.style.cssText='display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap';
+   d.innerHTML='<span style="font-size:22px">🔐</span><div style="flex:1;min-width:150px"><b>Protect this panel</b><div class="mute" style="font-size:12px">Set a PIN, pattern or fingerprint so it asks for a code every time it opens.</div></div><button class="g" aria-label="set the admin lock" onclick="tab=\'settings\';shOpen(\'safe\');SO[\'lock\']=true;draw()">Set it</button><button class="o" aria-label="hide this reminder" onclick="try{localStorage.setItem(\'adm_lockhint\',\'1\')}catch(e){}this.parentNode.remove()">Not now</button>';
+   var h1=app.querySelector('h1');if(h1)h1.insertAdjacentElement('afterend',d);else app.insertBefore(d,app.firstChild);
+  }catch(e){}}
+ setInterval(lockHint,1200);
 
  /* ----- push helpers ----- */
  var pushOk=function(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window};

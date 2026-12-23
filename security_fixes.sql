@@ -2650,3 +2650,81 @@ end $f$;
 revoke all on function public.trg_alert_chat() from public, anon, authenticated;
 drop trigger if exists a_chat_alert on public.messages;
 create trigger a_chat_alert after insert on public.messages for each row execute function public.trg_alert_chat();
+-- ============================================================
+-- 34. Levels you control (1..N, points + optional names) and a safe offer-log reader
+-- ============================================================
+-- levels are stored as JSON in settings.text_value, key 'lvl_list':
+--   [{"p":0,"n":""},{"p":5000,"n":"Bronze"},{"p":20000,"n":""}, ...]   p = points earned in total, n = optional name
+insert into public.settings(key, value, text_value) values ('lvl_list', 0, null) on conflict (key) do nothing;
+
+create or replace function public.lvl_def() returns jsonb language plpgsql stable security definer set search_path to 'public' as $f$
+declare t text; j jsonb;
+begin
+  select text_value into t from settings where key = 'lvl_list';
+  if t is not null and t <> '' then
+    begin j := t::jsonb; exception when others then j := null; end;
+    if j is not null and jsonb_typeof(j) = 'array' and jsonb_array_length(j) >= 2 then return j; end if;
+  end if;
+  return jsonb_build_array(jsonb_build_object('p', 0, 'n', ''),
+                           jsonb_build_object('p', coalesce(setting('lvl_silver'), 20000), 'n', ''),
+                           jsonb_build_object('p', coalesce(setting('lvl_gold'), 100000), 'n', ''));
+end $f$;
+revoke all on function public.lvl_def() from public, anon, authenticated;
+
+create or replace function public.admin_set_levels(p_levels jsonb) returns void language plpgsql security definer set search_path to 'public' as $f$
+declare n int; i int; prev numeric := -1; cur numeric;
+begin
+  if not is_admin() then raise exception 'Admin only'; end if;
+  if p_levels is null or jsonb_typeof(p_levels) <> 'array' then raise exception 'Invalid levels'; end if;
+  n := jsonb_array_length(p_levels);
+  if n < 2 or n > 12 then raise exception 'Use between 2 and 12 levels'; end if;
+  for i in 0 .. n - 1 loop
+    cur := (p_levels -> i ->> 'p')::numeric;
+    if cur is null or cur < 0 then raise exception 'Level % needs a points number', i + 1; end if;
+    if i = 0 and cur <> 0 then raise exception 'Level 1 must start at 0 points'; end if;
+    if cur <= prev then raise exception 'Each level needs more points than the one before it'; end if;
+    if length(coalesce(p_levels -> i ->> 'n', '')) > 24 then raise exception 'Level names can have at most 24 letters'; end if;
+    prev := cur;
+  end loop;
+  insert into settings(key, value, text_value) values ('lvl_list', n, p_levels::text)
+    on conflict (key) do update set value = excluded.value, text_value = excluded.text_value;
+end $f$;
+revoke all on function public.admin_set_levels(jsonb) from public, anon;
+grant execute on function public.admin_set_levels(jsonb) to authenticated;
+
+create or replace function public.my_level() returns jsonb language plpgsql stable security definer set search_path to 'public' as $f$
+declare e numeric; d jsonb; n int; i int; lv int := 1; out jsonb := '[]'::jsonb; p numeric; at timestamptz; nm text; born timestamptz;
+begin
+  if auth.uid() is null then return null; end if;
+  d := lvl_def(); n := jsonb_array_length(d);
+  select created_at into born from profiles where id = auth.uid();
+  select coalesce(max(run), 0) into e from (
+    select sum(points) over (order by created_at, id) as run from ledger
+     where user_id = auth.uid() and points > 0
+       and kind in ('task_reward','offer','mission','daily_bonus','referral','referral_bonus','draw_win','onboarding')) t;
+  for i in 0 .. n - 1 loop
+    p := (d -> i ->> 'p')::numeric; nm := coalesce(d -> i ->> 'n', '');
+    if i = 0 then at := born;
+    else
+      select min(created_at) into at from (
+        select created_at, sum(points) over (order by created_at, id) as run from ledger
+         where user_id = auth.uid() and points > 0
+           and kind in ('task_reward','offer','mission','daily_bonus','referral','referral_bonus','draw_win','onboarding')) t
+       where run >= p;
+    end if;
+    if e >= p then lv := i + 1; end if;
+    out := out || jsonb_build_array(jsonb_build_object('n', i + 1, 'name', nm, 'p', p, 'at', case when e >= p then at else null end));
+  end loop;
+  return jsonb_build_object('earned', e, 'level', lv, 'count', n, 'levels', out);
+end $f$;
+revoke all on function public.my_level() from public, anon;
+grant execute on function public.my_level() to authenticated;
+
+-- offer log for staff (the table itself stays closed)
+create or replace function public.admin_offer_events() returns jsonb language plpgsql stable security definer set search_path to 'public' as $f$
+begin
+  if not is_staff() then raise exception 'Staff only'; end if;
+  return coalesce((select jsonb_agg(to_jsonb(x) order by x.created_at desc) from (select * from offer_events order by created_at desc limit 200) x), '[]'::jsonb);
+end $f$;
+revoke all on function public.admin_offer_events() from public, anon;
+grant execute on function public.admin_offer_events() to authenticated;

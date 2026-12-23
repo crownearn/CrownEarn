@@ -9,6 +9,32 @@
   lvl_gold:'Points needed for Gold level (earned in total)',
   onboard_bonus:'Bonus points for finishing the new-user checklist (0 = no bonus)'});
 
+
+ /* ----- levels editor: any number of levels (2 to 12), points for each, optional names ----- */
+ var LVD=null;
+ function lvlRead(){
+  var r=sv('lvl_list'),a=null;
+  try{if(r.text_value){a=JSON.parse(r.text_value)}}catch(e){}
+  if(!Array.isArray(a)||a.length<2)a=[{p:0,n:''},{p:Number(sv('lvl_silver').value)||20000,n:''},{p:Number(sv('lvl_gold').value)||100000,n:''}];
+  return a.map(function(x){return{p:Number(x.p)||0,n:String(x.n||'')}})}
+ function lvlCard(){
+  if(!LVD)LVD=lvlRead();
+  var rows=LVD.map(function(l,i){
+   return '<div class="lvle" style="display:grid;grid-template-columns:auto 1fr 1fr auto;gap:6px;align-items:center;margin-top:6px"><b style="min-width:62px">Level '+(i+1)+'</b>'
+    +'<input type="number" min="0" inputmode="numeric" aria-label="Points for level '+(i+1)+'" value="'+l.p+'" '+(i===0?'disabled':'')+' oninput="lvlSet('+i+',\'p\',this.value)">'
+    +'<input type="text" maxlength="24" placeholder="Name (optional)" aria-label="Name of level '+(i+1)+'" value="'+h(l.n)+'" oninput="lvlSet('+i+',\'n\',this.value)">'
+    +(i>=2?'<button class="o" aria-label="remove level" onclick="lvlDel('+i+')">✕</button>':'<span></span>')+'</div>'}).join('');
+  return '<div class="card"><b>Member levels</b><div class="mute hlp">Members see Level 1, Level 2, Level 3… on their home page. Level 1 starts at 0 points. For every other level, type the total points a member must have earned (from tasks, offers, bonuses and prizes; deposits do not count). The names are optional and are shown after the number.</div>'
+   +'<div class="mute" style="margin-top:8px;font-size:12px">Level · total points needed · name</div>'+rows
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="o" onclick="lvlAdd()" '+(LVD.length>=12?'disabled':'')+'>+ Add a level</button><button class="g" onclick="lvlSave()">Save levels</button></div></div>'}
+ window.lvlSet=function(i,k,v){if(!LVD)return;LVD[i][k]=k==='p'?(Number(v)||0):String(v)};
+ window.lvlAdd=function(){if(!LVD)LVD=lvlRead();if(LVD.length>=12)return;var last=LVD[LVD.length-1].p;LVD.push({p:last*2||1000,n:''});draw()};
+ window.lvlDel=function(i){if(!LVD||LVD.length<=2)return;LVD.splice(i,1);draw()};
+ window.lvlSave=async function(){
+  var a=LVD.map(function(l,i){return{p:i===0?0:Number(l.p)||0,n:String(l.n||'').trim()}});
+  for(var i=1;i<a.length;i++)if(a[i].p<=a[i-1].p){toast('Level '+(i+1)+' needs more points than level '+i);return}
+  var ok=await rpc('admin_set_levels',{p_levels:a},'Levels saved');LVD=null;if(ok!==false)await load()};
+
  /* ----- small overlay used by the report buttons ----- */
  window.xmClose=function(){var e=document.getElementById('xm');if(e)e.remove()};
  window.xmOpen=function(title,body){
@@ -59,7 +85,7 @@
 
  /* ----- backup (owner only) ----- */
  var BK=['profiles','ledger','deposits','withdrawals','tasks','submissions','missions','user_missions','draws','draw_entries','offer_events','offer_networks','settings','admin_log','messages','scheduled_announcements','staff_invites'];
- async function allRows(t){var out=[],from=0;for(;;){var r=await sb.from(t).select('*').range(from,from+999);if(r.error)throw r.error;var d=r.data||[];out=out.concat(d);if(d.length<1000||out.length>=200000)break;from+=1000}return out}
+ async function allRows(t){if(t==='offer_events'){var q=await sb.rpc('admin_offer_events');if(q.error)throw q.error;return q.data||[]}var out=[],from=0;for(;;){var r=await sb.from(t).select('*').range(from,from+999);if(r.error)throw r.error;var d=r.data||[];out=out.concat(d);if(d.length<1000||out.length>=200000)break;from+=1000}return out}
  window.xBackup=async function(){
   if(xRoleBlock())return;
   if(!await uiConfirm('Download a backup?','One file with all your data will be saved to this device. It contains private details: keep it safe and never share it.','Download',false))return;
@@ -79,7 +105,7 @@
  /* ----- offer log ----- */
  window.xOfferLog=async function(){
   xmOpen('Offer log','<div class="mute">Loading…</div>');
-  var r=await sb.from('offer_events').select('*').order('created_at',{ascending:false}).limit(200);
+  var r=await sb.rpc('admin_offer_events');
   if(r.error){xmOpen('Offer log','<div class="card">Could not load: '+h(r.error.message)+'</div>');return}
   var d=r.data||[];if(!d.length){xmOpen('Offer log','<div class="card mute">No offer payments received yet. They appear here when an offerwall partner confirms an offer.</div>');return}
   var col=function(s){return s==='paid'||s==='ok'||s==='credited'?'#12994a':/revers|charge/i.test(s)?'#e11d48':'#9ca3af'};
@@ -176,7 +202,7 @@
  var _sv=settingsV;settingsV=function(){
   var base=_sv();
   var g=grp('safety','🛡️','c1','Maintenance, backup and reports','Maintenance switch, full backup, offer log, errors and suspicious accounts',mtCard()+toolsCard())
-   +grp('lvl','🏅','c3','Levels and welcome card','Bronze, Silver and Gold levels and the new-member checklist',numC('lvl_silver')+numC('lvl_gold')+obSwitchCard()+numC('onboard_bonus'))
+   +grp('lvl','🏅','c3','Levels and welcome card','Levels 1, 2, 3… you control: how many, points for each, names, and the new-member checklist',lvlCard()+obSwitchCard()+numC('onboard_bonus'))
    +grp('texts','📝','c2','Privacy policy and questions','Privacy policy text and the Help page questions',txtCard()+faqCard());
   var m='<div class="card"><button class="o" onclick="sb.auth.signOut()';
   return base.includes(m)?base.replace(m,g+m):base+g};
