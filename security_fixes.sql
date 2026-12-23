@@ -2540,3 +2540,113 @@ revoke all on function public.my_level() from public, anon;
 grant execute on function public.my_level() to authenticated;
 
 insert into public.settings(key, value) values ('onboard_card', 1) on conflict (key) do nothing;
+-- ============================================================
+-- 33. Admin alerts: only to the owner account(s) (is_admin), per-kind switches
+--     Uses the existing 'announcement' notification (title optional), so the push
+--     function works as before. Switches live in settings (1 = on, 0 = off).
+-- ============================================================
+insert into settings(key,value) values
+ ('an_proof',1),('an_task',1),('an_user',1),('an_chat',1),('an_dispute',1),('an_dep',1),('an_wd',1),('an_owner_only',1)
+on conflict (key) do nothing;
+
+create or replace function public.owner_alert(p_key text, p_title text, p_text text) returns void
+language plpgsql security definer set search_path to 'public' as $f$
+declare a uuid; v numeric; oo numeric;
+begin
+  select value into v from settings where key = p_key;
+  if v is not null and v = 0 then return; end if;
+  select value into oo from settings where key = 'an_owner_only';
+  for a in select id from profiles
+           where not coalesce(is_blocked,false)
+             and (is_admin or (coalesce(oo,1) = 0 and staff_role = 'manager')) loop
+    begin
+      perform notify(a, 'announcement', jsonb_build_object('title', p_title, 'text', p_text, 'admin', true));
+    exception when others then null;
+    end;
+  end loop;
+end $f$;
+revoke all on function public.owner_alert(text,text,text) from public, anon, authenticated;
+
+-- deposits / withdrawals: honour the switches and the owner-only rule
+create or replace function public.trg_admin_alert() returns trigger
+language plpgsql security definer set search_path to 'public' as $f$
+begin
+  if tg_argv[0] = 'admin_dep' then
+    perform owner_alert('an_dep', '💳 New deposit', 'PKR ' || coalesce(new.amount_pkr,0) || ' via ' || coalesce(new.method,'') || '. Open the admin panel to review.');
+  else
+    perform owner_alert('an_wd', '💸 New withdrawal request', 'PKR ' || coalesce(new.amount_pkr,0) || ' to ' || coalesce(new.method,'') || '. Open the admin panel to pay it.');
+  end if;
+  return new;
+exception when others then return new;
+end $f$;
+revoke all on function public.trg_admin_alert() from public, anon, authenticated;
+
+create or replace function public.trg_dispute_alert() returns trigger
+language plpgsql security definer set search_path to 'public' as $f$
+declare tt text;
+begin
+  select title into tt from tasks where id = new.task_id;
+  perform owner_alert('an_dispute', '⚖️ Proof dispute',
+    case when new.appealed and not old.appealed then 'A worker asked you to check a rejected proof' else 'A task owner rejected a proof' end
+    || ': "' || left(coalesce(tt,''),60) || '". Open Inbox in the admin panel.');
+  return new;
+exception when others then return new;
+end $f$;
+revoke all on function public.trg_dispute_alert() from public, anon, authenticated;
+
+-- new proof from a worker
+create or replace function public.trg_alert_proof() returns trigger
+language plpgsql security definer set search_path to 'public' as $f$
+declare tt text; nm text;
+begin
+  if new.status <> 'pending' then return new; end if;
+  select title into tt from tasks where id = new.task_id;
+  select name into nm from profiles where id = new.user_id;
+  perform owner_alert('an_proof', '🧾 New task proof', coalesce(nm,'A member') || ' sent proof for "' || left(coalesce(tt,''),60) || '".');
+  return new;
+exception when others then return new;
+end $f$;
+revoke all on function public.trg_alert_proof() from public, anon, authenticated;
+drop trigger if exists a_proof_alert on public.submissions;
+create trigger a_proof_alert after insert on public.submissions for each row execute function public.trg_alert_proof();
+
+-- new task waiting for review
+create or replace function public.trg_alert_task() returns trigger
+language plpgsql security definer set search_path to 'public' as $f$
+begin
+  if new.status <> 'review' then return new; end if;
+  perform owner_alert('an_task', '⭐ New task to review', '"' || left(coalesce(new.title,''),60) || '" is waiting for your approval.');
+  return new;
+exception when others then return new;
+end $f$;
+revoke all on function public.trg_alert_task() from public, anon, authenticated;
+drop trigger if exists a_task_alert on public.tasks;
+create trigger a_task_alert after insert on public.tasks for each row execute function public.trg_alert_task();
+
+-- new member
+create or replace function public.trg_alert_user() returns trigger
+language plpgsql security definer set search_path to 'public' as $f$
+begin
+  perform owner_alert('an_user', '👤 New member', coalesce(new.name,'Someone') || ' just joined.');
+  return new;
+exception when others then return new;
+end $f$;
+revoke all on function public.trg_alert_user() from public, anon, authenticated;
+drop trigger if exists a_user_alert on public.profiles;
+create trigger a_user_alert after insert on public.profiles for each row execute function public.trg_alert_user();
+
+-- new chat message from a member
+create or replace function public.trg_alert_chat() returns trigger
+language plpgsql security definer set search_path to 'public' as $f$
+declare nm text;
+begin
+  if new.sender <> 'user' then return new; end if;
+  select name into nm from profiles where id = new.user_id;
+  perform owner_alert('an_chat', '💬 New message from ' || coalesce(nm,'a member'),
+    case new.kind when 'voice' then '🎤 Voice message' when 'image' then '🖼️ Picture' when 'video' then '🎬 Video' else left(coalesce(new.body,''),120) end);
+  return new;
+exception when others then return new;
+end $f$;
+revoke all on function public.trg_alert_chat() from public, anon, authenticated;
+drop trigger if exists a_chat_alert on public.messages;
+create trigger a_chat_alert after insert on public.messages for each row execute function public.trg_alert_chat();

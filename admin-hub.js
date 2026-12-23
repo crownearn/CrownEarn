@@ -7,7 +7,7 @@
   ['earn','🎁','c3','Earning tools','Offerwall partners, missions, levels and the welcome card',['offers','missions','lvl']],
   ['look','🎨','c1','Website look','Theme, design, editor, instruction pages and guide videos',['theme','design','editor','gpages','gv']],
   ['talk','📣','c2','Messages and texts','Announcement, support, terms, privacy, questions and contacts',['news','terms','texts','contacts']],
-  ['safe','🛡️','c1','Safety and team','Admin lock, two-step login, maintenance, backup, reports, cleanup and team',['lock','mfa','safety','clean','team']]];
+  ['safe','🛡️','c1','Safety and team','Install app, phone alerts, password, admin lock, two-step login, maintenance, backup, reports, cleanup and team',['app','lock','mfa','safety','clean','team']]];
  var SH='',REG={},TIT={};
  try{SH=sessionStorage.getItem('adm_sh')||''}catch(e){}
  var setSH=function(v){SH=v;try{sessionStorage.setItem('adm_sh',v)}catch(e){}};
@@ -55,7 +55,8 @@
  var _sv=settingsV;
  settingsV=function(){
   var base=_sv();
-  var lockG=grp('lock','🔐','c1','Admin lock','PIN, pattern or fingerprint to open this panel',CELu());
+  var appG=grp('app','📲','c2','Admin app, alerts and password','Install the app, phone alerts for every event, your own admin password',window.CEAPP?CEAPP():'');
+  var lockG=appG+grp('lock','🔐','c1','Admin lock','PIN, pattern or fingerprint to open this panel',CELu());
   window.CE_HUB=true;var cards='';try{cards=window.CE_CARDS?window.CE_CARDS():''}catch(e){}
   var doc=new DOMParser().parseFromString('<body>'+base+cards+lockG+'</body>','text/html');
   REG={};TIT={};var sign='';
