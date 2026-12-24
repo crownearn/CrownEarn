@@ -7,7 +7,8 @@
   ['earn','🎁','c3','Earning tools','Offerwall partners, missions, levels and the welcome card',['offers','missions','lvl']],
   ['look','🎨','c1','Website look','Theme, design, editor, instruction pages and guide videos',['theme','design','editor','gpages','gv']],
   ['talk','📣','c2','Messages and texts','Announcement, support, terms, privacy, questions and contacts',['news','terms','texts','contacts']],
-  ['safe','🛡️','c1','Safety and team','Install app, phone alerts, password, admin lock, two-step login, maintenance, backup, reports, cleanup and team',['app','lock','mfa','safety','clean','team']]];
+  ['app','📲','c2','Alerts and admin app','Phone alerts for every event, install the admin app, your admin password',['app']],
+  ['safe','🛡️','c1','Safety and team','Admin lock, two-step login, maintenance, backup, reports, cleanup and team',['lock','mfa','safety','clean','team']]];
  var SH='',REG={},TIT={};
  try{SH=sessionStorage.getItem('adm_sh')||''}catch(e){}
  var setSH=function(v){SH=v;try{sessionStorage.setItem('adm_sh',v)}catch(e){}};

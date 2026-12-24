@@ -13,7 +13,7 @@
  /* ----- gentle reminder when no admin lock is set ----- */
  function lockHint(){
   try{
-   var app=document.getElementById('app');if(!app||typeof tab==='undefined'||tab!=='inbox'||document.getElementById('lkhint'))return;
+   var app=document.getElementById('app');if(!app||typeof tab==='undefined'||tab!=='inbox'||(typeof IBX!=='undefined'&&IBX)||document.getElementById('lkhint'))return;
    if(!window.CEL||CEL.status().on||window.ROLE&&window.ROLE!=='owner')return;
    if(localStorage.getItem('adm_lockhint')==='1')return;
    var d=document.createElement('div');d.id='lkhint';d.className='card';d.style.cssText='display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap';

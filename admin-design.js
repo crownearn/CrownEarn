@@ -64,7 +64,7 @@ function ceEditorCard(){return `<div class="card"><div class="hlp">Open your rea
 async function ceResetLay(){if(!await uiConfirm('Reset all edits?','All renamed, hidden and moved buttons go back to the original.','Reset',true))return;await rpc('set_text_setting',{p_key:'ui_layout',p_text:'{}'},'Reset')}
 if(SO.editor===undefined)SO.editor=true;
 const _sv5=settingsV;
-settingsV=function(){const g=grp('gpages','📖','c2','Instruction pages','Pages shown after login',ceGuideCard())+grp('editor','✏️','c1','Website editor','Rename, hide and move buttons in the real app',ceEditorCard())+grp('theme','🖌️','c2','Website theme','Pick a full look for the whole site',ceThemeCard())+grp('design','🎨','c1','Website design','Logos, buttons, colours, texts',CE_SLOTS.map(ceLogoCard).join('')+ceDesignCard())
+settingsV=function(){const g=grp('gpages','📖','c2','Instruction pages','Pages shown after login',ceGuideCard())+grp('editor','✏️','c1','Website editor','Rename, hide and move buttons in the real app',ceEditorCard())+grp('theme','🖌️','c2','Website theme','Pick a full look for the whole site',ceThemeCard())+grp('design','🎨','c1','Website design','Logos, buttons, colours, texts',ceBrandCard()+CE_SLOTS.map(ceLogoCard).join('')+ceDesignCard())
  +grp('wdopt','💸','c0','Withdrawal options','Amounts and fees users can pick',ceTiersCard());
  const m='<div class="card"><button class="o" onclick="sb.auth.signOut()',h=_sv5();return h.includes(m)?h.replace(m,g+m):h+g};
 function ceAdminLogo(){try{const u=ceUrl(sv('logo_admin').text_value||''),i=document.querySelector('.ah img');if(i){if(u){i.style.display='';i.src=u}}}catch(e){}}
@@ -230,3 +230,13 @@ async function ceSaveGp(){const pages=[...document.querySelectorAll('#gp_rows .g
  const j=JSON.stringify(pages);if(j.length>11500){toast('Too much text or too many pages');return}
  await rpc('set_guide_setting',{p_key:'guide_pages',p_val:j},'Saved('+pages.length+')')}
 ;
+
+/* ----- one-tap choice of the app logo: new C-crown (default) or the classic crown ----- */
+function ceBrandNow(){const a=['main','login','loading','admin'].map(k=>(sv('logo_'+k).text_value||'').trim());return a.every(x=>x==='logo-mark.svg')?'classic':a.every(x=>x==='')?'new':'custom'}
+function ceBrandCard(){const m=ceBrandNow();
+ return `<div class="card"><b>App logo style</b><div class="mute hlp">Choose the logo members see on the loading screen, login page and home header. The new logo has twinkling stars and a moving glint on its ring. The picture on the phone home screen is chosen when the app is installed.</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+ <button class="${m==='new'?'g':'o'}" aria-label="use the new C crown logo" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px" onclick="ceBrandSet('new')"><span style="display:inline-block;width:64px;height:64px;border-radius:16px;background:#fff url(logo-c.png) center/cover"></span><span>New C-crown${m==='new'?' ✓':''}</span></button>
+ <button class="${m==='classic'?'g':'o'}" aria-label="use the classic crown logo" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px" onclick="ceBrandSet('classic')"><span style="display:inline-block;width:64px;height:64px;border-radius:16px;background:#12204f url(logo-mark.svg) center/70% no-repeat"></span><span>Classic crown${m==='classic'?' ✓':''}</span></button></div>
+ ${m==='custom'?'<div class="mute hlp" style="margin-top:8px">You are using your own uploaded logo in some places. Pressing a button above replaces all of them.</div>':''}</div>`}
+async function ceBrandSet(w){const v=w==='classic'?'logo-mark.svg':'';for(const k of ['main','login','loading','admin']){const{error}=await sb.rpc('set_text_setting',{p_key:'logo_'+k,p_text:v});if(error){toast(error.message);return}}toast(w==='classic'?'Classic crown selected':'New logo selected');await load()}
