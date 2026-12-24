@@ -21,12 +21,13 @@
  var star=function(x,y,r){return 'M'+x+' '+(y-r)+' Q'+x+' '+y+' '+(x+r)+' '+y+' Q'+x+' '+y+' '+x+' '+(y+r)+' Q'+x+' '+y+' '+(x-r)+' '+y+' Q'+x+' '+y+' '+x+' '+(y-r)+'Z'};
  window.ceLogoFx=function(size,src,noFx){
   src=src||'logo-c.png?v=1';
+  var vv=/logo-v\d+\.png/.test(src);if(/logo-x\d+\.png/.test(src))noFx=true;
   var u=Math.random().toString(36).slice(2,6),s='';
   if(!noFx){
    var blobs='',stars='';
    S.forEach(function(t,i){
     var x=t[0],y=t[1],r=t[2],d=t[3];
-    if(i!==2)blobs+='<circle class="blob bl" fill="url(#w'+u+')" cx="'+x+'" cy="'+y+'" r="'+(r*1.3)+'" style="animation-delay:'+d+'s"/>';
+    if(i!==2&&!vv)blobs+='<circle class="blob bl" fill="url(#w'+u+')" cx="'+x+'" cy="'+y+'" r="'+(r*1.3)+'" style="animation-delay:'+d+'s"/>';
     stars+='<g class="st" style="animation-delay:'+d+'s"><path d="'+star(x,y,r)+'" fill="url(#g'+u+')"/><path d="'+star(x,y,r*.46)+'" fill="#fff"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*.2)+'" fill="#fff"/></g>'});
    s='<svg viewBox="0 0 1254 1254" aria-hidden="true"><defs><radialGradient id="w'+u+'"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="g'+u+'"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#ffe27a"/><stop offset="1" stop-color="#f5a600" stop-opacity=".1"/></radialGradient>'
     +'<linearGradient id="r'+u+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fff6c8"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>'
@@ -34,5 +35,6 @@
     +'<ellipse class="gl" cx="632" cy="705" rx="572" ry="192" transform="rotate(-17 632 705)" fill="none" stroke="url(#r'+u+')" stroke-width="40" stroke-linecap="round" pathLength="1150"/>'
     +'<ellipse class="gl2" cx="632" cy="705" rx="572" ry="192" transform="rotate(-17 632 705)" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" pathLength="1150"/></svg>'}
   return '<span class="cel" style="--s:'+size+'px" aria-hidden="true"><img src="'+src+'" alt="">'+s+'</span>'};
+ window.ceLogoPick=function(size,u){u=String(u||'');if(/^logo-[vx]\d+\.png$/.test(u))return ceLogoFx(size,u);return u?'<img src="'+u.replace(/"/g,'')+'" width="'+size+'" height="'+size+'" alt="" style="object-fit:contain;border-radius:22%">':ceLogoFx(size)};
  var st=document.createElement('style');st.id='cel-css';st.textContent=CSS;document.head.appendChild(st);
 })();

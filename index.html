@@ -19,20 +19,20 @@
 <link rel="preconnect" href="https://moumogjmoawzxgdpilyl.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=25">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=27">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CrownEarn">
 <meta property="og:title" content="CrownEarn - Complete Tasks, Earn Rewards, Withdraw to PKR">
 <meta property="og:description" content="Complete simple tasks, earn points and withdraw to JazzCash or Easypaisa.">
 <meta property="og:url" content="https://crownearn.github.io/CrownEarn/">
-<meta property="og:image" content="https://crownearn.github.io/CrownEarn/icon-512.png?v=25">
+<meta property="og:image" content="https://crownearn.github.io/CrownEarn/icon-512.png?v=27">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"CrownEarn","url":"https://crownearn.github.io/CrownEarn/","inLanguage":["en","ur"]},{"@type":"WebApplication","name":"CrownEarn","url":"https://crownearn.github.io/CrownEarn/","description":"Task-based rewards platform: complete tasks, earn points and withdraw to JazzCash or Easypaisa in PKR.","applicationCategory":"LifestyleApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript"}]}</script>
 <link rel="manifest" href="manifest.json?v=10">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CrownEarn">
-<link rel="apple-touch-icon" href="icon-192.png?v=25">
+<link rel="apple-touch-icon" href="icon-192.png?v=27">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <style>
@@ -138,13 +138,13 @@ function apply(th){if(window.CE_THEME_CSS)put(CE_THEME_CSS(th),window.CE_THEME_T
 var known=!!c.css;if(known)put(c.css,c.tc);else{d.classList.add('ce-wait')}
 var fin=function(){d.classList.remove('ce-wait')};if(!known)setTimeout(fin,1100);
 try{fetch(U+'/rest/v1/settings?select=text_value&key=eq.ui_config',{headers:{apikey:K}}).then(function(r){return r.json()}).then(function(j){var u={};try{u=JSON.parse((j[0]||{}).text_value||'{}')||{}}catch(e){}var th=u.th||'aurora';if(!known||th!==((c.u||{}).th||'aurora'))apply(th)}).catch(function(){}).then(fin)}catch(e){fin()}})();</script>
-<link rel="stylesheet" href="theme.css?v=54">
+<link rel="stylesheet" href="theme.css?v=56">
 </head>
 <body>
-<script src="logofx.js?v=1"></script>
+<script src="logofx.js?v=2"></script>
 <div id="ce-splash" role="status" aria-live="polite" aria-label="Loading CrownEarn"><span id="ce-sl"></span><div class="t">CrownEarn</div><div class="b"><i></i></div></div>
 <script>(function(){var c={},h='';try{c=JSON.parse(localStorage.getItem('ce_ui')||'{}')||{}}catch(e){}
-var u=c.l&&c.l.loading;if(u&&/^[\w.:\/%?=&~+-]+$/.test(u))h='<img src="'+u+'" width="120" height="120" alt="" style="object-fit:contain;border-radius:24%;animation:cesBob 2.4s ease-in-out infinite">';else h=window.ceLogoFx?ceLogoFx(150):'';var e=document.getElementById('ce-sl');if(e)e.innerHTML=h})();setTimeout(function(){var s=document.getElementById("ce-splash");if(s)s.classList.add("out")},7000)</script>
+var u=c.l&&c.l.loading;if(u&&window.ceLogoPick&&/^logo-[vx]\d+\.png$/.test(u))h=ceLogoFx(150,u);else if(u&&/^[\w.:\/%?=&~+-]+$/.test(u))h='<img src="'+u+'" width="120" height="120" alt="" style="object-fit:contain;border-radius:24%;animation:cesBob 2.4s ease-in-out infinite">';else h=window.ceLogoFx?ceLogoFx(150):'';var e=document.getElementById('ce-sl');if(e)e.innerHTML=h})();setTimeout(function(){var s=document.getElementById("ce-splash");if(s)s.classList.add("out")},7000)</script>
 <script>
 let dip=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;try{if(localStorage.getItem('noinst'))return}catch(x){}
@@ -157,7 +157,7 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
 </script>
 <main id="app"><div class="ld0" role="status" aria-live="polite"><div class="ld0r"><i></i><i></i><i></i></div><div class="ld0t">CrownEarn</div><div class="ld0b"><i></i></div><div class="ld0s">Loading…</div></div></main>
 <noscript><div class="card"><h1>CrownEarn</h1><p>CrownEarn is a task-based rewards platform. Complete tasks, earn points and withdraw to JazzCash or Easypaisa in PKR. Please turn on JavaScript to use the app.</p></div></noscript>
-<script>try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}');var m=document.querySelector('.ld0');if(m){if(c.l&&c.l.loading){var im=new Image();im.src=c.l.loading;im.width=im.height=96;im.alt='';im.style.cssText='object-fit:contain;border-radius:22%';m.insertBefore(im,m.firstChild)}else if(window.ceLogoFx){var r=m.querySelector('.ld0r');if(r){r.outerHTML=ceLogoFx(120)}}}}catch(e){}</script>
+<script>try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}');var m=document.querySelector('.ld0');if(m){if(c.l&&c.l.loading&&window.ceLogoFx&&/^logo-[vx]\d+\.png$/.test(c.l.loading)){var r0=m.querySelector('.ld0r');if(r0)r0.outerHTML=ceLogoFx(120,c.l.loading)}else if(c.l&&c.l.loading){var im=new Image();im.src=c.l.loading;im.width=im.height=96;im.alt='';im.style.cssText='object-fit:contain;border-radius:22%';m.insertBefore(im,m.firstChild)}else if(window.ceLogoFx){var r=m.querySelector('.ld0r');if(r){r.outerHTML=ceLogoFx(120)}}}}catch(e){}</script>
 <div id="sheet"></div>
 <nav id="nav"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -165,19 +165,19 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script src="chat.js?v=95"></script>
 <script src="sfx.js?v=95"></script>
-<script src="core.js?v=107"></script>
+<script src="core.js?v=109"></script>
 <script src="lucky.js?v=97"></script>
-<script src="home.js?v=98"></script>
+<script src="home.js?v=99"></script>
 <script src="lang.js?v=95"></script>
 <script src="notify.js?v=95"></script>
-<script src="branding.js?v=101"></script>
+<script src="branding.js?v=103"></script>
 <script src="alerts-ui.js?v=95"></script>
 <script src="terms-default.js?v=95"></script>
 <script src="ui-patch.js?v=97"></script>
 <script src="features.js?v=100"></script>
 <script src="boot.js?v=95"></script>
-<script src="offers.js?v=2"></script>
-<script src="videos.js?v=3"></script>
+<script src="offers.js?v=3"></script>
+<script src="videos.js?v=4"></script>
 <script src="features2.js?v=7"></script>
 </body>
 </html>

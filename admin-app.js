@@ -5,7 +5,7 @@
   if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
  }catch(e){}
  var IP=null;
- addEventListener('beforeinstallprompt',function(e){e.preventDefault();IP=e;try{if(typeof tab!=='undefined'&&tab==='settings')draw()}catch(x){}});
+ 
  addEventListener('appinstalled',function(){IP=null;try{toast('App installed')}catch(e){}});
  var standalone=function(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true};
  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -45,9 +45,6 @@
  window.ceAlertsOff=async function(){
   try{var r=await navigator.serviceWorker.ready,s=await r.pushManager.getSubscription();if(s){var ep=s.endpoint;await s.unsubscribe();await sb.rpc('drop_push_sub',{p_endpoint:ep})}}catch(e){}
   PS={on:false,known:true};toast('Phone alerts are off for this device');draw()};
- window.ceInstall=async function(){
-  if(IP){IP.prompt();try{await IP.userChoice}catch(e){}IP=null;draw();return}
-  toast(isIOS?'On iPhone: tap Share, then "Add to Home Screen"':'Open the browser menu (⋮) and choose "Install app" or "Add to Home screen"')};
 
  /* ----- alert switches (rows are created by SQL section 33) ----- */
  var AN=[['an_proof','🧾','New task proof from a member'],['an_task','⭐','New task waiting for review'],['an_dep','💳','New deposit'],['an_wd','💸','New withdrawal request'],['an_chat','💬','New chat message'],['an_user','👤','New member joined'],['an_dispute','⚖️','Proof dispute / appeal']];
@@ -56,13 +53,11 @@
   if(!PS.known)pushState();
   var sv0=function(k){return (D.st.find(function(x){return x.key===k})||{})};
   var has=sv0('an_proof').key!==undefined;
-  var inst=standalone()?'<div class="row"><b>✅ Running as an app</b></div>':'<div class="mute hlp">Install the panel on your phone or computer. It opens full screen like its own app with its own icon, and you can open it any time.</div><button class="g w" style="margin-top:8px" onclick="ceInstall()">📲 Install the admin app</button>'+(isIOS?'<div class="mute hlp" style="margin-top:6px">iPhone: tap the Share button, then "Add to Home Screen".</div>':'');
   var ph=!pushOk()?'<div class="mute hlp">This browser cannot show phone alerts.'+(isIOS?' On iPhone, install the panel to the Home Screen first.':'')+'</div>':PS.on?'<div class="row"><b style="color:#12994a">✅ Phone alerts are on for this device</b><button class="o" onclick="ceAlertsOff()">Turn off</button></div>':'<div class="mute hlp">Get an alert on this device for every event below, even when the panel is closed. Alerts go only to your owner account, not to members or managers.</div><button class="g w" style="margin-top:8px" onclick="ceAlertsOn()">🔔 Turn on phone alerts</button>';
   var rows=has?AN.map(function(a){var on=Number(sv0(a[0]).value)!==0;return '<div class="row" style="padding:6px 0;gap:10px;align-items:center"><span style="flex:1;min-width:0">'+a[1]+' '+a[2]+'</span><button class="'+(on?'ok':'o')+'" aria-label="alert switch" style="min-width:64px" onclick="ceAnToggle(\''+a[0]+'\','+(on?0:1)+')">'+(on?'On':'Off')+'</button></div>'}).join(''):'<div class="mute hlp" style="color:#e11d48">To use the alert switches, run SQL section 33 once, then reload this page.</div>';
   var oo=has&&Number(sv0('an_owner_only').value)===0;
   var own=has?'<div class="row" style="padding:6px 0;gap:10px;align-items:center"><span style="flex:1;min-width:0">👑 Send alerts to the owner only</span><button class="'+(oo?'o':'ok')+'" aria-label="owner only switch" style="min-width:64px" onclick="ceAnToggle(\'an_owner_only\','+(oo?1:0)+')">'+(oo?'Off (managers too)':'On')+'</button></div>':'';
-  return '<div class="card"><b>Admin app</b><div style="margin-top:8px">'+inst+'</div></div>'
-   +'<div class="card"><b>Admin alerts</b><div style="margin-top:8px">'+ph+'</div><div style="margin-top:10px">'+rows+own+'</div></div>'
+  return '<div class="card"><b>Admin alerts</b><div style="margin-top:8px">'+ph+'</div><div style="margin-top:10px">'+rows+own+'</div></div>'
    +'<div class="card"><b>Admin password</b><div class="mute hlp" style="margin-top:6px">Choose your own password for this admin account. You can then sign in to the panel with your email and password (for example inside the installed app) as well as with Google. Use at least 8 characters.</div>'
    +'<label for="apw1">New password</label><input id="apw1" type="password" autocomplete="new-password" placeholder="At least 8 characters"><label for="apw2">Repeat the new password</label><input id="apw2" type="password" autocomplete="new-password"><button class="g w" style="margin-top:8px" onclick="ceSetPw()">Save the password</button></div>'};
  window.ceSetPw=async function(){

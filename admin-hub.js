@@ -7,7 +7,7 @@
   ['earn','🎁','c3','Earning tools','Offerwall partners, missions, levels and the welcome card',['offers','missions','lvl']],
   ['look','🎨','c1','Website look','Theme, design, editor, instruction pages and guide videos',['theme','design','editor','gpages','gv']],
   ['talk','📣','c2','Messages and texts','Announcement, support, terms, privacy, questions and contacts',['news','terms','texts','contacts']],
-  ['app','📲','c2','Alerts and admin app','Phone alerts for every event, install the admin app, your admin password',['app']],
+  ['app','📲','c2','Phone alerts and password','Phone alerts for every event and your admin password',['app']],
   ['safe','🛡️','c1','Safety and team','Admin lock, two-step login, maintenance, backup, reports, cleanup and team',['lock','mfa','safety','clean','team']]];
  var SH='',REG={},TIT={};
  try{SH=sessionStorage.getItem('adm_sh')||''}catch(e){}
@@ -58,7 +58,7 @@
   var base=_sv();
   var teamG=grp('team','👥','c0','Team','Invite managers and viewers by Gmail, change roles',(typeof teamHtml==='function'?'<div class="card" id="teamc">'+teamHtml()+'</div>':''));
   setTimeout(function(){try{if(typeof teamLoad==='function'&&!window.TEAM)teamLoad();else if(typeof teamPaint==='function')teamPaint()}catch(e){}},50);
-  var appG=grp('app','📲','c2','Admin app, alerts and password','Install the app, phone alerts for every event, your own admin password',window.CEAPP?CEAPP():'');
+  var appG=grp('app','📲','c2','Phone alerts and password','Phone alerts for every event, your own admin password',window.CEAPP?CEAPP():'');
   var lockG=appG+teamG+grp('lock','🔐','c1','Admin lock','PIN, pattern or fingerprint to open this panel',CELu());
   window.CE_HUB=true;var cards='';try{cards=window.CE_CARDS?window.CE_CARDS():''}catch(e){}
   var doc=new DOMParser().parseFromString('<body>'+base+cards+lockG+'</body>','text/html');

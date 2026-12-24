@@ -446,3 +446,40 @@ html .brand i.lg .cel{--s:40px;border-radius:12px}html .brand i.lg{overflow:visi
 
 .weta{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;padding:8px 12px;border-radius:12px;font-size:12.5px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
 .lvtagp{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800;background:linear-gradient(135deg,#ffe9ad,#f3c969);color:#5a3b00}
+
+/* ===== final66 design polish ===== */
+/* 1 header brand row: bigger logo + name */
+.brand{gap:10px;margin-bottom:4px}.brand .bn{font-size:17px;font-weight:800;letter-spacing:.2px;color:var(--ink)}
+.brand i.lg .cel{--s:46px;border-radius:14px}
+/* 2 daily-bonus + other main buttons: readable white label */
+.days+button.g:not(:disabled){color:#fff}
+/* 3 Good to know -> numbered list */
+.gtk{list-style:none;margin:10px 0 0;padding:0;counter-reset:g;display:grid;gap:10px}
+.gtk li{counter-increment:g;position:relative;padding-left:34px;font-size:13.5px;line-height:1.5;color:var(--mute)}
+.gtk li:before{content:counter(g);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--pri);font-weight:800;font-size:12.5px;display:grid;place-items:center}
+/* 4 referral buttons same size */
+.two{align-items:stretch}.two>button,.two>a{min-height:48px;border-radius:14px!important;box-shadow:none!important;font-size:15px}
+/* 5 referral link box */
+.sum b[dir=ltr]{font-size:13px;font-weight:600;overflow-wrap:anywhere;word-break:break-all;line-height:1.45}
+/* 6 form labels calmer */
+#app label{font-size:13.5px;font-weight:700;color:var(--ink);margin:14px 0 6px;display:block;line-height:1.35}
+/* 7 warning box */
+.warn{border-left:4px solid #e0a100;border-radius:12px;padding:11px 14px 11px 14px;font-size:13px;line-height:1.5;background:rgba(224,161,0,.12);color:#9a6a00}
+/* 8 file picker */
+input[type=file]{padding:8px;font-size:13px;color:var(--mute)}
+input[type=file]::file-selector-button{border:0;border-radius:10px;padding:9px 14px;margin-right:10px;font-weight:700;font-family:inherit;background:var(--pri);color:#fff;cursor:pointer}
+/* 9 chat bubble smaller so it covers less */
+#fab{width:50px!important;height:50px!important}
+/* 10 textarea/inputs comfortable */
+#app textarea{min-height:92px;line-height:1.5}
+#app input,#app select,#app textarea{font-size:15px}
+/* 12 level card: hide decorative glow that leaks as a blue quarter-circle in some themes */
+#lvc:after,#lvc:before,.lvh:after,.lvh:before{display:none!important}
+#lvc{overflow:hidden}
+/* 13 admin users: search button full width under the box, data buttons equal */
+body.adm #uq+div button{width:100%;padding:12px}
+body.adm #uq+div{display:flex;gap:8px}
+/* wallet progress to minimum withdrawal: visible track + gold fill */
+.wc .pb{height:8px;border-radius:99px;background:rgba(255,255,255,.28);margin:6px 0 0;overflow:hidden}
+.wc .pb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffe27a,#f5b301)}
+.lglk{display:inline-block;margin:6px auto;padding:8px 16px;border-radius:99px;background:var(--soft);color:var(--pri)!important;font-size:13px;font-weight:700;text-decoration:none!important}
