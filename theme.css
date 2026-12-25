@@ -482,4 +482,14 @@ body.adm #uq+div{display:flex;gap:8px}
 /* wallet progress to minimum withdrawal: visible track + gold fill */
 .wc .pb{height:8px;border-radius:99px;background:rgba(255,255,255,.28);margin:6px 0 0;overflow:hidden}
 .wc .pb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffe27a,#f5b301)}
-.lglk{display:inline-block;margin:6px auto;padding:8px 16px;border-radius:99px;background:var(--soft);color:var(--pri)!important;font-size:13px;font-weight:700;text-decoration:none!important}
+.mbx{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}.mbx small{color:var(--mute);font-size:12px;font-weight:600}.mbx b{font-size:17px}
+/* v56: wallet earnings panel polish */
+.wc{position:relative;overflow:hidden;padding:20px 18px}
+.wc:before{content:"";position:absolute;inset:auto -40px -60px auto;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,226,122,.28),transparent 70%);pointer-events:none}
+.wc>small:first-child{letter-spacing:.6px;text-transform:uppercase;font-weight:700;opacity:.85}
+.wc .big{font-size:38px;line-height:1.1;font-weight:800;margin:6px 0 2px}
+.wc .bsub{opacity:.9}
+.wc .pb{height:9px;box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.wc .weta{margin-top:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.14);font-size:12.5px}
+.wc button.g.w{box-shadow:0 6px 16px rgba(0,0,0,.22);font-weight:800}
+.mc{border-radius:20px}

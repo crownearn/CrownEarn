@@ -35,6 +35,30 @@
   for(var i=1;i<a.length;i++)if(a[i].p<=a[i-1].p){toast('Level '+(i+1)+' needs more points than level '+i);return}
   var ok=await rpc('admin_set_levels',{p_levels:a},'Levels saved');LVD=null;if(ok!==false)await load()};
 
+
+ /* ----- Top earners this week: automatic, or only the people you choose ----- */
+ var TOPD=null,TOPQ='';
+ function topRead(){var ids=[];try{var t=sv('top_pick').text_value;if(t)ids=JSON.parse(t)}catch(e){}if(!Array.isArray(ids))ids=[];
+  return{mode:Number(sv('top_mode').value)===1?1:0,n:Math.max(1,Math.min(10,Number(sv('top_n').value)||5)),ids:ids.filter(function(x){return typeof x==='string'})}}
+ function topCard(){
+  if(!TOPD)TOPD=topRead();
+  var nm=function(id){return (D.name&&D.name[id])||'Unknown member'};
+  var sel=TOPD.ids.map(function(id,i){return '<div class="row" style="margin-top:6px;gap:6px"><span>'+(i+1)+'. '+h(nm(id))+'</span><span style="display:flex;gap:4px"><button class="o" aria-label="move up" '+(i?'':'disabled')+' onclick="topMv('+i+',-1)">↑</button><button class="o" aria-label="move down" '+(i<TOPD.ids.length-1?'':'disabled')+' onclick="topMv('+i+',1)">↓</button><button class="o" aria-label="remove from top earners" onclick="topRm('+i+')">✕</button></span></div>'}).join('')||'<div class="mute" style="margin-top:6px">Nobody chosen yet.</div>';
+  var q=TOPQ.trim().toLowerCase(),res=q?(D.users||[]).filter(function(u){return !TOPD.ids.includes(u.id)&&String(u.name||'').toLowerCase().includes(q)}).slice(0,6):[];
+  var found=res.map(function(u){return '<div class="row" style="margin-top:6px"><span>'+h(u.name||'Member')+'</span><button class="g" aria-label="add to top earners" onclick="topAdd(\''+u.id+'\')">Add</button></div>'}).join('');
+  return '<div class="card"><b>Top earners this week</b><div class="mute hlp">This list is shown inside the level card on the member home page. Choose Automatic to show the members who earned the most points from tasks in the last 7 days. Choose "I choose" to show only the members you pick, in the order you set. A blocked or cheating member is never shown by Automatic, and you can remove anyone from your own list at any time.</div>'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="'+(TOPD.mode===0?'g':'o')+'" onclick="topMode(0)">Automatic</button><button class="'+(TOPD.mode===1?'g':'o')+'" onclick="topMode(1)">I choose</button></div>'
+   +'<label style="margin-top:10px">How many people to show (1 to 10)</label><input type="number" min="1" max="10" inputmode="numeric" value="'+TOPD.n+'" aria-label="how many top earners to show" oninput="TOPD.n=Math.max(1,Math.min(10,Number(this.value)||1))">'
+   +(TOPD.mode===1?'<div style="margin-top:10px"><b style="font-size:13px">Chosen members</b>'+sel+'<label style="margin-top:12px">Find a member by name</label><input type="text" id="topq" placeholder="Type a name" aria-label="find a member to add" value="'+h(TOPQ)+'" oninput="TOPQ=this.value;topFind()"><div id="topres">'+found+'</div></div>':'')
+   +'<button class="g w" style="margin-top:12px" onclick="topSave()">Save top earners</button></div>'}
+ window.topMode=function(m){if(!TOPD)TOPD=topRead();TOPD.mode=m;draw()};
+ window.topAdd=function(id){if(TOPD.ids.length>=10){toast('Up to 10 people');return}TOPD.ids.push(id);TOPQ='';draw()};
+ window.topRm=function(i){TOPD.ids.splice(i,1);draw()};
+ window.topMv=function(i,d){var j=i+d;if(j<0||j>=TOPD.ids.length)return;var t=TOPD.ids[i];TOPD.ids[i]=TOPD.ids[j];TOPD.ids[j]=t;draw()};
+ window.topFind=function(){var e=document.getElementById('topres');if(!e)return;var q=TOPQ.trim().toLowerCase();var res=q?(D.users||[]).filter(function(u){return !TOPD.ids.includes(u.id)&&String(u.name||'').toLowerCase().includes(q)}).slice(0,6):[];e.innerHTML=res.map(function(u){return '<div class="row" style="margin-top:6px"><span>'+h(u.name||'Member')+'</span><button class="g" aria-label="add to top earners" onclick="topAdd(\''+u.id+'\')">Add</button></div>'}).join('')};
+ window.topSave=async function(){if(TOPD.mode===1&&!TOPD.ids.length){toast('Pick at least one member, or choose Automatic');return}
+  var ok=await rpc('admin_set_top',{p_mode:TOPD.mode,p_n:TOPD.n,p_ids:TOPD.ids},'Top earners saved');TOPD=null;if(ok!==false)await load()};
+
  /* ----- small overlay used by the report buttons ----- */
  window.xmClose=function(){var e=document.getElementById('xm');if(e)e.remove()};
  window.xmOpen=function(title,body){
@@ -170,7 +194,7 @@
     +'<div class="card"><b>Money</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'+sc('Deposited','PKR '+money(sumS(dep,'approved')))+sc('Paid out','PKR '+money(sumS(wd,'paid')))+sc('Waiting','PKR '+money(sumS(wd,'pending')))+sc('Withdrawals','paid '+cnt(wd,'paid')+' · rejected '+cnt(wd,'rejected'))+'</div></div>'
     +'<div class="card"><b>Tasks and friends</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'+sc('Proofs approved',cnt(sub,'approved'))+sc('Rejected',cnt(sub,'rejected'))+sc('Waiting',cnt(sub,'pending'))+sc('Friends invited',refs)+'</div></div>'
     +'<div class="card"><b>Recent activity</b>'+(led.slice(0,25).map(function(l){return '<div class="row mute" style="padding:4px 0;gap:8px"><span style="min-width:0;overflow-wrap:anywhere">'+h(kindA(l))+(noteA(l)?' · '+h(noteA(l)):'')+' <span style="font-size:11px">'+when(l.created_at)+'</span></span><span style="white-space:nowrap">'+(Number(l.points)?(l.points>0?'+':'')+l.points+' pts':'')+(Number(l.pkr)?' PKR '+l.pkr:'')+'</span></div>'}).join('')||'<div class="mute">No activity</div>')+'</div>'
-    +'<div class="row" style="gap:8px;margin-top:4px"><button class="o" onclick="xmClose();openT(\''+h(id)+'\')">Message</button><button class="o" data-q="'+h(u.email||u.name||'')+'" onclick="xOpenUser(this.dataset.q)">Open in Users</button></div>';
+    +'<div class="row" style="gap:8px;margin-top:4px"><button class="o" onclick="xmClose();openT(\''+h(id)+'\')">Message</button><button class="o" onclick="xPay(\''+h(id)+'\')">💳 Accounts</button><button class="o" data-q="'+h(u.email||u.name||'')+'" onclick="xOpenUser(this.dataset.q)">Open in Users</button></div>';
    xmOpen('Member details',body);
   }catch(e){xmOpen('Member details','<div class="card">Could not load: '+h((e&&e.message)||'error')+'</div>')}};
 
@@ -202,7 +226,7 @@
  var _sv=settingsV;settingsV=function(){
   var base=_sv();
   var g=grp('safety','🛡️','c1','Maintenance, backup and reports','Maintenance switch, full backup, offer log, errors and suspicious accounts',mtCard()+toolsCard())
-   +grp('lvl','🏅','c3','Levels and welcome card','Levels 1, 2, 3… you control: how many, points for each, names, and the new-member checklist',lvlCard()+obSwitchCard()+numC('onboard_bonus'))
+   +grp('lvl','🏅','c3','Levels and welcome card','Levels 1, 2, 3… you control: how many, points for each, names, and the new-member checklist',lvlCard()+topCard()+obSwitchCard()+numC('onboard_bonus'))
    +grp('texts','📝','c2','Privacy policy and questions','Privacy policy text and the Help page questions',txtCard()+faqCard());
   var m='<div class="card"><button class="o" onclick="sb.auth.signOut()';
   return base.includes(m)?base.replace(m,g+m):base+g};

@@ -74,7 +74,7 @@
 
 /* ===== Opening splash: the app shows the crown at once and opens only when theme, logos, fonts and the first screen are ready ===== */
 (function(){
- var t0=Date.now(),done=0,cached=false,MAX=4500,waiting=0;
+ var t0=Date.now(),done=0,cached=false,MAX=4500,MAX2=4000,waiting=0;
  try{cached=!!localStorage.getItem('ce_ui')}catch(e){}
  function hide(){if(done)return;done=1;clearInterval(iv);var s=document.getElementById('ce-splash');if(!s)return;s.classList.add('out');setTimeout(function(){try{s.remove()}catch(e){}},700)}
  function ready(){var a=document.getElementById('app');return !!a&&!a.querySelector('.ld0')&&a.children.length>0}
@@ -82,6 +82,7 @@
   if(done)return;var el=Date.now()-t0;
   if(el>MAX){hide();return}
   if(!(ready()&&(window.__ceCfg||cached)))return;
+  if(el<MAX2&&((window.__ceIn||0)>0||Date.now()-(window.__ceLast||0)<260))return;
   var imgs=[].slice.call(document.images).filter(function(i){return !i.complete&&i.getAttribute('src')});
   var fl=document.fonts&&document.fonts.status==='loading';
   if(!imgs.length&&!fl){hide();return}

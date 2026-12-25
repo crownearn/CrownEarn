@@ -72,7 +72,8 @@ nav button.on{background:var(--pri);color:#fff}
 </style>
 <script>/* admin opens in the theme chosen in settings (taken from the last visit), with no colour flash */
 try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}');if(c.css){var s=document.createElement('style');s.id='ce-adm-theme';s.dataset.th=(c.u||{}).th||'aurora';s.textContent=c.css;document.head.appendChild(s);if(c.tc){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c.tc)}}}catch(e){}</script>
-<link rel="stylesheet" href="theme.css?v=52">
+<link rel="stylesheet" href="theme.css?v=53">
+<link rel="stylesheet" href="admin-vip.css?v=1">
 </head>
 
 <body class="adm">
@@ -83,21 +84,22 @@ try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}');if(c.css){var s=docume
 <script>window.supabase||document.write('<script src="https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script src="themes.js?v=92"></script>
-<script src="logofx.js?v=2"></script>
+<script src="logofx.js?v=3"></script>
 <script src="admin-lock.js?v=2"></script>
 <script src="terms-default.js?v=92"></script>
-<script src="admin-core.js?v=100"></script>
+<script src="admin-core.js?v=102"></script>
 <script src="admin-crop.js?v=1"></script>
 <script src="admin-chat.js?v=92"></script>
-<script src="admin-tabs.js?v=101"></script>
-<script src="admin-design.js?v=96"></script>
+<script src="admin-tabs.js?v=102"></script>
+<script src="admin-design.js?v=97"></script>
 <script src="admin-more.js?v=94"></script>
 <script src="admin-team.js?v=96"></script>
 <script src="admin-extras.js?v=92"></script>
-<script src="admin-more2.js?v=4"></script>
+<script src="admin-more2.js?v=5"></script>
+<script src="admin-pay.js?v=1"></script>
 <script src="admin-app.js?v=4"></script>
-<script src="admin-hub.js?v=6"></script>
-<script src="admin-help2.js?v=7"></script>
+<script src="admin-hub.js?v=7"></script>
+<script src="admin-help2.js?v=8"></script>
 <script src="admin-boot.js?v=92"></script>
 <script>
 (function(){

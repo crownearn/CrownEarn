@@ -33,7 +33,7 @@ const NUM={pkr_per_point:'PKR per point (0.01 means PKR 10 per 1000 pts)',usd_to
 const nm=id=>esc(D.name[id]||'User');
 const B=(c,t,fn)=>`<button class="${c}" onclick="${fn}">${t}</button>`;
 const empty='<div class="mute">Nothing pending</div>';
-var OWNER_RPC=/^(admin_adjust|admin_reset_all|admin_delete_task|admin_delete_closed_tasks|admin_add_task|admin_create_draw|admin_cancel_draw|admin_clear_chat|admin_set_public|cleanup_old|set_(?!task_info$)[a-z_]+|staff_[a-z_]+)$/;
+var OWNER_RPC=/^(admin_adjust|admin_reset_all|admin_delete_task|admin_delete_closed_tasks|admin_add_task|admin_set_top|admin_allow_payout_number|admin_release_payout|admin_set_wd_methods|admin_create_draw|admin_cancel_draw|admin_clear_chat|admin_set_public|cleanup_old|set_(?!task_info$)[a-z_]+|staff_[a-z_]+)$/;
 const RBUSY={};
 const RCONF={
  review_deposit:a=>a.p_ok?['Approve this deposit?','Task credit will be added to the user.','Approve',false]:['Reject this deposit?','The user will not receive any credit.','Reject',true],

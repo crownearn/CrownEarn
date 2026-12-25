@@ -21,7 +21,7 @@
  var star=function(x,y,r){return 'M'+x+' '+(y-r)+' Q'+x+' '+y+' '+(x+r)+' '+y+' Q'+x+' '+y+' '+x+' '+(y+r)+' Q'+x+' '+y+' '+(x-r)+' '+y+' Q'+x+' '+y+' '+x+' '+(y-r)+'Z'};
  window.ceLogoFx=function(size,src,noFx){
   src=src||'logo-c.png?v=1';
-  var vv=/logo-v\d+\.png/.test(src);if(/logo-x\d+\.png/.test(src))noFx=true;
+  var vv=false;if(/logo-[vx]\d+\.png/.test(src))noFx=true;
   var u=Math.random().toString(36).slice(2,6),s='';
   if(!noFx){
    var blobs='',stars='';

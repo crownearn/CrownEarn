@@ -1,0 +1,13 @@
+/* Admin VIP polish: only structure, spacing and details. Colours come from the website theme so both always match. */
+.ah{padding:16px 16px 8px}
+.ah img{box-shadow:0 6px 16px rgba(0,0,0,.3),0 0 0 2px rgba(246,200,95,.7)}
+.card{border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.grp .card{box-shadow:none}
+.grp{border-radius:20px!important;overflow:hidden}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 25%,transparent)}
+h2{position:relative;padding-inline-start:12px}
+h2:before{content:"";position:absolute;inset-inline-start:0;top:.25em;bottom:.25em;width:4px;border-radius:4px;background:linear-gradient(var(--gold),var(--gd))}
+.toast{border:1px solid rgba(246,200,95,.55);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.ucd{border-inline-start:4px solid var(--gold)}
+button:active{transform:translateY(1px)}
+table{border-collapse:separate;border-spacing:0;width:100%}th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.5px}th,td{padding:8px 10px;border-bottom:1px solid var(--line)}
