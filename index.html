@@ -146,10 +146,10 @@ try{fetch(U+'/rest/v1/settings?select=text_value&key=eq.ui_config',{headers:{api
 <link rel="stylesheet" href="theme.css?v=57">
 </head>
 <body>
-<script src="logofx.js?v=3"></script>
+<script src="logofx.js?v=4"></script>
 <div id="ce-splash" role="status" aria-live="polite" aria-label="Loading CrownEarn"><span id="ce-sl"></span><div class="t">CrownEarn</div><div class="tg">Preparing your rewards…</div><div class="b"><i></i></div><div class="ft">Tasks · Rewards · Withdraw</div></div>
 <script>(function(){var c={},h='';try{c=JSON.parse(localStorage.getItem('ce_ui')||'{}')||{}}catch(e){}
-var u=c.l&&c.l.loading;if(u&&window.ceLogoPick&&/^logo-[vx]\d+\.png$/.test(u))h=ceLogoFx(150,u);else if(u&&/^[\w.:\/%?=&~+-]+$/.test(u))h='<img src="'+u+'" width="120" height="120" alt="" style="object-fit:contain;border-radius:24%;animation:cesBob 2.4s ease-in-out infinite">';else h=window.ceLogoFx?ceLogoFx(150):'';var e=document.getElementById('ce-sl');if(e)e.innerHTML=h})();setTimeout(function(){var s=document.getElementById("ce-splash");if(s)s.classList.add("out")},7000)</script>
+var u=c.l&&c.l.loading;if(u&&window.ceLogoPick&&/^logo-[vx]\d+\.png$/.test(u))h=ceLogoFx(150,u);else if(u&&/^[\w.:\/%?=&~+-]+$/.test(u))h=(window.ceLa||function(x){return x})('<img src="'+u+'" width="120" height="120" alt="" style="object-fit:contain;border-radius:24%;'+(window.ceLaKey&&ceLaKey()?'':'animation:cesBob 2.4s ease-in-out infinite')+'">');else h=window.ceLogoFx?ceLogoFx(150):'';var e=document.getElementById('ce-sl');if(e){e.innerHTML=h;if(window.ceLaKey&&ceLaKey())e.style.animation='none'}window.ceSplashLogo=function(){try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}')||{},u=c.l&&c.l.loading,e=document.getElementById('ce-sl');if(!e)return;var h2;if(u&&/^logo-[vx]\d+\.png$/.test(u))h2=ceLogoFx(150,u);else if(u&&/^[\w.:\/%?=&~+-]+$/.test(u))h2=(window.ceLa||function(x){return x})('<img src="'+u+'" width="120" height="120" alt="" style="object-fit:contain;border-radius:24%">');else h2=ceLogoFx(150);e.innerHTML=h2;e.style.animation=(window.ceLaKey&&ceLaKey())?'none':''}catch(x){}}})();setTimeout(function(){var s=document.getElementById("ce-splash");if(s)s.classList.add("out")},7000)</script>
 <script>
 let dip=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;try{if(localStorage.getItem('noinst'))return}catch(x){}
@@ -170,13 +170,14 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script src="chat.js?v=95"></script>
 <script src="sfx.js?v=95"></script>
-<script src="core.js?v=110"></script>
+<script src="core.js?v=111"></script>
 <script src="lucky.js?v=98"></script>
-<script src="home.js?v=100"></script>
+<script src="home.js?v=101"></script>
 <script src="lang.js?v=95"></script>
 <script src="notify.js?v=95"></script>
-<script src="branding.js?v=104"></script>
+<script src="branding.js?v=105"></script>
 <script src="payacc.js?v=2"></script>
+<script src="events.js?v=1"></script>
 <script src="alerts-ui.js?v=95"></script>
 <script src="terms-default.js?v=95"></script>
 <script src="ui-patch.js?v=97"></script>

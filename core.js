@@ -61,7 +61,7 @@ const cleanNote=x=>{
 /* PKR value of some points: keeps cents when the amount is small, so 5 points never shows as "PKR 0" */
 const pkrOf=p=>{const v=Math.abs(p)*rate();return v>=100?String(Math.round(v)):String(+v.toFixed(2))};
 const mascotSvg=s=>window.ceLogoFx?ceLogoFx(s):`<img src="logo-mark.svg?v=17" width="${s}" height="${s}" class="mas" alt="" style="object-fit:contain">`;
-const mascot=(s,k)=>{const u=window.CE&&CE.logo?CE.logo(k||'main'):'';return u?(window.ceLogoPick&&/^logo-[vx]\d+\.png$/.test(u)?ceLogoPick(s,u):`<img src="${esc(u)}" width="${s}" height="${s}" class="mas" alt="" style="object-fit:contain;border-radius:22%">`):mascotSvg(s)};
+const mascot=(s,k)=>{const u=window.CE&&CE.logo?CE.logo(k||'main'):'';return u?(window.ceLogoPick&&/^logo-[vx]\d+\.png$/.test(u)?ceLogoPick(s,u):(window.ceLa||(x=>x))(`<img src="${esc(u)}" width="${s}" height="${s}" class="mas" alt="" style="object-fit:contain;border-radius:22%">`)):mascotSvg(s)};
 function toast(m){
  const bad=/error|not enough|invalid|cannot|can't|fail|reject|already|wrong|must|blocked|please enter|please tick|enter a|do not match/i.test(m);
  const ic=bad?'✕':'✓';

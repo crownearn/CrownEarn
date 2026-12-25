@@ -6,7 +6,7 @@ async function waLoad(){
  try{const{data}=await sb.from('settings').select('key,text_value').eq('key','wd_methods');const t=data&&data[0]&&data[0].text_value;if(t){const a=JSON.parse(t);if(Array.isArray(a)&&a.length)window.WDM=a.map(String)}}catch(e){}
  try{const{data,error}=await sb.rpc('my_payouts');if(!error&&Array.isArray(data)){window.WA=data;try{if(typeof draw==='function'&&typeof tab!=='undefined'&&tab==='wallet')draw()}catch(e){}}}catch(e){}
 }
-onHook('draw',()=>{if(typeof U!=='undefined'&&U&&window.__waU!==U.id){window.__waU=U.id;window.WA=[];waLoad()}});
+onHook('draw',()=>{if(typeof U!=='undefined'&&U&&window.__waU!==U.id){window.__waU=U.id;window.WA=[];waLoad();setTimeout(function(){window.ceEvMaybe&&ceEvMaybe()},1800)}});
 const waCard=(a,i,sel)=>`<button class="wacd${sel?' on':''}" aria-label="${esc(a.method)} ${esc(waMask(a.no))}" onclick="${sel===undefined?`waView(${i})`:`waSelect(${i})`}"><span class="wacm">${dmIcon(a.method)}</span><span class="wact"><b>${esc(a.method)}</b><small dir="ltr">${esc(waMask(a.no))}</small><small>${esc(a.name)}</small></span><span class="wack">${sel===undefined?'›':(sel?'✓':'')}</span></button>`;
 function waSection(){
  const list=(window.WA||[]).map((a,i)=>waCard(a,i)).join('');
