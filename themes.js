@@ -342,6 +342,27 @@
   html #fab{border-radius:2px!important}
   `});
 
+ /* Themes 11-16: white family. Each is a copy of Pearl White with its own accent colour. They are also the colour base for special days. */
+ (function(){
+  const P=T.find(x=>x.id==='pearl');if(!P)return;
+  const V=[
+   ['ivory',11,'Ivory Gold','آئیوری گولڈ','Warm ivory white with royal gold buttons','گرم آئیوری سفید، شاہی سنہری بٹن','#fbf7ef','#a16207','#854d0e','#d4a017','161,98,7','212,160,23','253,230,138',['#d4a017','#a16207','#5a3a05'],'#fef3c7','#fde68a','#fef9e7'],
+   ['mint',12,'Mint Fresh','منٹ فریش','Fresh white with calm green buttons','تازہ سفید، پرسکون سبز بٹن','#f0faf6','#059669','#047857','#14b8a6','5,150,105','20,184,166','110,231,183',['#10b981','#047857','#064e3b'],'#d1fae5','#a7f3d0','#e6faf2'],
+   ['sky',13,'Sky Blue','اسکائی بلو','Clean white with light sky-blue buttons','صاف سفید، ہلکے آسمانی نیلے بٹن','#f0f8ff','#0284c7','#0369a1','#38bdf8','2,132,199','56,189,248','186,230,253',['#38bdf8','#0369a1','#0c2f5a'],'#e0f2fe','#bae6fd','#eaf6ff'],
+   ['rosequartz',14,'Rose Quartz','روز کوارٹز','Soft pink-white with rose buttons','نرم گلابی سفید، گلاب رنگ بٹن','#fdf2f5','#e11d48','#be123c','#fb7185','225,29,72','251,113,133','254,205,211',['#fb7185','#be123c','#6b0f2a'],'#ffe4e6','#fecdd3','#fff0f2'],
+   ['lavender',15,'Lavender Mist','لیونڈر مسٹ','Light lilac-white with violet buttons','ہلکا بنفشی سفید، جامنی بٹن','#f6f3ff','#7c3aed','#6d28d9','#a78bfa','124,58,237','167,139,250','221,214,254',['#a78bfa','#6d28d9','#2e1065'],'#ede9fe','#ddd6fe','#f3f0ff'],
+   ['peach',16,'Peach Glow','پیچ گلو','Warm peach-white with orange buttons','گرم پیچ سفید، نارنجی بٹن','#fff5ee','#ea580c','#c2410c','#fb923c','234,88,12','251,146,60','254,215,170',['#fb923c','#c2410c','#6b2308'],'#ffedd5','#fed7aa','#fff3e8']
+  ];
+  const rep=(str,m)=>{let o=str;m.forEach(a=>{o=o.split(a[0]).join(a[1])});return o};
+  V.forEach(v=>{
+   const m=[['#2563eb',v[7]],['#1d4ed8',v[8]],['#06b6d4',v[9]],['37,99,235',v[10]],['6,182,212',v[11]],['147,197,253',v[12]],['#3b82f6',v[13][0]],['#0b2a8a',v[13][2]],['#dbeafe',v[14]],['#bfdbfe',v[15]],['#e8f0ff',v[16]],['#f3f6fb',v[6]]];
+   const n=Object.assign({},P,{id:v[0],n:v[1],en:v[2],ur:v[3],de:v[4],du:v[5],bg:v[6],pri:v[7],pd:v[8],sec:v[9],cy:v[8],g:v[10],g2:v[11],g3:v[12],hero:v[13],sw:[v[7],v[9],v[6]],grad2:'linear-gradient(135deg,'+v[14]+','+v[15]+')',fab:['linear-gradient(135deg,'+v[7]+','+v[9]+')','#ffffff',v[10]],x:rep(P.x,m)});
+   n.tc='#ffffff';
+   T.push(n);
+   LKX2[v[0]]=rep(LKX2.pearl,[['#1d4ed8',v[8]],['#0e7490',v[7]]]);
+  });
+ })();
+
  window.CE_THEMES=T;
  window.CE_THEME_CSS=id=>{const t=T.find(x=>x.id===id);if(!t)return '';return t.css!==undefined?t.css:build(t)};
  window.CE_THEME_BG=id=>{const t=T.find(x=>x.id===id);return t&&t.bg?t.bg:'#050a1a'};

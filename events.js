@@ -25,6 +25,20 @@ window.CE_EV=window.CE_EV||{
  'logo-v23.png':['Congratulations!','مبارک ہو!','A big celebration with special rewards for you.','آپ کے لیے خصوصی انعامات کے ساتھ بڑا جشن۔']
 };
 window.ceEvCfg=function(){var r='';try{r=(window.CE&&CE.evRaw)||JSON.parse(localStorage.getItem('ce_ui')||'{}').ev||''}catch(e){}if(!r)return null;try{var o=JSON.parse(r);return o&&o.on&&o.id?o:null}catch(e){return null}};
+
+/* Ready-made special-day templates: website colour (a white-family theme), "what is special" text, mission reward and lucky draw. */
+window.ceEvTpl=function(f){
+ var n=+((/logo-v(\d+)\.png/.exec(f||'')||[])[1]||0),P=(window.CE_EV||{})[f]||['Special day','خاص دن','',''];
+ var nm=String(P[0]).replace(/[!.]+$/,''),nu=String(P[1]).replace(/[!۔.]+$/,'');
+ var th='ivory',m=150,pz=10000,c=20;
+ if(n===1){th='mint';m=300;pz=20000}else if(n===3){th='mint';m=500;pz=50000}else if(n===4){th='ivory';m=500;pz=50000}
+ else if(n>=2&&n<=12){th=(n===10||n===7)?'mint':'ivory';m=200}
+ else if(n>=13&&n<=15){th='mint';m=300;pz=20000}
+ else if(n===16||n===20){th='sky'}else if(n===17){th='peach'}else if(n===18){th='rosequartz'}else if(n===19){th='ivory'}
+ else if(n===21){th='ivory';m=100;pz=5000;c=10}else if(n===22){th='lavender';m=300;pz=50000}else if(n===23){th='rosequartz';m=300;pz=20000}
+ return{th:th,fen:nm+' special missions and a cheap special lucky draw with big prizes',fur:nu+' کے خصوصی مشن اور سستی خصوصی لکی ڈرا، بڑے انعامات کے ساتھ',pts:m,prize:pz,cost:c,name:nm,nameUr:nu}};
+/* While an event is ON, its website colour (a full theme) replaces the normal theme for every member. Off or classic = normal theme. */
+window.ceEvTheme=function(){try{var o=window.ceEvCfg&&ceEvCfg();if(o&&o.th&&window.CE_THEMES&&CE_THEMES.some(function(t){return t.id===o.th}))return o.th}catch(e){}return ''};
 window.ceEvShow=function(o,preview){
  if(document.getElementById('ce-ev'))return;
  var ur=false;try{ur=localStorage.getItem('lang')==='ur'}catch(e){}

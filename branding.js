@@ -135,7 +135,7 @@ function openHelp(){const a=arguments,self=this;const run=()=>{if(a.length||$('h
  CE.logo=k=>CE.l[k]||'';
  try{const c=JSON.parse(localStorage.getItem('ce_ui')||'{}');CE.l=c.l||{};CE.tiers=Array.isArray(c.t)?c.t:[];CE.ui=c.u||{};CE.lay=c.y||{};CE.anim=c.a||'';CE.lanim=c.la||'';CE.evRaw=c.ev||''}catch(e){}
  const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'';
- CE.css=()=>{const u=CE.ui||{},r=(+u.r>0)?Math.max(4,Math.min(32,+u.r)):0,c1=hex(u.c1),c2=hex(u.c2),c3=hex(u.c3);let o=(window.CE_THEME_CSS&&u.th)?CE_THEME_CSS(u.th):'';
+ CE.css=()=>{const u=CE.ui||{},r=(+u.r>0)?Math.max(4,Math.min(32,+u.r)):0,c1=hex(u.c1),c2=hex(u.c2),c3=hex(u.c3);let o=(window.CE_THEME_CSS)?CE_THEME_CSS((window.ceEvTheme&&ceEvTheme())||u.th||'pearl'):'';
   if(c1||c2||c3){o+=':root:root:root:root{'+(c1?'--pri:'+c1+';':'')+((c1||c2)?'--grad:linear-gradient(135deg,'+(c1||'#5b8dff')+','+(c2||c1||'#8a5cff')+');':'')+(c3?'--gold:'+c3+';':'')+'}'}
   const B='#app button.g,#app button.o,#app button.w,#sheet button.g,#sheet button.w,#sheet button.o,#app a.bt,.mc .two button';
   if(r)o+=B+',.actt,.wdt button{border-radius:'+r+'px}';
@@ -145,7 +145,7 @@ function openHelp(){const a=arguments,self=this;const run=()=>{if(a.length||$('h
   if(u.st==='o')o+='#app button.g,#app button.w,#sheet button.g,#sheet button.w,.mc .two button.g{background:transparent;color:var(--pri);border:2px solid var(--pri);box-shadow:none}';
   return o};
  const styleEl=()=>{let e=document.getElementById('ce-ui');if(!e){e=document.createElement('style');e.id='ce-ui';document.head.appendChild(e)}return e};
- CE.applyCss=()=>{try{styleEl().textContent=CE.css();const m=document.querySelector('meta[name=theme-color]');if(m&&window.CE_THEME_TC)m.setAttribute('content',CE_THEME_TC((CE.ui||{}).th))}catch(e){}};
+ CE.applyCss=()=>{try{styleEl().textContent=CE.css();const m=document.querySelector('meta[name=theme-color]');if(m&&window.CE_THEME_TC)m.setAttribute('content',CE_THEME_TC((window.ceEvTheme&&ceEvTheme())||(CE.ui||{}).th||'pearl'))}catch(e){}};
  CE.texts=()=>(CE.ui&&Array.isArray(CE.ui.tx)?CE.ui.tx:[]).filter(x=>x&&x.f&&String(x.t??'')!==''&&!String(x.t).includes(x.f));
  let busy=0;
  CE.applyTexts=root=>{const T=CE.texts();if(!T.length||busy)return;busy=1;
@@ -251,7 +251,7 @@ function openHelp(){const a=arguments,self=this;const run=()=>{if(a.length||$('h
   for(const [k,n] of [['logo_main','main'],['logo_login','login'],['logo_loading','loading'],['logo_admin','admin']])if(k in g){const v=toUrl(g[k]);if(v!==(CE.l[n]||'')){CE.l[n]=v;ch=1}}
   if('brand_anim' in g){const pa=String(g.brand_anim||'').split(','),am=pa[0]||'',al=pa[1]||'';if(am!==(CE.anim||'')){CE.anim=am;ch=1}if(al!==(CE.lanim||'')){CE.lanim=al}}
   if('event_cfg' in g&&g.event_cfg!==(CE.evRaw||'')){CE.evRaw=g.event_cfg;ch=1;window.__evNew=1}
-  try{if(!window.CE_EDITING)localStorage.setItem('ce_ui',JSON.stringify({a:CE.anim||'',la:CE.lanim||'',ev:CE.evRaw||'',l:CE.l,t:CE.tiers,u:CE.ui,y:CE.lay,css:CE.css(),tc:window.CE_THEME_TC?CE_THEME_TC((CE.ui||{}).th):''}))}catch(e){}
+  try{if(!window.CE_EDITING)localStorage.setItem('ce_ui',JSON.stringify({a:CE.anim||'',la:CE.lanim||'',ev:CE.evRaw||'',l:CE.l,t:CE.tiers,u:CE.ui,y:CE.lay,css:CE.css(),tc:window.CE_THEME_TC?CE_THEME_TC((window.ceEvTheme&&ceEvTheme())||(CE.ui||{}).th||'pearl'):''}))}catch(e){}
   CE.applyCss();try{window.ceSplashLogo&&ceSplashLogo()}catch(e){}
   if(window.__evNew&&typeof P!=='undefined'&&P){window.__evNew=0;setTimeout(()=>{window.ceEvMaybe&&ceEvMaybe()},900)}
   if(ch){if(typeof P!=='undefined'&&P&&typeof draw==='function')draw();else if(typeof U!=='undefined'&&!U&&typeof auth==='function'&&document.querySelector('#app .card input#em')&&!document.getElementById('em').value&&!(document.getElementById('pw')||{}).value)auth();CE.applyLayout();CE.applyTexts();CE.applyLogos()}

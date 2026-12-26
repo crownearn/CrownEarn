@@ -11,7 +11,7 @@
 <meta name="description" content="CrownEarn is a task-based rewards platform in Pakistan. Complete simple tasks, earn points and withdraw to JazzCash or Easypaisa. Create your account today.">
 <link rel="canonical" href="https://crownearn.github.io/CrownEarn/">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#050a1a">
+<meta name="theme-color" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
 <meta property="og:locale" content="en_PK">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -135,14 +135,14 @@ html.ce-wait #ce-splash{opacity:0;transition:none}html.ce-wait,html.ce-wait body
 </style>
 <noscript><style>#ce-splash{display:none}</style></noscript>
 <script>/* counts data requests so the opening screen waits until every button and card has its data */(function(){try{var f=window.fetch;if(!f||window.__ceIn!==undefined)return;window.__ceIn=0;window.__ceLast=Date.now();window.fetch=function(u){var s=String(u&&u.url||u||'');var c=/\/rest\/v1\/|\/functions\/v1\//.test(s);if(!c)return f.apply(this,arguments);window.__ceIn++;window.__ceLast=Date.now();var d=function(){window.__ceIn=Math.max(0,window.__ceIn-1);window.__ceLast=Date.now()};var p=f.apply(this,arguments);p.then(d,d);return p}}catch(e){}})()</script>
-<script src="themes.js?v=96"></script>
+<script src="themes.js?v=97"></script>
 <script>/* the chosen theme is applied before anything is painted */
 (function(){var d=document.documentElement,c={},U='https://moumogjmoawzxgdpilyl.supabase.co',K='sb_publishable_qkWWMMgwtQV9SqvY3FcBKw_MsaNjdTt';try{c=JSON.parse(localStorage.getItem('ce_ui')||'{}')||{}}catch(e){}
 function put(css,tc){var s=document.getElementById('ce-ui');if(!s){s=document.createElement('style');s.id='ce-ui';document.head.appendChild(s)}s.textContent=css;if(tc){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',tc)}}
 function apply(th){if(window.CE_THEME_CSS)put(CE_THEME_CSS(th),window.CE_THEME_TC?CE_THEME_TC(th):'')}
-var known=!!c.css;if(known)put(c.css,c.tc);else{d.classList.add('ce-wait')}
-var fin=function(){d.classList.remove('ce-wait')};if(!known)setTimeout(fin,1100);
-try{fetch(U+'/rest/v1/settings?select=text_value&key=eq.ui_config',{headers:{apikey:K}}).then(function(r){return r.json()}).then(function(j){var u={};try{u=JSON.parse((j[0]||{}).text_value||'{}')||{}}catch(e){}var th=u.th||'aurora';if(!known||th!==((c.u||{}).th||'aurora'))apply(th)}).catch(function(){}).then(fin)}catch(e){fin()}})();</script>
+var known=!!c.css;if(known)put(c.css,c.tc);else{apply('pearl')}
+var fin=function(){d.classList.remove('ce-wait')};
+try{fetch(U+'/rest/v1/settings?select=text_value&key=eq.ui_config',{headers:{apikey:K}}).then(function(r){return r.json()}).then(function(j){var u={};try{u=JSON.parse((j[0]||{}).text_value||'{}')||{}}catch(e){}var th=u.th||'pearl';if(!known||th!==((c.u||{}).th||'pearl'))apply(th)}).catch(function(){}).then(fin)}catch(e){fin()}})();</script>
 <link rel="stylesheet" href="theme.css?v=58">
 </head>
 <body>
@@ -174,9 +174,9 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
 <script src="home.js?v=101"></script>
 <script src="lang.js?v=95"></script>
 <script src="notify.js?v=95"></script>
-<script src="branding.js?v=105"></script>
+<script src="branding.js?v=106"></script>
 <script src="payacc.js?v=2"></script>
-<script src="events.js?v=1"></script>
+<script src="events.js?v=2"></script>
 <script src="alerts-ui.js?v=95"></script>
 <script src="terms-default.js?v=95"></script>
 <script src="ui-patch.js?v=97"></script>

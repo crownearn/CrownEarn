@@ -64,12 +64,35 @@ ${card('Members can withdraw','PKR '+xNum(t.owed),'all balances together')}
 </div>
 <div class="sec">New members per day</div><div class="card">${rptChart(days,[{name:'New members',color:'var(--cy,#5b8dff)',key:'signups'}],'New members per day',false)}<div class="mute" style="font-size:12px">${xNum(sum('signups'))} new in the last ${RPT.span} days · most active day ${xNum(Math.max(0,...days.map(d=>+d.active||0)))} members</div></div>
 <div class="sec">Money in and out per day (PKR)</div><div class="card">${rptChart(days,[{name:'Deposits',color:'var(--gold,#f3c969)',key:'deposits'},{name:'Withdrawals paid',color:'#e0304a',key:'withdrawals'}],'Deposits and paid withdrawals per day',true)}<div class="mute" style="font-size:12px"><span style="color:var(--gold,#f3c969)">■</span> Deposits &nbsp; <span style="color:#e0304a">■</span> Withdrawals paid &nbsp;· in the last ${RPT.span} days: in PKR ${xNum(ins)}, out PKR ${xNum(outs)}</div></div>
-<div class="sec">Download</div><div class="card"><div class="mute" style="margin-bottom:8px">Open the CSV in Excel or Google Sheets. The withdrawals file lists everyone waiting for a payment so you can pay in one go.</div><div class="row" style="justify-content:flex-start;gap:8px">${B('o','Download withdrawals CSV','rptWdCsv()')}${B('o','Download daily report CSV','rptDayCsv()')}</div></div>`}
+<div class="sec">Download</div><div class="card"><div class="mute" style="margin-bottom:8px">Open the CSV in Excel or Google Sheets. The withdrawals file lists everyone waiting for a payment so you can pay in one go.</div><div class="row" style="justify-content:flex-start;gap:8px">${B('o','Download withdrawals CSV','rptWdCsv()')}${B('o','Download daily report CSV','rptDayCsv()')}${B('g','Download report as picture','rptPng()')}</div></div>`}
 
 function rptDayCsv(){
   if(!RPT||!RPT.days)return;
   xDownload('crownearn-daily-report.csv',[['Date','New members','Deposits PKR','Withdrawals paid PKR','Offerwall income USD','Active members']].concat(RPT.days.map(d=>[d.day,d.signups,d.deposits,d.withdrawals,d.offer_usd,d.active])));
   toast('Daily report downloaded')}
+
+/* Report as a picture (PNG): cards and two charts drawn on a canvas, white background, ready to share */
+function rptPng(){
+ if(!RPT||!RPT.days){toast('Report is not loaded yet');return}
+ const t=RPT.totals||{},days=RPT.days||[],usd=+t.usd_to_pkr||280,offerPkr=Math.round((+t.offer_usd||0)*usd);
+ const W=1080,pad=48,cv=document.createElement('canvas'),H=1500;cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ c.fillStyle='#ffffff';c.fillRect(0,0,W,H);
+ c.fillStyle='#0f1b33';c.font='800 44px system-ui,sans-serif';c.fillText('CrownEarn report',pad,84);
+ c.fillStyle='#6b7a99';c.font='500 24px system-ui,sans-serif';c.fillText('Last '+RPT.span+' days · '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),pad,122);
+ const cards=[['Members',xNum(t.users),'+'+xNum(t.new_users)+' new'],['Estimated profit','PKR '+xNum(t.profit),'after member balances'],['Deposits (all time)','PKR '+xNum(t.deposits),''],['Offerwall income','PKR '+xNum(offerPkr),'USD '+(+t.offer_usd||0).toFixed(2)],['Paid out','PKR '+xNum(t.paid_out),'waiting PKR '+xNum(t.pending_out)],['Members can withdraw','PKR '+xNum(t.owed),'all balances']];
+ const cw=(W-pad*2-40)/3,ch=150;
+ cards.forEach((k,i)=>{const x=pad+(i%3)*(cw+20),y=156+Math.floor(i/3)*(ch+20);c.fillStyle='#f3f6fb';c.beginPath();c.roundRect?c.roundRect(x,y,cw,ch,20):c.rect(x,y,cw,ch);c.fill();
+  c.fillStyle='#6b7a99';c.font='500 22px system-ui,sans-serif';c.fillText(k[0],x+20,y+38);c.fillStyle=(i===1&&(+t.profit||0)<0)?'#c0263f':'#0f1b33';c.font='800 34px system-ui,sans-serif';c.fillText(k[1],x+20,y+84);c.fillStyle='#6b7a99';c.font='500 20px system-ui,sans-serif';c.fillText(k[2],x+20,y+120)});
+ const chart=(title,y0,series)=>{c.fillStyle='#0f1b33';c.font='700 28px system-ui,sans-serif';c.fillText(title,pad,y0);
+  const L=pad,T=y0+24,w=W-pad*2,h=380,n=Math.max(1,days.length),max=Math.max(1,...days.map(d=>Math.max(...series.map(s=>+d[s.key]||0))));
+  c.strokeStyle='#e2e8f2';c.lineWidth=1;for(let i=0;i<=4;i++){const yy=T+h-h*i/4;c.beginPath();c.moveTo(L,yy);c.lineTo(L+w,yy);c.stroke();c.fillStyle='#6b7a99';c.font='500 18px system-ui,sans-serif';c.fillText(xNum(Math.round(max*i/4)),L+4,yy-4)}
+  const cwid=w/n,bw=Math.max(2,cwid/(series.length+1));
+  days.forEach((d,i)=>series.forEach((s,j)=>{const v=+d[s.key]||0,bh=h*v/max;c.fillStyle=s.color;c.fillRect(L+i*cwid+j*bw+bw/2,T+h-bh,bw*.9,bh)}));
+  const ev=Math.ceil(n/6);c.fillStyle='#6b7a99';c.font='500 18px system-ui,sans-serif';days.forEach((d,i)=>{if(i%ev===0)c.fillText(xDay(d.day),L+i*cwid,T+h+26)});
+  let lx=L;series.forEach(s=>{c.fillStyle=s.color;c.fillRect(lx,T+h+46,18,18);c.fillStyle='#0f1b33';c.font='500 20px system-ui,sans-serif';c.fillText(s.name,lx+26,T+h+62);lx+=c.measureText(s.name).width+70})};
+ chart('New members per day',560,[{name:'New members',color:'#2563eb',key:'signups'}]);
+ chart('Money in and out per day (PKR)',1060,[{name:'Deposits',color:'#d99a00',key:'deposits'},{name:'Withdrawals paid',color:'#e0304a',key:'withdrawals'}]);
+ cv.toBlob(b=>{if(!b){toast('Could not make the picture');return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='crownearn-report.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Report picture downloaded')},'image/png')}
 async function rptWdCsv(){
   try{
     const w=await sb.from('withdrawals').select('id,user_id,method,account_no,account_name,amount_pkr,created_at').eq('status','pending').order('id');
@@ -170,6 +193,7 @@ Object.assign(CE_HELP,{
  '90 days':'رپورٹ میں پچھلے 90 دن کا حساب دکھائیں۔',
  'try again':'رپورٹ دوبارہ لوڈ کریں۔',
  'download withdrawals csv':'جن ودڈرا کی ادائیگی باقی ہے ان کی فہرست ایکسل فائل میں اتاریں، تاکہ ایک ساتھ ادائیگی کر سکیں۔',
+ 'download report as picture':'رپورٹ کو تصویر (PNG) کی شکل میں اتاریں، واٹس ایپ پر بھیجنے کے لیے۔',
  'download daily report csv':'روزانہ کی رپورٹ (نئے ممبر، ڈپازٹ، ودڈرا، آفر وال آمدن) ایکسل فائل میں اتاریں۔',
  '+ new partner':'نیا آفر وال شراکت دار شامل کریں۔',
  'edit partner':'اس شراکت دار کا نام، لنک یا ترتیب بدلیں۔',
