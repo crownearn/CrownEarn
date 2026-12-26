@@ -51,7 +51,6 @@
     var ok=NET.filter(function(n){return safeUrl(n.url)}),st=started();
     return {n:ok.length,s:ok.filter(function(n){return st[n.name]}).length,d:(HIS||[]).filter(function(h){return h.status!=='reversed'}).length};
   };
-  window.offersCount=function(){hydrate();if(NET===null&&!BUSY)load();return NET===null?null:NET.filter(function(n){return safeUrl(n.url)}).length};
 
   function partnerCard(n,i,cont){
     var u=safeUrl(n.url);if(!u)return '';

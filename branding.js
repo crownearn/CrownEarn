@@ -1,7 +1,5 @@
 /* ===== names ===== */
 /* CrownEarn: account name for deposits and withdrawals */
-const acctMem=()=>{try{return JSON.parse(localStorage.getItem('acct')||'{}')}catch(e){return{}}};
-const acctSave=o=>{try{localStorage.setItem('acct',JSON.stringify({...acctMem(),...o}))}catch(e){}};
 let ACC={};
 /* Deposit methods: JazzCash, Easypaisa and any bank the owner added. A method without an account number is never shown. */
 let DM=[];
@@ -63,7 +61,6 @@ function panel(k,items,empty,on){
  const ic={wd:'📤',dp:'📥',rc:'✅',tx:'📒'}[k]||'📂';
  (window.__tidyData=window.__tidyData||{})[k]=items;(window.__tidyEmpty=window.__tidyEmpty||{})[k]=empty;
  return `<div id="tp_${k}" ${on?'':'hidden'}>${items.slice(0,FIRST).map(h=>`<div>${h}</div>`).join('')||emptyCard(ic,empty)}${items.length>FIRST?`<button class="o w tdm" onclick="Tidy.viewAll('${k}')">${L('View all','سب دیکھیں')} (${items.length})</button>`:''}</div>`}
-const ACCT_BTNS=()=>`<button class="actt acc" onclick="openChangePw()"><span class="acti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><b>${L('Change password','پاس ورڈ بدلیں')}</b></button><button class="actt acc out" onclick="logout()"><span class="acti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span><b>${L('Log out','لاگ آؤٹ')}</b></button>`;
 function wallet(){
  const can=P.points>=MINW(),pct=Math.min(100,P.points/MINW()*100),done=D.subs.filter(s=>s.user_id===U.id&&s.status==='approved').length,today=new Date(Date.now()+18e6).toISOString().slice(0,10),yest=new Date(Date.now()+18e6-864e5).toISOString().slice(0,10),alive=P.last_claim===today||P.last_claim===yest,st=alive?P.streak:0,lv=1+Math.floor((done*100+st*20)/200);
  const wd=D.wds.map(x=>row('Withdraw',x)),dp=D.deps.map(x=>row('Deposit',x)),rc=D.wds.filter(w=>w.status==='paid').map(rcpt),tx=D.led.map(led);

@@ -57,7 +57,6 @@ const ready=()=>typeof P!=='undefined'&&P&&typeof sb!=='undefined';
 const isOpen=d=>d.status==='open'&&!(d.ends_at&&new Date(d.ends_at)<Date.now());
 const IT=d=>{const p=String((d&&d.title)||'').split('|');if(p.length<2)return null;const im=(p[1]||'').trim();const ok=/^(https:\/\/[^\s"'<>]+|[\w][\w./-]*)$/.test(im);return{n:p[0].trim(),img:ok?(im.startsWith('http')?im:logoUrl(im)):''}};
 const EM=['🍒','7️⃣','💎','🍀','👑','🎁'];
-const reel=(o,s)=>{const l=[...EM.slice(o),...EM.slice(0,o)];return `<div class="lkr"><div style="animation-duration:${s}s">${[...l,...l].map(e=>`<span>${e}</span>`).join('')}</div></div>`};
 const left=t=>{const m=Math.floor((new Date(t)-Date.now())/6e4);if(!(m>0))return '';const d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?d+'d '+h+'h':h?h+'h '+(m%60)+'m':m+'m'};
 const CONF=[['12%','16%','var(--pri)','20deg','0s'],['84%','12%','var(--gold)','-30deg','.5s'],['6%','56%','var(--cy)','50deg','1s'],['92%','58%','#ff5d8f','-20deg','1.5s'],['22%','86%','var(--gold)','35deg','.9s'],['76%','84%','var(--pri)','-45deg','.3s']];
 const confetti=()=>CONF.map(c=>`<i class="lcdf" style="left:${c[0]};top:${c[1]};background:${c[2]};--r:${c[3]};animation-delay:${c[4]}"></i>`).join('');

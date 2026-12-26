@@ -24,9 +24,6 @@ async function evSave(on){evRead();if(on&&!EVO.en){toast('Write the title in Eng
  if(on&&!EVO.id)EVO.id=Date.now().toString(36);EVO.on=on?1:0;await evPush(on?'Event is ON':'Event is OFF')}
 function evPrev(){evRead();if(!EVO.en){toast('Write the title first');return}if(window.ceEvShow)ceEvShow(Object.assign({},EVO,{id:'preview'}),true)}
 async function evAgain(){evRead();if(!EVO.en){toast('Write the title first');return}EVO.id=Date.now().toString(36);EVO.on=1;await evPush('Members will see it again')}
-function evMission(){evRead();const n=(EVO.logo.match(/logo-v(\d+)\.png/)||[])[1];const t=EVO.en?EVO.en.replace(/[!.]+$/,'')+' special mission':'Special mission';
- try{shOpen('earn');SO.missions=true}catch(e){}
- ceMNewForm();CEMF.title=t;CEMF.title_ur=EVO.ur?EVO.ur.replace(/[!۔.]+$/,'')+' کا خصوصی مشن':'';CEMF.icon=n?('ev:'+n):'🎉';ceMRedraw()}
 
 function loadSel(){evInit();const L=window.CE_LA_LIST||[];return `<div class="card"><b>Loading screen animation</b><div class="mute hlp">The logo animation shown while the app opens. Royal is the recommended one: smooth and light, it does not lag on old phones.</div><select id="ev_la" aria-label="loading screen animation" onchange="evLoadAnim(this.value)"><option value="" ${!EVL?'selected':''}>Royal (recommended)</option><option value="none" ${EVL==='none'?'selected':''}>No animation</option>${L.filter(a=>a[0]!=='royal').map(a=>`<option value="${a[0]}" ${EVL===a[0]?'selected':''}>${esc(a[1])}</option>`).join('')}</select></div>`}
 /* ===== Special days box: occasion, greeting, special missions, special lucky draw ===== */

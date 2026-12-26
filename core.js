@@ -7,8 +7,6 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id)
 const L=(e,u)=>{try{return localStorage.getItem('lang')==='ur'?u:e}catch(x){return e}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TIER=lv=>lv>=10?['Diamond','#bfe9ff','#2a7fb8']:lv>=6?['Platinum','#e8e8f5','#6b6b8a']:lv>=3?['Gold','#ffe9ad','#8a5a00']:['Bronze','#f0c9a0','#7a4a1e'];
-const tierBadge=lv=>{const[nm,bg,fg]=TIER(lv);return `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:2px 9px 2px 6px;border-radius:99px;background:${bg};color:${fg};white-space:nowrap"><svg width="11" height="11" viewBox="0 0 100 100" aria-hidden="true"><path d="M14 72L8 30l24 20 18-30 18 30 24-20-6 42z" fill="${fg}"/></svg>${nm}</span>`};
 
 const emptyCard=(icon,msg)=>`<div class="card mute" style="text-align:center;padding:26px 16px"><div style="font-size:30px;margin-bottom:8px;opacity:.75">${icon}</div>${esc(msg)}</div>`;
 
@@ -270,9 +268,6 @@ async function doAuthRun(){const em=$('em').value.trim(),pw=$('pw').value;
 /* ---------- tasks ---------- */
 const avail=()=>D.tasks.filter(t=>t.status==='live'&&t.owner!==U.id&&t.done_count<t.slots);
 
-const openS=id=>sheet('Submit proof','Do the task first, then paste a screenshot link or your username on that site.','<label>Proof</label><input id="pf" placeholder="Link or username">','Send proof',`sendS(${id})`);
-async function sendS(id){const v=$('pf').value.trim();if(v.length<3){toast('Enter your proof');return}
- if(await rpc('submit_task',{p_task:id,p_proof:v})){closeW();try{window.SFX&&SFX.play('success')}catch(e){}toast('Proof sent. Points arrive after review.')}}
 /* ---------- views ---------- */
 function homeView(){const today=new Date(Date.now()+18e6).toISOString().slice(0,10),yest=new Date(Date.now()+18e6-864e5).toISOString().slice(0,10);
  const cl=P.last_claim===today,alive=cl||P.last_claim===yest,n=cl?P.streak:(alive?P.streak+1:1),filled=cl?((n-1)%7+1):((n-1)%7),bonus=n%7===0?200:(D.cfg.daily_bonus||50);

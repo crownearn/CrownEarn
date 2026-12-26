@@ -72,13 +72,6 @@
         '<span class="ce-tx"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' +
         '<span class="ce-ch">›</span></button>';
     }
-    function soundRow(u) {
-      var on = !(window.SFX && !SFX.isOn());
-      return '<div class="ce-row ce-snd" role="switch" tabindex="0" aria-checked="' + on + '" style="--c1:#ec4899;--c2:#f59e0b" onclick="window.SFX&&SFX.toggle();var o=window.SFX?SFX.isOn():false;this.setAttribute(\'aria-checked\',o);this.querySelector(\'.ce-sw\').classList.toggle(\'on\',o)">' +
-        '<span class="ce-ic"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>' +
-        '<span class="ce-tx"><b>' + (u ? 'آواز اور وائبریشن' : 'Sound & vibration') + '</b><small>' + (u ? 'انعام، لکی ڈرا اور نوٹیفکیشن کی آواز' : 'Prize, lucky draw and alert sounds') + '</small></span>' +
-        '<span class="ce-sw' + (on ? ' on' : '') + '"><i></i></span></div>';
-    }
     function openSettings() {
       var u = isUr();
       var who = '';
