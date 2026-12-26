@@ -19,20 +19,20 @@
 <link rel="preconnect" href="https://moumogjmoawzxgdpilyl.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=28">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=29">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CrownEarn">
 <meta property="og:title" content="CrownEarn - Complete Tasks, Earn Rewards, Withdraw to PKR">
 <meta property="og:description" content="Complete simple tasks, earn points and withdraw to JazzCash or Easypaisa.">
 <meta property="og:url" content="https://crownearn.github.io/CrownEarn/">
-<meta property="og:image" content="https://crownearn.github.io/CrownEarn/icon-512.png?v=28">
+<meta property="og:image" content="https://crownearn.github.io/CrownEarn/icon-512.png?v=29">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"CrownEarn","url":"https://crownearn.github.io/CrownEarn/","inLanguage":["en","ur"]},{"@type":"WebApplication","name":"CrownEarn","url":"https://crownearn.github.io/CrownEarn/","description":"Task-based rewards platform: complete tasks, earn points and withdraw to JazzCash or Easypaisa in PKR.","applicationCategory":"LifestyleApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript"}]}</script>
-<link rel="manifest" href="manifest.json?v=10">
+<link rel="manifest" href="manifest.json?v=11">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CrownEarn">
-<link rel="apple-touch-icon" href="icon-maskable-512.png?v=28">
+<link rel="apple-touch-icon" href="icon-maskable-512.png?v=29">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <style>
@@ -118,7 +118,7 @@ a.bt{display:inline-block;text-decoration:none;font-weight:700;border-radius:14p
 <style id="ce-splash-css">
 #ce-splash{position:fixed;inset:0;z-index:99999;background:radial-gradient(120% 70% at 50% 38%,#fff 0%,#fffaf0 55%,#fdf0cf 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s;animation:cesAuto .01s 7s forwards}
 #ce-splash.out{opacity:0;visibility:hidden;pointer-events:none}
-#ce-splash #ce-sl{display:block;animation:cesBob 2.8s ease-in-out infinite}#ce-splash .cel{box-shadow:0 14px 40px rgba(240,170,20,.35),0 0 0 1px rgba(224,160,20,.18)}
+#ce-splash #ce-sl{display:block}#ce-splash .cel{box-shadow:0 14px 40px rgba(240,170,20,.35),0 0 0 1px rgba(224,160,20,.18)}
 #ce-splash .t{font:800 30px/1.1 Sora,system-ui,sans-serif;letter-spacing:.6px;background:linear-gradient(90deg,#a86a00,#e0a000,#a86a00,#e0a000);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cesSh 2.6s linear infinite}
 #ce-splash #ce-sl{position:relative}#ce-splash #ce-sl:before{content:'';position:absolute;inset:-34px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,70,.42),rgba(255,200,70,0) 66%);animation:cesGlow 2.8s ease-in-out infinite;z-index:-1}
 #ce-splash .tg{font:600 13px/1.3 Inter,system-ui,sans-serif;color:#8a6a2a;letter-spacing:.4px;margin-top:-8px;opacity:.9}
@@ -135,7 +135,7 @@ html.ce-wait #ce-splash{opacity:0;transition:none}html.ce-wait,html.ce-wait body
 </style>
 <noscript><style>#ce-splash{display:none}</style></noscript>
 <script>/* counts data requests so the opening screen waits until every button and card has its data */(function(){try{var f=window.fetch;if(!f||window.__ceIn!==undefined)return;window.__ceIn=0;window.__ceLast=Date.now();window.fetch=function(u){var s=String(u&&u.url||u||'');var c=/\/rest\/v1\/|\/functions\/v1\//.test(s);if(!c)return f.apply(this,arguments);window.__ceIn++;window.__ceLast=Date.now();var d=function(){window.__ceIn=Math.max(0,window.__ceIn-1);window.__ceLast=Date.now()};var p=f.apply(this,arguments);p.then(d,d);return p}}catch(e){}})()</script>
-<script src="themes.js?v=95"></script>
+<script src="themes.js?v=96"></script>
 <script>/* the chosen theme is applied before anything is painted */
 (function(){var d=document.documentElement,c={},U='https://moumogjmoawzxgdpilyl.supabase.co',K='sb_publishable_qkWWMMgwtQV9SqvY3FcBKw_MsaNjdTt';try{c=JSON.parse(localStorage.getItem('ce_ui')||'{}')||{}}catch(e){}
 function put(css,tc){var s=document.getElementById('ce-ui');if(!s){s=document.createElement('style');s.id='ce-ui';document.head.appendChild(s)}s.textContent=css;if(tc){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',tc)}}
@@ -143,13 +143,12 @@ function apply(th){if(window.CE_THEME_CSS)put(CE_THEME_CSS(th),window.CE_THEME_T
 var known=!!c.css;if(known)put(c.css,c.tc);else{d.classList.add('ce-wait')}
 var fin=function(){d.classList.remove('ce-wait')};if(!known)setTimeout(fin,1100);
 try{fetch(U+'/rest/v1/settings?select=text_value&key=eq.ui_config',{headers:{apikey:K}}).then(function(r){return r.json()}).then(function(j){var u={};try{u=JSON.parse((j[0]||{}).text_value||'{}')||{}}catch(e){}var th=u.th||'aurora';if(!known||th!==((c.u||{}).th||'aurora'))apply(th)}).catch(function(){}).then(fin)}catch(e){fin()}})();</script>
-<link rel="stylesheet" href="theme.css?v=57">
+<link rel="stylesheet" href="theme.css?v=58">
 </head>
 <body>
-<script src="logofx.js?v=4"></script>
+<script src="logofx.js?v=5"></script>
 <div id="ce-splash" role="status" aria-live="polite" aria-label="Loading CrownEarn"><span id="ce-sl"></span><div class="t">CrownEarn</div><div class="tg">Preparing your rewards…</div><div class="b"><i></i></div><div class="ft">Tasks · Rewards · Withdraw</div></div>
-<script>(function(){var c={},h='';try{c=JSON.parse(localStorage.getItem('ce_ui')||'{}')||{}}catch(e){}
-var u=c.l&&c.l.loading;if(u&&window.ceLogoPick&&/^logo-[vx]\d+\.png$/.test(u))h=ceLogoFx(150,u);else if(u&&/^[\w.:\/%?=&~+-]+$/.test(u))h=(window.ceLa||function(x){return x})('<img src="'+u+'" width="120" height="120" alt="" style="object-fit:contain;border-radius:24%;'+(window.ceLaKey&&ceLaKey()?'':'animation:cesBob 2.4s ease-in-out infinite')+'">');else h=window.ceLogoFx?ceLogoFx(150):'';var e=document.getElementById('ce-sl');if(e){e.innerHTML=h;if(window.ceLaKey&&ceLaKey())e.style.animation='none'}window.ceSplashLogo=function(){try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}')||{},u=c.l&&c.l.loading,e=document.getElementById('ce-sl');if(!e)return;var h2;if(u&&/^logo-[vx]\d+\.png$/.test(u))h2=ceLogoFx(150,u);else if(u&&/^[\w.:\/%?=&~+-]+$/.test(u))h2=(window.ceLa||function(x){return x})('<img src="'+u+'" width="120" height="120" alt="" style="object-fit:contain;border-radius:24%">');else h2=ceLogoFx(150);e.innerHTML=h2;e.style.animation=(window.ceLaKey&&ceLaKey())?'none':''}catch(x){}}})();setTimeout(function(){var s=document.getElementById("ce-splash");if(s)s.classList.add("out")},7000)</script>
+<script>(function(){function put(){var e=document.getElementById('ce-sl');if(e&&window.ceSplashHtml)e.innerHTML=ceSplashHtml()}put();window.ceSplashLogo=function(){try{put()}catch(x){}}})();setTimeout(function(){var s=document.getElementById("ce-splash");if(s)s.classList.add("out")},7000)</script>
 <script>
 let dip=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;try{if(localStorage.getItem('noinst'))return}catch(x){}

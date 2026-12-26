@@ -97,7 +97,7 @@ function ceMissionsCard(){
  const list=CEM.map(m=>`<div class="card" style="${m.active?'':'opacity:.6'}"><div class="row"><b>${window.ceIc?ceIc(m.icon):esc(m.icon)} ${esc(m.title)}</b><span class="tag">${m.reward_points} pts</span></div>
 <div class="mute" style="margin-top:4px;font-size:13px;line-height:1.6">${(m.rules||[]).map(r=>esc(CEM_T[r.type]||r.type)+': '+r.target).join(' · ')}<br>${m.window_minutes?'Time limit: '+ceMDur(m.window_minutes)+(m.start_mode==='tap'?' (starts on Start)':' (starts on first action)'):'No time limit'}${m.repeatable?' · repeatable':''}<br>Running ${m.running} · Finished ${m.done} · Expired ${m.expired}</div>
 <div class="row" style="justify-content:flex-start;margin-top:8px">${B('o','Edit mission','ceMEdit('+m.id+')')}${B('o',m.active?'Hide mission':'Show mission','ceMToggle('+m.id+')')}${B('no','Delete mission','ceMDel('+m.id+')')}</div></div>`).join('')||'<div class="card mute">No missions yet.</div>';
- return help+list+(CEMF?ceMForm():`<div class="row" style="justify-content:flex-start;margin-top:8px">${B('ok','+ New mission','ceMNewForm()')}</div>`)}
+ return help+list+(CEMF&&!/^ev:/.test(CEMF.icon||'')?ceMForm():`<div class="row" style="justify-content:flex-start;margin-top:8px">${B('ok','+ New mission','ceMNewForm()')}</div>`)}
 async function ceMLoad(){try{const r=await sb.rpc('admin_list_missions');CEM=r.error?[]:(r.data||[])}catch(e){CEM=[]}}
 function ceMRedraw(){try{draw()}catch(e){}}
 function ceMNewForm(){CEMF=ceMNew();ceMRedraw();setTimeout(()=>{const e=$('cem_form');if(e)e.scrollIntoView({block:'center'})},50)}

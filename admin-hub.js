@@ -5,6 +5,7 @@
  var HUBS=[
   ['money','💰','c0','Money','Point value, withdrawals, deposits, referral, daily bonus, task fee',['wallet','wdopt','wdm','pay','referral','bonus','tasks']],
   ['earn','🎁','c3','Earning tools','Offerwall partners, missions, levels and the welcome card',['offers','missions','lvl']],
+  ['spec','🎉','c3','Special days','Eid, winter, new year: greeting, special missions and special lucky draw',['spec']],
   ['look','🎨','c1','Website look','Theme, design, editor, instruction pages and guide videos',['theme','design','editor','gpages','gv']],
   ['talk','📣','c2','Messages and texts','Announcement, support, terms, privacy, questions and contacts',['news','terms','texts','contacts']],
   ['app','📲','c2','Phone alerts and password','Phone alerts for every event and your admin password',['app']],

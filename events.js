@@ -28,11 +28,11 @@ window.ceEvCfg=function(){var r='';try{r=(window.CE&&CE.evRaw)||JSON.parse(local
 window.ceEvShow=function(o,preview){
  if(document.getElementById('ce-ev'))return;
  var ur=false;try{ur=localStorage.getItem('lang')==='ur'}catch(e){}
- var g=(ur&&o.ur)?o.ur:(o.en||''),sub=(ur&&o.sub_ur)?o.sub_ur:(o.sub_en||'');
+ var g=(ur&&o.ur)?o.ur:(o.en||''),sub=(ur&&o.sub_ur)?o.sub_ur:(o.sub_en||''),ft=(ur&&o.feat_ur)?o.feat_ur:(o.feat_en||'');
  var lg=o.logo||'';var img=window.ceLogoPick?ceLogoPick(120,lg):'';
  var d=document.createElement('div');d.id='ce-ev';d.setAttribute('role','dialog');d.setAttribute('aria-label',g);
  var e=function(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
- d.innerHTML='<div class="evc"><div class="evl">'+img+'</div><div class="evt">'+e(g)+'</div>'+(sub?'<div class="evs">'+e(sub)+'</div>':'')+'<button class="evb" id="ce-evb">'+(ur?'شکریہ':'Thank you')+'</button></div>';
+ d.innerHTML='<div class="evc"><div class="evl">'+img+'</div><div class="evt">'+e(g)+'</div>'+(sub?'<div class="evs">'+e(sub)+'</div>':'')+(ft?'<div class="evf"><b>✨ '+(ur?'اس بار خاص':'Special this time')+'</b><br>'+e(ft)+'</div>':'')+'<button class="evb" id="ce-evb">'+(ur?'شکریہ':'Thank you')+'</button></div>';
  document.body.appendChild(d);
  var close=function(){d.classList.add('out');setTimeout(function(){d.remove()},260)};
  document.getElementById('ce-evb').onclick=close;d.addEventListener('click',function(x){if(x.target===d)close()});
@@ -46,6 +46,13 @@ window.ceEvMaybe=function(){if(window.__evShown)return;
 +'#ce-ev .evc:before{content:"";position:absolute;inset:-40% -20% auto;height:70%;background:radial-gradient(circle,rgba(246,200,95,.35),transparent 65%)}'
 +'#ce-ev .evl{position:relative;display:flex;justify-content:center;margin-bottom:14px}#ce-ev .evt{position:relative;font-weight:800;font-size:26px;line-height:1.3;background:linear-gradient(90deg,#ffe9a3,#f6c85f,#ffe9a3);-webkit-background-clip:text;background-clip:text;color:transparent}'
 +'#ce-ev .evs{position:relative;margin-top:10px;font-size:14.5px;line-height:1.7;opacity:.92}#ce-ev .evb{position:relative;margin-top:20px;width:100%;padding:13px;border:0;border-radius:16px;font:inherit;font-weight:800;color:#3a2a00;background:linear-gradient(135deg,#ffe27a,#e0a800);box-shadow:0 8px 20px rgba(224,168,0,.35);cursor:pointer}'
++'#ce-ev .evf{position:relative;margin-top:14px;padding:11px 12px;border-radius:14px;background:rgba(246,200,95,.14);border:1px solid rgba(246,200,95,.45);font-size:13.5px;line-height:1.6;text-align:start}'
 +'@keyframes evIn{from{opacity:0}}@keyframes evPop{from{opacity:0;transform:scale(.8) translateY(20px)}}';document.head.appendChild(s)})();
 
 window.ceIc=function(ic){var m=/^ev:(\d+)$/.exec(ic||'');return m?'<img src="logo-v'+m[1]+'.png" width="26" height="26" alt="" style="vertical-align:-7px;border-radius:8px;box-shadow:0 0 0 1px rgba(246,200,95,.6)">':String(ic||'🎯').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+
+window.ceEvBanner=function(){var o=ceEvCfg();if(!o)return '';var ur=false;try{ur=localStorage.getItem('lang')==='ur'}catch(e){}
+ var e=function(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ var g=(ur&&o.ur)?o.ur:o.en,ft=(ur&&o.feat_ur)?o.feat_ur:(o.feat_en||'');var lg=window.ceLogoPick&&o.logo?ceLogoPick(46,o.logo):'';
+ return '<div class="card evbn" role="region" aria-label="'+e(g)+'"><div class="evbl">'+lg+'</div><div class="evbt"><b>'+e(g)+'</b>'+(ft?'<div>'+e(ft)+'</div>':'')+'</div></div>'};
+(function(){var s=document.createElement('style');s.textContent='.evbn{display:flex;align-items:center;gap:12px;border:1px solid rgba(246,200,95,.6)!important;background:linear-gradient(135deg,rgba(246,200,95,.18),rgba(246,200,95,.04))}.evbl{flex:none;display:flex}.evbt{min-width:0;line-height:1.5}.evbt div{font-size:13px;opacity:.85}';document.head.appendChild(s)})();
