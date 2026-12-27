@@ -1,0 +1,45 @@
+/* ===== ui-vip.css: nicer buttons everywhere, VIP settings rows, admin settings as one long list ===== */
+/* buttons: soft coloured glow, light inner edge, gentle press. Colours still come from the chosen theme. */
+:where(html) button.g,:where(html) button:not([class]),:where(html) a.b:not(.o){letter-spacing:.2px;box-shadow:0 10px 20px -10px var(--pri,#5b8dff),inset 0 1px 0 rgba(255,255,255,.38),inset 0 -2px 0 rgba(0,0,0,.1);transition:transform .12s,box-shadow .2s,filter .2s}
+:where(html) button.ok{letter-spacing:.2px;box-shadow:0 10px 20px -10px #15803d,inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.1);transition:transform .12s,box-shadow .2s}
+:where(html) button.no{letter-spacing:.2px;box-shadow:0 10px 20px -10px #b91c1c,inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.1);transition:transform .12s,box-shadow .2s}
+:where(html) button.o,:where(html) a.b.o{border-width:1.5px;box-shadow:0 3px 8px -5px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .12s,background .15s}
+:where(html) button.o:active,:where(html) a.b.o:active{background:var(--soft,rgba(91,141,255,.14))}
+:where(html) button:not(:disabled):active{transform:scale(.965)}
+:where(html) button:disabled{filter:grayscale(.35)}
+
+/* member Settings sheet: big rounded rows with a glowing icon tile and a round arrow */
+html .ce-set{gap:11px}
+html .ce-row{padding:13px 14px;border-radius:20px;background:var(--card,#fff);border:1px solid var(--line,rgba(127,127,170,.2));box-shadow:0 10px 22px -16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .12s,box-shadow .2s,background .15s}
+html .ce-row:active{transform:scale(.975);background:var(--soft,rgba(127,127,170,.18))}
+html .ce-ic{width:46px;height:46px;border-radius:15px;box-shadow:0 10px 18px -8px var(--c1),inset 0 1px 0 rgba(255,255,255,.5)}
+html .ce-tx b{font-size:15.5px}
+html .ce-ch{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft,rgba(127,127,170,.16));color:var(--pri,#5b8dff);opacity:1;font-size:20px;padding-bottom:2px}
+html .ce-row.ce-danger{border-color:rgba(225,29,72,.35);background:linear-gradient(135deg,rgba(225,29,72,.09),var(--card,#fff) 70%)}
+html .ce-row.ce-danger .ce-ch{background:rgba(225,29,72,.12);color:#e11d48}
+
+/* admin Settings: one long list, like phone settings */
+html .shub{display:flex;flex-direction:column;gap:0;border-radius:24px;overflow:hidden;background:var(--card,#fff);border:1px solid var(--line,rgba(128,128,160,.25));box-shadow:0 14px 30px -20px rgba(0,0,0,.5)}
+html .sht{display:grid;grid-template-columns:48px 1fr 28px;grid-template-areas:"ic b ch" "ic s ch";column-gap:14px;row-gap:2px;align-items:center;min-height:0;padding:13px 16px;border:0;border-radius:0;border-bottom:1px solid var(--line,rgba(128,128,160,.2));background:transparent;box-shadow:none}
+html .sht:last-child{border-bottom:0}
+html .sht:active{transform:none;background:var(--soft,rgba(128,128,160,.14))}
+html .sht .ic{grid-area:ic;width:48px;height:48px;border-radius:15px;box-shadow:0 8px 16px -8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.45)}
+html .sht b{grid-area:b;font-size:16px;align-self:end}
+html .sht small{grid-area:s;align-self:start;opacity:.65}
+html .sht i{grid-area:ch;position:static;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--soft,rgba(128,128,160,.16));opacity:1;font-size:20px;padding-bottom:2px}
+html .ssg{grid-template-columns:1fr}
+
+/* admin loading screen */
+.ald{min-height:78vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;position:relative}
+.ald:before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(243,201,105,.38),rgba(243,201,105,0) 68%);animation:aldG 2.8s ease-in-out infinite;pointer-events:none;top:calc(50% - 215px)}
+.ald-r{position:relative;width:132px;height:132px;display:grid;place-items:center;margin-bottom:8px}
+.ald-r>i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(224,166,58,0),#e0a63a 55%,#f6d36b 80%,rgba(224,166,58,0));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:aldS 1.3s linear infinite}
+.ald-l{width:106px;height:106px;border-radius:26%;overflow:hidden;display:block;box-shadow:0 14px 34px -10px rgba(224,166,58,.75),0 0 0 1px rgba(224,166,58,.25);animation:aldP 2.4s ease-in-out infinite}
+.ald-l img{width:100%;height:100%;object-fit:cover;display:block}
+.ald-t{font:800 30px/1.1 'Sora',system-ui,sans-serif;letter-spacing:.5px;background:linear-gradient(90deg,#a86a00,#e0a000,#f6d36b,#e0a000,#a86a00);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:aldT 2.6s linear infinite}
+.ald-s{font-size:14px;color:var(--mute,#6b7280)}
+.ald-b{width:170px;height:5px;border-radius:99px;background:rgba(224,160,20,.18);overflow:hidden;margin-top:6px}
+.ald-b i{display:block;width:42%;height:100%;border-radius:99px;background:linear-gradient(90deg,#e0a63a,#f6d36b,#e0a63a);animation:aldB 1.2s ease-in-out infinite}
+.ald-f{position:absolute;bottom:18px;left:0;right:0;font:600 11px/1.3 system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;opacity:.45}
+@keyframes aldS{to{transform:rotate(360deg)}}@keyframes aldP{50%{transform:scale(1.045)}}@keyframes aldG{50%{transform:scale(1.12);opacity:.75}}@keyframes aldT{to{background-position:-200% 0}}@keyframes aldB{0%{transform:translateX(-120%)}100%{transform:translateX(330%)}}
+@media(prefers-reduced-motion:reduce){.ald-r>i,.ald-l,.ald:before,.ald-t,.ald-b i{animation:none}}

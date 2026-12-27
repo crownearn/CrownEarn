@@ -101,21 +101,6 @@
     toast(bonus>0?T('Bonus added to your points','بونس آپ کے پوائنٹس میں شامل ہو گیا'):T('Done','مکمل'));OB.t=Date.now();LV.t=0;if(typeof P==='object'&&P&&r&&typeof r.data==='number'&&r.data>0)P.points=Number(P.points||0)+r.data;
     OB.d=Object.assign({},OB.d,{claimed:true});obCard();try{if(typeof draw==='function')draw()}catch(e){}},function(){toast(T('Network error. Try again','نیٹ ورک کا مسئلہ۔ دوبارہ کوشش کریں'));b.disabled=false})}}
 
- /* ---------- 5) notification choices ---------- */
- window.CE_notifPrefs=function(){
-  var off=(me()&&me().notif_off)||[];if(!Array.isArray(off))off=[];
-  var G=[['tasks',T('Task results','ٹاسک کے نتائج'),T('Proof approved or rejected, new tasks','ثبوت منظور یا مسترد، نئے ٹاسک')],['draws',T('Lucky draws','لکی ڈرا'),T('Draw results and prizes','ڈرا کے نتائج اور انعامات')],['news',T('News','خبریں'),T('Announcements from CrownEarn','کراؤن ارن کے اعلانات')]];
-  var rows=G.map(function(g){var on=off.indexOf(g[0])<0;
-   return '<div class="ce-row" role="switch" tabindex="0" aria-checked="'+on+'" data-g="'+g[0]+'" style="--c1:#f59e0b;--c2:#fbbf24"><span class="ce-tx"><b>'+g[1]+'</b><small>'+g[2]+'</small></span><span class="ce-sw'+(on?' on':'')+'"><i></i></span></div>'}).join('');
-  sheet(T('Notification choices','نوٹیفکیشن کی پسند'),T('Choose what you want to hear about','چنیں کہ آپ کو کیا بتایا جائے'),'<div class="ce-set">'+rows+'</div><div class="mute" style="margin-top:10px">'+T('Money messages (deposits, withdrawals, rewards) are always sent.','رقم سے متعلق پیغام (ڈپازٹ، نکلوانا، انعام) ہمیشہ بھیجے جاتے ہیں۔')+'</div>',T('Close','بند کریں'),'closeW()');
-  setTimeout(function(){document.querySelectorAll('.ce-row[data-g]').forEach(function(r){
-   var go1=function(){var g=r.getAttribute('data-g'),on=r.getAttribute('aria-checked')!=='true';
-    r.setAttribute('aria-checked',on);r.querySelector('.ce-sw').classList.toggle('on',on);
-    Promise.resolve(sb.rpc('set_notif_pref',{p_group:g,p_on:on})).then(function(x){
-     if(x&&x.error){toast(x.error.message);r.setAttribute('aria-checked',!on);r.querySelector('.ce-sw').classList.toggle('on',!on);return}
-     var p=me();if(p){var a=(Array.isArray(p.notif_off)?p.notif_off:[]).filter(function(z){return z!==g});if(!on)a.push(g);p.notif_off=a}},function(){toast(T('Network error. Try again','نیٹ ورک کا مسئلہ۔ دوبارہ کوشش کریں'));r.setAttribute('aria-checked',!on);r.querySelector('.ce-sw').classList.toggle('on',!on)})};
-   r.onclick=go1;r.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go1()}}})},0)};
-
  /* ---------- 6) FAQ with search (shown on the Help page) ---------- */
  var FQ={t:0,items:null,busy:false};
  var FQD=[

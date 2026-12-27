@@ -11,7 +11,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>CrownEarn Admin</title>
 <link rel="manifest" href="manifest.json?v=29">
-<link rel="apple-touch-icon" href="icon-maskable-512.png?v=29">
+<link rel="apple-touch-icon" href="icon-maskable-512.png?v=30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CE Admin">
@@ -69,30 +69,31 @@ nav button:nth-child(1)::before{content:"📥"}nav button:nth-child(2)::before{c
 nav button:nth-child(4)::before{content:"💬"}nav button:nth-child(5)::before{content:"⚙️"}nav button:nth-child(6)::before{content:"🎰"}nav button:nth-child(7)::before{content:"📊"}
 nav button.on{background:var(--pri);color:#fff}
 .toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:14px;z-index:99500;max-width:92%;text-align:center}
-.ld0r::after{content:"👑";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;animation:ld0p 1.8s ease-in-out infinite}@keyframes ld0p{50%{transform:scale(1.18)}}.ld0s{color:var(--mute,#6b7280);font-size:14px}
 </style>
 <script>/* admin opens in the theme chosen in settings (taken from the last visit), with no colour flash */
 try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}');if(c.css){var s=document.createElement('style');s.id='ce-adm-theme';s.dataset.th=(c.u||{}).th||'pearl';s.textContent=c.css;document.head.appendChild(s);if(c.tc){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c.tc)}}}catch(e){}</script>
 <link rel="stylesheet" href="theme.css?v=55">
 <link rel="stylesheet" href="admin-vip.css?v=2">
+<link rel="stylesheet" href="ui-vip.css?v=3">
 </head>
 
 <body class="adm">
-<header class="ah"><img src="icon-192.png?v=29" alt="" width="46" height="46" style="border-radius:22%;background:#fff" onerror="this.style.display='none'"><div><div class="at">CrownEarn Admin 👑</div><div class="as">Control room</div></div></header>
-<main id="app"><div class="ld0" role="status" aria-live="polite"><div class="ld0r"><i></i><i></i><i></i></div><div class="ld0t">Control Room</div><div class="ld0b"><i></i></div><div class="ld0s">👑 Opening your control room…</div></div></main>
+<header class="ah"><img src="icon-192.png?v=30" alt="" width="46" height="46" style="border-radius:22%;background:#fff;visibility:hidden" onerror="this.style.display='none'"><div><div class="at">CrownEarn Admin 👑</div><div class="as">Control room</div></div></header><script>try{var _u=localStorage.getItem('ce_adm_logo'),_i=document.querySelector('.ah img');if(_i){if(_u!==null){if(_u)_i.src=_u;_i.style.visibility='visible'}else setTimeout(function(){_i.style.visibility='visible'},7000)}}catch(e){}</script>
+<main id="app"><div class="ld0 ald" role="status" aria-live="polite"><div class="ald-r"><i></i><span class="ald-l" id="aldl"></span></div><div class="ald-t">Control Room</div><div class="ald-s">Opening your control room…</div><div class="ald-b"><i></i></div><div class="ald-f">Tasks · Money · Members</div></div></main>
+<script>try{var _l=localStorage.getItem('ce_adm_logo'),_e=document.getElementById('aldl');if(_e&&_l!==null){var _im=new Image();_im.alt='';_im.src=_l||'logo-c2.png?v=2';_e.appendChild(_im)}}catch(e){}</script>
 <nav id="nav"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>window.supabase||document.write('<script src="https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script src="themes.js?v=95"></script>
-<script src="logofx.js?v=6"></script>
+<script src="logofx.js?v=8"></script>
 <script src="admin-lock.js?v=2"></script>
 <script src="terms-default.js?v=92"></script>
-<script src="admin-core.js?v=107"></script>
+<script src="admin-core.js?v=108"></script>
 <script src="admin-crop.js?v=2"></script>
 <script src="admin-chat.js?v=93"></script>
 <script src="admin-tabs.js?v=103"></script>
-<script src="admin-design.js?v=100"></script>
+<script src="admin-design.js?v=102"></script>
 <script src="admin-more.js?v=95"></script>
 <script src="admin-team.js?v=97"></script>
 <script src="admin-extras.js?v=93"></script>
@@ -101,7 +102,7 @@ try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}');if(c.css){var s=docume
 <script src="admin-pay.js?v=1"></script>
 <script src="admin-event.js?v=4"></script>
 <script src="admin-tools.js?v=2"></script>
-<script src="admin-king.js?v=1"></script>
+<script src="admin-king.js?v=4"></script>
 <script src="admin-app.js?v=4"></script>
 <script src="admin-hub.js?v=9"></script>
 <script src="admin-help2.js?v=14"></script>

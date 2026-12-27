@@ -35,7 +35,9 @@
  +'.la-royal{will-change:transform}';
  window.CEL_FX_CSS+=LB;
  window.ceLaLoadKey=function(){var k='';try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}')||{};k=(window.CE&&CE.lanim!==undefined)?CE.lanim:(c.la||'')}catch(e){}if(k==='none')return '';return LA_LIST.some(function(x){return x[0]===k})?k:'royal'};
- window.ceSplashHtml=function(){var c={};try{c=JSON.parse(localStorage.getItem('ce_ui')||'{}')||{}}catch(e){}var u=c.l&&c.l.loading,h;
+ window.ceSplashHtml=function(){var c={},has=false;try{var raw=localStorage.getItem('ce_ui');has=!!raw;c=JSON.parse(raw||'{}')||{}}catch(e){}var u=c.l&&c.l.loading,h;
+  /* first visit on this device: never show the old logo, show a ring until the chosen logo is known */
+  if(!has){var pre=window.__ceLoadPre;if(!pre||!pre.done)return '<span class="cesr"></span>';u=pre.u}
   if(u&&/^logo-[vx]\d+\.png$/.test(u))h=ceLogoRaw(150,u,true);
   else if(u&&/^[\w.:\/%?=&~+-]+$/.test(u))h='<img src="'+u+'" width="120" height="120" alt="" style="object-fit:contain;border-radius:24%">';
   else h=ceLogoRaw(150,undefined,true);
@@ -50,8 +52,8 @@
  var star=function(x,y,r){return 'M'+x+' '+(y-r)+' Q'+x+' '+y+' '+(x+r)+' '+y+' Q'+x+' '+y+' '+x+' '+(y+r)+' Q'+x+' '+y+' '+(x-r)+' '+y+' Q'+x+' '+y+' '+x+' '+(y-r)+'Z'};
  window.ceLogoFx=function(size,src,noFx){return ceLa(ceLogoRaw(size,src,noFx))};
  window.ceLogoRaw=function(size,src,noFx){
-  src=src||'logo-c.png?v=1';
-  var vv=false;if(/logo-[vx]\d+\.png/.test(src))noFx=true;
+  src=src||'logo-c2.png?v=2';
+  var vv=false;if(/logo-[vx]\d+\.png|logo-c2\.png/.test(src))noFx=true;
   var u=Math.random().toString(36).slice(2,6),s='';
   if(!noFx){
    var blobs='',stars='';

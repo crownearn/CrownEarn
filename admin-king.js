@@ -19,8 +19,8 @@
   return f.sort((a,b)=>b.t-a.t).slice(0,40)}
  window.ceBell=function(){
   const f=feed();
-  const body='<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:150px"><b>Phone alerts</b><div class="mute" style="font-size:12px">Get a sound and a banner on this phone for every new event.</div></div><button class="g" onclick="xmClose();window.ceAlertsOn&&ceAlertsOn()">Turn on</button></div>'
-   +(f.length?f.map((x,i)=>'<button class="card bellr" onclick="xmClose();tab=\''+x.tab+'\';draw();scrollTo(0,0)"><span class="bi">'+x.ic+'</span><span class="bt">'+x.x+(x.t?'<small>'+whenS(x.t)+'</small>':'')+'</span><span class="bc">›</span></button>').join(''):'<div class="card mute" style="text-align:center">✅ Nothing new. You are all caught up.</div>');
+  const body='<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><div style="flex:1;min-width:150px"><b>Phone alerts</b><div class="mute" style="font-size:12px">Get a sound and a banner on this phone for every new event.</div></div><button class="g" onclick="xmClose();window.ceAlertsOn&&ceAlertsOn()">Turn on</button></div>'
+   +(f.length?f.map((x,i)=>'<button class="card bellr" onclick="xmClose();tab=\''+x.tab+'\';draw();scrollTo(0,0)"><span class="bl-ic">'+x.ic+'</span><span class="bl-tx">'+x.x+(x.t?'<small>'+whenS(x.t)+'</small>':'')+'</span><span class="bl-ch">›</span></button>').join(''):'<div class="card mute" style="text-align:center">✅ Nothing new. You are all caught up.</div>');
   xmOpen('🔔 Notifications',body)};
  function bell(){
   const n=document.getElementById('hnav');if(!n)return;
@@ -46,12 +46,12 @@
   return '<div class="card"><b>👑 App for members</b><div class="mute" style="margin:6px 0 8px">The members\' app runs with member Gmail accounts. Your admin Gmail opens only this Control Room, so the two never mix.</div>'
    +'<div class="card" style="word-break:break-all;font-size:13px;margin:0 0 8px">'+esc(l)+'</div>'
    +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="o" onclick="ceCopyAppLink()">Copy app link</button><button class="g" onclick="ceShareAppLink()">Share app link</button></div>'
-   +'<div class="mute" style="margin-top:10px;font-size:12px">CrownEarn · build '+(window.CE_BUILD||'79')+'</div></div>'}
+   +'<div class="mute" style="margin-top:10px;font-size:12px">CrownEarn · build '+(window.CE_BUILD||'82')+'</div></div>'}
  const _s=settingsV;
  settingsV=function(){const h=_s();const g=grp('appinfo','📱','c2','App','Member app link, share and version',appCard());const m='<div class="card"><button class="o" onclick="sb.auth.signOut()';return h.includes(m)?h.replace(m,g+m):h+g};
 
  /* ---- look ---- */
- const st=document.createElement('style');st.textContent='#hbell{position:relative;font-size:18px;padding:6px 10px}#hbell .nbg{top:-6px;right:-6px}.bellr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 8px}.bellr .bi{font-size:22px;flex:none}.bellr .bt{flex:1;min-width:0;font-weight:600}.bellr .bt small{display:block;font-weight:400;opacity:.6;margin-top:2px}.bellr .bc{opacity:.45;font-size:22px}.card.king{border:1.5px solid #e0a63a;background:linear-gradient(135deg,rgba(224,166,58,.18),rgba(224,166,58,.04));box-shadow:0 6px 18px rgba(224,166,58,.25)}.kingt{display:inline-block;padding:2px 10px;border-radius:999px;background:linear-gradient(90deg,#e0a63a,#f6d36b);color:#3b2a00;font-weight:800;font-size:12px}.card.king .uav{background:linear-gradient(135deg,#f6d36b,#e0a63a)!important;font-size:22px}';
+ const st=document.createElement('style');st.textContent='nav button{overflow:visible!important}#hbell{position:relative;font-size:18px;padding:6px 10px}#hbell .nbg{top:-6px;right:-6px}.bellr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 8px}.bellr .bl-ic{font-size:22px;flex:none}.bellr .bl-tx{flex:1;min-width:0;font-weight:600;color:var(--ink)!important;-webkit-text-fill-color:var(--ink);text-align:left}.bellr .bl-tx small{display:block;font-weight:400;opacity:.6;margin-top:2px}.bellr .bl-ch{opacity:.45;font-size:22px}.card.king{border:1.5px solid #e0a63a;background:linear-gradient(135deg,rgba(224,166,58,.18),rgba(224,166,58,.04));box-shadow:0 6px 18px rgba(224,166,58,.25)}.kingt{display:inline-block;padding:2px 10px;border-radius:999px;background:linear-gradient(90deg,#e0a63a,#f6d36b);color:#3b2a00;font-weight:800;font-size:12px}.card.king .uav{background:linear-gradient(135deg,#f6d36b,#e0a63a)!important;font-size:22px}';
  document.head.appendChild(st);
  const _d=draw;draw=function(){_d.apply(this,arguments);try{bell()}catch(e){}};
  try{bell()}catch(e){}
