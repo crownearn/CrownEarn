@@ -142,7 +142,7 @@ function hdrNav(){const h=document.querySelector('.ah');if(!h)return;let n=docum
  if(!n){n=document.createElement('div');n.id='hnav';h.appendChild(n)}
  const u=document.getElementById('uhb');if(u&&u.parentNode!==n)n.appendChild(u);
  const old=document.getElementById('lgo');if(old)old.remove();
- if(!document.getElementById('happ'))n.insertAdjacentHTML('afterbegin','<button id="happ" class="o" aria-label="Back to app" onclick="location.href=\'index.html\'">← App</button>');
+ {const o=document.getElementById('happ');if(o)o.remove()}
  if(!document.getElementById('hout'))n.insertAdjacentHTML('beforeend','<button id="hout" class="o" aria-label="Log out" onclick="sb.auth.signOut().then(()=>location.href=\'index.html\')">Log out</button>');
  const r=window.ROLE,sub=document.querySelector('.ah .as');
  if(r&&sub&&!sub.querySelector('.rb')){if(r!=='owner')sub.textContent='Control room';sub.insertAdjacentHTML('beforeend','<span class="rb '+(r==='manager'?'m':r==='viewer'?'v':'')+'">'+(r==='owner'?'👑 Owner':r==='manager'?'🛡 Manager':'👁 Viewer')+'</span>')}}

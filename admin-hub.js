@@ -1,4 +1,4 @@
-/* ===== admin-hub.js: Settings is split into 5 tool boxes (each opens as its own page) and has a search box.
+/* ===== admin-hub.js: Settings is split into 8 tool boxes (each opens as its own page) and has a search box.
    Also holds the "Admin lock" card (PIN / pattern / fingerprint). ===== */
 (function(){
  var h=function(s){return esc(s==null?'':s)};
@@ -6,9 +6,10 @@
   ['money','💰','c0','Money','Point value, withdrawals, deposits, referral, daily bonus, task fee',['wallet','wdopt','wdm','pay','referral','bonus','tasks']],
   ['earn','🎁','c3','Earning tools','Offerwall partners, missions, levels and the welcome card',['offers','missions','lvl']],
   ['spec','🎉','c3','Special days','Eid, winter, new year: greeting, special missions and special lucky draw',['spec']],
+  ['tools','🧰','c0','Growth and insights','Offerwall report, week compare, approve many, activity log, backup reminder',['tools']],
   ['look','🎨','c1','Website look','Theme, design, editor, instruction pages and guide videos',['theme','design','editor','gpages','gv']],
   ['talk','📣','c2','Messages and texts','Announcement, support, terms, privacy, questions and contacts',['news','terms','texts','contacts']],
-  ['app','📲','c2','Phone alerts and password','Phone alerts for every event and your admin password',['app']],
+  ['app','📲','c2','Phone alerts and password','Phone alerts for every event and your admin password',['app','appinfo']],
   ['safe','🛡️','c1','Safety and team','Admin lock, two-step login, maintenance, backup, reports, cleanup and team',['lock','mfa','safety','clean','team']]];
  var SH='',REG={},TIT={};
  try{SH=sessionStorage.getItem('adm_sh')||''}catch(e){}
@@ -71,7 +72,7 @@
    var tag=el.tagName==='DETAILS'?el.outerHTML:el.outerHTML;
    REG[k]=(REG[k]||'')+tag;TIT[k]=(TIT[k]?TIT[k]+' ':'')+titleOf(el)});
   var known={};HUBS.forEach(function(x){x[5].forEach(function(k){known[k]=1})});
-  Object.keys(REG).forEach(function(k){if(!known[k])HUBS[4][5].push(k),known[k]=1});
+  Object.keys(REG).forEach(function(k){if(!known[k])HUBS.filter(function(x){return x[0]==='talk'})[0][5].push(k),known[k]=1});
   var q='<div class="shs"><span aria-hidden="true">🔍</span><input id="shq" type="search" placeholder="Search settings, e.g. withdraw, logo, backup" aria-label="Search settings" autocomplete="off" oninput="shSearch(this.value)"><button class="o" id="shx" style="display:none" onclick="shClear()" aria-label="Clear search">✕</button></div><div id="sres"></div>';
   var cur=HUBS.filter(function(x){return x[0]===SH})[0];
   if(!cur){

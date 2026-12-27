@@ -5,6 +5,7 @@ let TH=null,TR='',MG=[],EM={},ST={},BL={};
 function unreadA(){return MG.filter(m=>m.sender==='user'&&!m.seen).length}
 const unreadOf=id=>MG.filter(m=>m.user_id===id&&m.sender==='user'&&!m.seen).length;
 
+const upMsg=e=>{const m=String((e&&e.message)||e||'');return /exceed|size|large|payload|413/i.test(m)?'That picture is too big. Please choose a smaller picture.':m};
 const shrinkPng=async(f,mx)=>{const b=await createImageBitmap(f),k=Math.min(1,mx/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/png'))};
 const shrink=async(f,mx=320,q=.8)=>{const b=await createImageBitmap(f),s=Math.min(1,mx/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',q))};
 const logoUrl=p=>sb.storage.from('logos').getPublicUrl(p).data.publicUrl;
@@ -23,8 +24,8 @@ async function saveSH(){await rpc('set_text_setting',{p_key:'support_hours',p_te
 async function pub1(){const t=$('tt').value.trim(),l=$('lk').value.trim(),p=+$('rp').value,n=+$('sl').value,f=$('lg')&&$('lg').files[0];
  if(t.length<5){toast('Enter a title');return}if(!/^https?:\/\/.{4,}/.test(l)){toast('Enter a link starting with https://');return}
  if(!(p>0)||!(n>0)){toast('Enter reward points and number of people');return}
- let logo=null;if(f){const cr=window.__tkImg||{blob:await shrink(f),ext:'jpg'},{data:{session}}=await sb.auth.getSession(),path=session.user.id+'/'+Date.now()+'.'+cr.ext,up=await sb.storage.from('logos').upload(path,cr.blob,{contentType:cr.ext==='png'?'image/png':'image/jpeg'});if(up.error){toast(up.error.message);return}logo=path;window.__tkImg=null}
- const st=($('st')&&$('st').value.trim())||'',ex=$('ex')&&$('ex').files[0];let exPath=null;if(ex){const{data:{session:s2}}=await sb.auth.getSession(),path=s2.user.id+'/ex_'+Date.now()+'.jpg',up=await sb.storage.from('logos').upload(path,await shrink(ex),{contentType:'image/jpeg'});if(up.error){toast(up.error.message);return}exPath=path}
+ let logo=null;if(f){const cr=window.__tkImg||{blob:await shrink(f),ext:'jpg'},{data:{session}}=await sb.auth.getSession(),path=session.user.id+'/'+Date.now()+'.'+cr.ext,up=await sb.storage.from('logos').upload(path,cr.blob,{contentType:cr.ext==='png'?'image/png':'image/jpeg'});if(up.error){toast(upMsg(up.error));return}logo=path;window.__tkImg=null}
+ const st=($('st')&&$('st').value.trim())||'',ex=$('ex')&&$('ex').files[0];let exPath=null;if(ex){const{data:{session:s2}}=await sb.auth.getSession(),path=s2.user.id+'/ex_'+Date.now()+'.jpg',up=await sb.storage.from('logos').upload(path,await shrink(ex,1000,.8),{contentType:'image/jpeg'});if(up.error){toast(upMsg(up.error));return}exPath=path}
  const{data:tid,error:pe}=await sb.rpc('admin_add_task',{p_title:t,p_kind:$('kd').value,p_link:l,p_points:p,p_slots:n,p_logo:logo});if(pe){toast(pe.message);return}
  if(st||exPath){const r2=await sb.rpc('set_task_info',{p_id:tid,p_steps:st,p_example:exPath});if(r2.error){toast(r2.error.message);return}}
  toast('Task published');await load();return true}
@@ -93,7 +94,7 @@ async function gvUpload(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)
  if(GV.length>=20){toast('Up to 20 videos');return}
  if(st)st.textContent='Uploading '+f.name+' ('+(f.size/1048576).toFixed(1)+' MB)… keep this page open';
  try{const{data:{session}}=await sb.auth.getSession(),ext=f.type==='video/webm'?'webm':f.type==='video/quicktime'?'mov':'mp4',path=session.user.id+'/'+Date.now()+'.'+ext,up=await sb.storage.from('guide-videos').upload(path,f,{contentType:f.type,cacheControl:'31536000'});
-  if(up.error){if(st)st.textContent='';toast(up.error.message);return}
+  if(up.error){if(st)st.textContent='';toast(upMsg(up.error));return}
   const url=sb.storage.from('guide-videos').getPublicUrl(path).data.publicUrl;GV.push({t:f.name.replace(/\.[^.]+$/,'').slice(0,80),u:url});await gvSave(true);if(st)st.textContent=''}
  catch(e){if(st)st.textContent='';toast('Upload failed: '+(e.message||e))}}
 function gvDel(i){const u=(GV[i]||{}).u||'',m=u.match(/\/storage\/v1\/object\/public\/guide-videos\/(.+)$/);if(m)(window.GVD=window.GVD||[]).push(decodeURIComponent(m[1]));GV.splice(i,1);draw()}
@@ -244,7 +245,7 @@ function drKind(){const it=$('dk').value==='item';$('dpw').style.display=it?'non
 async function createDraw(){const it=$('dk')&&$('dk').value==='item',t=$('dt').value.trim(),p=it?0:+$('dp').value,c=+($('dc').value||0),e=$('de').value,f=$('di')&&$('di').files[0];
  if(t.length<3){toast('Enter a title');return}if(!it&&!(p>0)){toast('Enter the prize points');return}
  let title=t;
- if(f){const cr=window.__drImg||{blob:await shrink(f,960,.85),ext:'jpg'},{data:{session}}=await sb.auth.getSession(),path=session.user.id+'/'+Date.now()+'.'+cr.ext,up=await sb.storage.from('logos').upload(path,cr.blob,{contentType:cr.ext==='png'?'image/png':'image/jpeg'});if(up.error){toast(up.error.message);return}title=t+' | '+path}
+ if(f){const cr=window.__drImg||{blob:await shrink(f,960,.85),ext:'jpg'},{data:{session}}=await sb.auth.getSession(),path=session.user.id+'/'+Date.now()+'.'+cr.ext,up=await sb.storage.from('logos').upload(path,cr.blob,{contentType:cr.ext==='png'?'image/png':'image/jpeg'});if(up.error){toast(upMsg(up.error));return}title=t+' | '+path}
  if(!await uiConfirm('Create this draw?',(it?'🎁 Item prize: ':'💰 Prize: ')+t+(it?'':'\n'+p+' points')+'\nEntry: '+(c>0?c+' pts':'free'),'Create'))return;
  await rpc('admin_create_draw',{p_title:title,p_prize:p,p_cost:c,p_ends:e?new Date(e).toISOString():null},'Draw created');window.__drImg=null;$('di').value='';if($('dpv'))$('dpv').innerHTML='';if($('dt'))$('dt').value=''}
 async function showEntries(id){if(OPEN===id){OPEN=null;draw();return}
@@ -296,7 +297,7 @@ setTimeout(()=>{try{sb.rpc('cleanup_old')}catch(e){}},5000);
 /* New-activity badges: red number on each tab, count in the browser tab title, and a toast when something new arrives */
 (function(){
  const st=document.createElement('style');
- st.textContent='nav button{position:relative}.nbg{position:absolute;top:0;right:calc(50% - 24px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e0475b;color:#fff;font:700 11px/18px sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--card)}';
+ st.textContent='nav button{position:relative}.nbg{position:absolute;top:-2px;right:max(0px,calc(50% - 26px));z-index:2;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e0475b;color:#fff;font-weight:800;font-size:12px;line-height:1;font-style:normal;font-family:system-ui,-apple-system,Roboto,sans-serif;box-shadow:0 0 0 2px var(--card)}nav{overflow:visible}';
  document.head.appendChild(st);
  let prev=-1;const _d4=draw;
  draw=function(){_d4();const nav=document.getElementById('nav');if(!nav)return;let total=0;

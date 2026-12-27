@@ -63,10 +63,10 @@ function ceCrop(file){
     function out(full){
       var x=full?0:r.x/sc,y=full?0:r.y/sc,w=full?W:r.w/sc,h=full?H:r.h/sc;
       x=clamp(x,0,W-1);y=clamp(y,0,H-1);w=clamp(w,1,W-x);h=clamp(h,1,H-y);
-      var k=Math.min(1,960/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
-      var g=c.getContext('2d');if(!png){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}
-      g.drawImage(bmp,x,y,w,h,0,0,c.width,c.height);
-      c.toBlob(function(b){done(b?{blob:b,ext:png?'png':'jpg'}:null)},png?'image/png':'image/jpeg',.9);
+      var k=Math.min(1,960/Math.max(w,h));
+      function mk(k,asPng,q){var c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));var g=c.getContext('2d');if(!asPng){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(bmp,x,y,w,h,0,0,c.width,c.height);return new Promise(function(r){c.toBlob(r,asPng?'image/png':'image/jpeg',q)})}
+      /* keep the file small: big PNGs are switched to JPEG, then quality and size are lowered until it is under about 450 KB */
+      (async function(){var asPng=png,q=.9,b=await mk(k,asPng,q),n=0;while(b&&b.size>450000&&n<8){n++;if(asPng)asPng=false;else if(q>.6)q-=.1;else k*=.8;b=await mk(k,asPng,q)}done(b?{blob:b,ext:asPng?'png':'jpg'}:null)})();
     }
     o.querySelector('#ccok').onclick=function(){out(false)};
     o.querySelector('#ccw').onclick=function(){out(true)};

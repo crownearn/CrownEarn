@@ -16,7 +16,7 @@ function uiConfirm(title,msg,okTxt,danger){
  return new Promise(res=>{
   const id='vc'+Date.now()+Math.random().toString(36).slice(2,6);
   const wrap=document.createElement('div');wrap.id=id;
-  wrap.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(2,6,20,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px';
+  wrap.style.cssText='position:fixed;inset:0;z-index:99000;background:rgba(2,6,20,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px';
   wrap.innerHTML='<div style="width:100%;max-width:340px;background:var(--card,#0c1530);border:1px solid var(--gold,#f3c969);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 16px 46px rgba(0,0,0,.55),0 0 0 1px rgba(243,201,105,.22);animation:vcIn .18s ease-out">'
    +'<div style="width:54px;height:54px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(145deg,#ffe9ad,#f3c969);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(243,201,105,.45)">'
    +'<svg width="26" height="26" viewBox="0 0 100 100" aria-hidden="true"><path d="M14 72L8 30l24 20 18-30 18 30 24-20-6 42z" fill="#8a5a00"/><rect x="14" y="76" width="72" height="12" rx="5" fill="#8a5a00"/></svg></div>'
@@ -45,7 +45,7 @@ const balBig=()=>UNIT()==='pkr'?'<span class="bu">PKR </span><span id="cnt">0</s
 const balNum=()=>UNIT()==='pkr'?rs(P.points):P.points;
 const balCls=()=>{const n=String(balNum()).length;return n>=7?'xl':n>=5?'lg':''};
 const balSub=()=>UNIT()==='pkr'?'= <b>'+P.points+'</b> '+L('points','پوائنٹس'):'≈ <b>PKR '+rs(P.points)+'</b>';
-const balBtn=()=>`<button class="unit" onclick="toggleUnit()" aria-label="${L('Switch between points and PKR','پوائنٹس اور PKR بدلیں')}">⇄ ${UNIT()==='pkr'?L('Show in points','پوائنٹس میں دیکھیں'):L('Show in PKR','PKR میں دیکھیں')}</button>`;
+const balBtn=()=>`<button class="unit seg" onclick="toggleUnit()" aria-label="${L('Switch between points and PKR','پوائنٹس اور PKR بدلیں')}"><span class="${UNIT()==='pkr'?'':'on'}">${L('Points','پوائنٹس')}</span><span class="${UNIT()==='pkr'?'on':''}">PKR</span></button>`;
 const ICON={'App install':'📲','Sign up':'📝','Survey':'📋','Other':'⭐'};
 const KIND={daily_bonus:'Daily bonus',task_reward:'Task reward',deposit:'Deposit',withdraw_request:'Withdrawal',withdraw_refund:'Withdrawal refund',task_created:'Task created',task_refund:'Task refund',referral:'Friend commission',referral_bonus:'Friend bonus',draw_entry:'Lucky draw entry',draw_win:'Lucky draw prize',draw_refund:'Lucky draw refund',admin_adjust:'Admin adjustment',mission:'Mission reward',offer_reversal:'Offer reversed',dispute_charge:'Task payment (admin decision)'};
 /* A draw title is saved as "Title | picture path". People must only ever see the title. */
@@ -91,7 +91,8 @@ async function load(){
   sb.from('withdrawals').select('*').eq('user_id',U.id).order('id',{ascending:false}),
   sb.from('ledger').select('*').eq('user_id',U.id).order('id',{ascending:false}).limit(30),sb.rpc('get_referrals')]);
  if(a.error||!a.data){$('app').innerHTML=`<div class="card">Could not load your account.<div class="mute">${esc(a.error?.message||'Profile not found')}</div><button class="o w" style="margin-top:10px" onclick="logout()">Log out</button></div>`;return}
- P=a.data;D.cfg=Object.fromEntries((b.data||[]).map(x=>[x.key,+x.value]));D.tasks=c.data||[];D.subs=d.data||[];D.deps=e.data||[];D.wds=f.data||[];D.led=g.data||[];D.refs=h.data||[];draw()}
+ P=a.data;if(P.is_admin&&!/[?&](edit|app)=1/.test(location.search)){$('app').innerHTML='<div class="ld0" role="status"><div class="ld0r"><i></i><i></i><i></i></div><div class="ld0t">Control Room</div><div class="ld0s">👑 Opening…</div></div>';location.replace('admin.html');return}
+ D.cfg=Object.fromEntries((b.data||[]).map(x=>[x.key,+x.value]));D.tasks=c.data||[];D.subs=d.data||[];D.deps=e.data||[];D.wds=f.data||[];D.led=g.data||[];D.refs=h.data||[];draw()}
 async function logout(){await sb.auth.signOut();location.reload()}
 /* ---------- auth ---------- */
 const EYE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYE0='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
@@ -335,13 +336,14 @@ function inviteCard(){return ''}
 
 
 
+const upMsg=e=>{const m=String((e&&e.message)||e||'');return /exceed|size|large|payload|413/i.test(m)?'That picture is too big. Please choose a smaller picture.':m};
 const shrink=async(f,mx=1280,q=.72)=>{const b=await createImageBitmap(f),s=Math.min(1,mx/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',q))};
 const logoUrl=p=>sb.storage.from('logos').getPublicUrl(p).data.publicUrl;
 function proofHtml(p){p=String(p||'');if(!p.startsWith('file:'))return esc(p);const[f,...n]=p.slice(5).split('|');return `<button class="o" style="padding:4px 12px" data-f="${esc(f)}" onclick="viewP(this.dataset.f)">View screenshot</button> ${esc(n.join(' '))}`}
 async function viewP(f){const{data,error}=await sb.storage.from('proofs').createSignedUrl(f,300);if(error){toast(error.message);return}const d=document.createElement('div');d.className='ov mid';d.onclick=()=>d.remove();d.innerHTML=`<img src="${data.signedUrl}" alt="Proof screenshot" style="max-width:100%;max-height:90vh;border-radius:14px">`;document.body.appendChild(d)}
 function taskCard(t,k){const s=D.subs.find(x=>x.task_id===t.id&&x.user_id===U.id);
  const b=!s?`<button onclick="openS2(${t.id})">Submit proof</button>`:s.status==='pending'?'<span class="tag">Under review</span>':s.status==='approved'?'<span class="tag">Done ✔</span>':`<span style="text-align:right"><span class="tag" style="background:#ffe0e6;color:#c0392b">Rejected</span>${s.reason?`<div class="mute" style="font-size:12px;max-width:140px">${esc(s.reason)}</div>`:''}${s.rej_by?(s.appealed?`<div class="mute" style="font-size:12px;margin-top:4px">🔎 ${L('Admin is checking','ایڈمن جانچ رہا ہے')}</div>`:(Date.now()-new Date(s.rej_at||0)<6048e5?`<div style="margin-top:4px"><button class="o" onclick="appealSub(${s.id})" style="padding:4px 12px;font-size:13px">${L('Ask admin to check','ایڈمن سے جانچ کروائیں')}</button></div>`:'')):''}${(s.tries||1)<3?`<div style="margin-top:4px"><button onclick="openS2(${t.id})" style="padding:4px 12px;font-size:13px">Try again</button></div>`:''}</span>`;
- const ic=t.logo?`<img class="ic" alt="" src="${esc(logoUrl(t.logo))}" style="object-fit:cover;padding:0">`:`<span class="ic c${k%4}">${ICON[t.kind]||'⭐'}</span>`;
+ const ic=t.logo?`<img class="ic" alt="" src="${esc(logoUrl(t.logo))}" style="object-fit:cover;padding:0" onerror="this.outerHTML='<span class=&quot;ic c${k%4}&quot;>${ICON[t.kind]||'⭐'}</span>'">`:`<span class="ic c${k%4}">${ICON[t.kind]||'⭐'}</span>`;
  const left=t.slots>0?Math.max(0,t.slots-(t.done_count||0)):null,pct=t.slots>0?Math.min(100,Math.round((t.done_count||0)/t.slots*100)):0;
  return `<div class="card tk"><div class="tkh">${ic}<div class="tkm"><div class="tkt">${esc(t.title)}</div><div class="tks">${t.kind?`<span class="tkk">${esc(t.kind)}</span>`:''}${left!==null?`<span class="tkl${left===0?' full':''}">${left===0?L('Full','مکمل'):left+' '+L('left','باقی')}</span>`:''}</div></div></div><div class="tkr"><span class="rw">+${t.reward_points} pts · PKR ${rs(t.reward_points)}</span>${left!==null?`<span class="tkp" aria-hidden="true"><i style="width:${pct}%"></i></span>`:''}</div><div class="tact">${t.link?`<a class="bt" href="${esc(t.link)}" target="_blank" rel="noopener noreferrer">Open</a>`:''}${b}</div>${HOW(t)}</div>`}
 const HOW=t=>(t&&(t.steps||t.example))?`<details class="how"><summary>📋 ${L('How to do it','کیسے کرنا ہے')}</summary><div class="hb${t.steps&&t.example?' two':''}">${t.example?`<img class="hx" alt="" src="${esc(logoUrl(t.example))}" onclick="Chat.view(this.src)">`:''}${t.steps?`<div class="hw">${esc(t.steps)}</div>`:''}</div></details>`:'';
@@ -356,8 +358,8 @@ async function mk(){const t=$('tt').value.trim(),l=$('lk').value.trim(),p=+$('pr
  if(t.length<5){toast('Enter a task title');return}if(!/^https?:\/\/.{4,}/.test(l)){toast('Enter a valid link starting with https://');return}
  if(!(p>=2)||!(n>=5)){toast('Minimum is PKR 2 per task and 5 people');return}
  {const cost=p*n,cr=+P.credit_pkr||0,er=Math.floor(P.points*rate()),have=SRC==='credit'?cr:SRC==='earn'?er:cr+er;if(cost>have){toast(SRC==='earn'?'Not enough earnings for this task':SRC==='credit'?'Not enough task credit. Please deposit first.':'Not enough task credit and earnings. Please deposit first.');if(SRC!=='earn')openD2();return}}
- let logo=null;if(f){const path=U.id+'/'+Date.now()+'.jpg',up=await sb.storage.from('logos').upload(path,await shrink(f,320,.8),{contentType:'image/jpeg'});if(up.error){toast(up.error.message);return}logo=path}
- const st=($('st')&&$('st').value.trim())||'',ex=$('ex')&&$('ex').files[0];let exPath=null;if(ex){const path=U.id+'/ex_'+Date.now()+'.jpg',up=await sb.storage.from('logos').upload(path,await shrink(ex,900,.82),{contentType:'image/jpeg'});if(up.error){toast(up.error.message);return}exPath=path}
+ let logo=null;if(f){const path=U.id+'/'+Date.now()+'.jpg',up=await sb.storage.from('logos').upload(path,await shrink(f,320,.8),{contentType:'image/jpeg'});if(up.error){toast(upMsg(up.error));return}logo=path}
+ const st=($('st')&&$('st').value.trim())||'',ex=$('ex')&&$('ex').files[0];let exPath=null;if(ex){const path=U.id+'/ex_'+Date.now()+'.jpg',up=await sb.storage.from('logos').upload(path,await shrink(ex,900,.82),{contentType:'image/jpeg'});if(up.error){toast(upMsg(up.error));return}exPath=path}
   let{data:tid,error:ce}=await sb.rpc('create_task_src',{p_title:t,p_kind:T,p_link:l,p_price:p,p_slots:n,p_logo:logo,p_source:SRC});if(ce&&SRC==='credit'&&/could not find|does not exist|schema cache/i.test(ce.message||'')){const r1=await sb.rpc('create_task',{p_title:t,p_kind:T,p_link:l,p_price:p,p_slots:n,p_logo:logo});tid=r1.data;ce=r1.error}if(ce){toast(ce.message);return}
   if(st||exPath){const r2=await sb.rpc('set_task_info',{p_id:tid,p_steps:st,p_example:exPath});if(r2.error)toast(r2.error.message)}
   await load();win('Task submitted 📣','It goes live after the admin reviews it')}

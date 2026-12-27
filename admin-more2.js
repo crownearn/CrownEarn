@@ -117,7 +117,7 @@
   for(var i=0;i<BK.length;i++){try{res[BK[i]]=await allRows(BK[i])}catch(e){bad.push(BK[i]+': '+((e&&e.message)||'error'))}}
   if(bad.length)res._not_saved=bad;
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(res)],{type:'application/json'}));
-  a.download='crownearn-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
+  a.download='crownearn-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();try{localStorage.setItem('ce_bk',String(Date.now()))}catch(e){}setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
   toast(bad.length?('Saved. Could not read: '+bad.length+' table(s)'):'Backup saved to your device')};
 
  /* ----- users export ----- */

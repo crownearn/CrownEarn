@@ -34,8 +34,8 @@ window.ceEvTpl=function(f){
  if(n===1){th='mint';m=300;pz=20000}else if(n===3){th='mint';m=500;pz=50000}else if(n===4){th='ivory';m=500;pz=50000}
  else if(n>=2&&n<=12){th=(n===10||n===7)?'mint':'ivory';m=200}
  else if(n>=13&&n<=15){th='mint';m=300;pz=20000}
- else if(n===16||n===20){th='sky'}else if(n===17){th='peach'}else if(n===18){th='rosequartz'}else if(n===19){th='ivory'}
- else if(n===21){th='ivory';m=100;pz=5000;c=10}else if(n===22){th='lavender';m=300;pz=50000}else if(n===23){th='rosequartz';m=300;pz=20000}
+ else if(n===16||n===20||n===18){th='mint'}else if(n===17||n===19){th='ivory'}
+ else if(n===21){th='ivory';m=100;pz=5000;c=10}else if(n===22){th='ivory';m=300;pz=50000}else if(n===23){th='ivory';m=300;pz=20000}
  return{th:th,fen:nm+' special missions and a cheap special lucky draw with big prizes',fur:nu+' کے خصوصی مشن اور سستی خصوصی لکی ڈرا، بڑے انعامات کے ساتھ',pts:m,prize:pz,cost:c,name:nm,nameUr:nu}};
 /* While an event is ON, its website colour (a full theme) replaces the normal theme for every member. Off or classic = normal theme. */
 window.ceEvTheme=function(){try{var o=window.ceEvCfg&&ceEvCfg();if(o&&o.th&&window.CE_THEMES&&CE_THEMES.some(function(t){return t.id===o.th}))return o.th}catch(e){}return ''};

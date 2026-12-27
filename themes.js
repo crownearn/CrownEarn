@@ -19,8 +19,8 @@
   +'html,body{background:'+p.bg+'}'
   +'body:before{background:radial-gradient(60% 40% at 90% 0,'+A(G,.32)+',transparent 70%),radial-gradient(50% 35% at 0 38%,'+A(G2,.2)+',transparent 70%),radial-gradient(60% 40% at 80% 100%,'+A(G3,.1)+',transparent 70%)}'
   +'.card,.stl,.grp{background:'+p.card2+';border-color:'+(p.cb||p.line)+'}'
-  +'.hero,.wc{background:radial-gradient(120% 120% at 0 0,'+H[0]+' 0%,'+H[1]+' 45%,'+H[2]+' 100%);box-shadow:0 20px 44px '+A(G,.3)+',inset 0 1px 0 rgba(255,255,255,.25)}'
-  +'.hero:after,.wc:after{background:radial-gradient('+A(G3,.33)+',transparent 70%)}'
+  +'html .hero,html .wc{background:radial-gradient(120% 120% at 0 0,'+H[0]+' 0%,'+H[1]+' 45%,'+H[2]+' 100%);box-shadow:0 20px 44px '+A(G,.3)+',inset 0 1px 0 rgba(255,255,255,.25)}'
+  +'html .hero:after,html .wc:after{background:radial-gradient('+A(G3,.33)+',transparent 70%)}'
   +'.mc{background:linear-gradient(135deg,'+A(G,.18)+','+A(G2,.22)+');border-color:'+A(G2,.45)+'}'
   +'button,a.b{box-shadow:0 8px 20px '+A(G,.28)+'}'
   +'button.o,a.b.o,a.bt{color:'+p.cy+'}'
@@ -346,18 +346,17 @@
  (function(){
   const P=T.find(x=>x.id==='pearl');if(!P)return;
   const V=[
-   ['ivory',11,'Ivory Gold','آئیوری گولڈ','Warm ivory white with royal gold buttons','گرم آئیوری سفید، شاہی سنہری بٹن','#fbf7ef','#a16207','#854d0e','#d4a017','161,98,7','212,160,23','253,230,138',['#d4a017','#a16207','#5a3a05'],'#fef3c7','#fde68a','#fef9e7'],
-   ['mint',12,'Mint Fresh','منٹ فریش','Fresh white with calm green buttons','تازہ سفید، پرسکون سبز بٹن','#f0faf6','#059669','#047857','#14b8a6','5,150,105','20,184,166','110,231,183',['#10b981','#047857','#064e3b'],'#d1fae5','#a7f3d0','#e6faf2'],
-   ['sky',13,'Sky Blue','اسکائی بلو','Clean white with light sky-blue buttons','صاف سفید، ہلکے آسمانی نیلے بٹن','#f0f8ff','#0284c7','#0369a1','#38bdf8','2,132,199','56,189,248','186,230,253',['#38bdf8','#0369a1','#0c2f5a'],'#e0f2fe','#bae6fd','#eaf6ff'],
-   ['rosequartz',14,'Rose Quartz','روز کوارٹز','Soft pink-white with rose buttons','نرم گلابی سفید، گلاب رنگ بٹن','#fdf2f5','#e11d48','#be123c','#fb7185','225,29,72','251,113,133','254,205,211',['#fb7185','#be123c','#6b0f2a'],'#ffe4e6','#fecdd3','#fff0f2'],
-   ['lavender',15,'Lavender Mist','لیونڈر مسٹ','Light lilac-white with violet buttons','ہلکا بنفشی سفید، جامنی بٹن','#f6f3ff','#7c3aed','#6d28d9','#a78bfa','124,58,237','167,139,250','221,214,254',['#a78bfa','#6d28d9','#2e1065'],'#ede9fe','#ddd6fe','#f3f0ff'],
-   ['peach',16,'Peach Glow','پیچ گلو','Warm peach-white with orange buttons','گرم پیچ سفید، نارنجی بٹن','#fff5ee','#ea580c','#c2410c','#fb923c','234,88,12','251,146,60','254,215,170',['#fb923c','#c2410c','#6b2308'],'#ffedd5','#fed7aa','#fff3e8']
-  ];
+   ['ivory',11,'Royal Ivory','رائل آئیوری','VIP ivory white: gold lines, squared gold buttons, serif headings','وی آئی پی آئیوری سفید: سنہری لکیریں، چوکور سنہری بٹن، شاہی سرخیاں','#fbf7ef','#a16207','#854d0e','#d4a017','161,98,7','212,160,23','253,230,138',['#d4a017','#a16207','#5a3a05'],'#fef3c7','#fde68a','#fef9e7'],
+   ['mint',12,'Emerald Mint','ایمرلڈ منٹ','VIP mint white: big soft cards, round green buttons','وی آئی پی منٹ سفید: بڑے نرم کارڈ، گول سبز بٹن','#f0faf6','#059669','#047857','#14b8a6','5,150,105','20,184,166','110,231,183',['#10b981','#047857','#064e3b'],'#d1fae5','#a7f3d0','#e6faf2']
+ ];
+  const VIP={
+   ivory:'html #app .card,html #app .grp,html #app .stl{border-radius:14px;border:1px solid #e9d9a8;box-shadow:0 1px 0 #fff inset,0 10px 24px rgba(161,98,7,.10)}html #app button.g,html #sheet button.g,html .ov button.g{border-radius:10px;border:1px solid #f3d37a!important;box-shadow:0 6px 16px rgba(161,98,7,.28),inset 0 1px 0 rgba(255,255,255,.5)!important}html #app button.o,html #app a.b.o{border-radius:10px;border:1px solid #e0c36b}html #app .hd,html #app h1,html #app h2,html #sheet h2,html #sheet h3{font-family:Georgia,"Times New Roman",serif;letter-spacing:.2px}html #app .tag{border-radius:6px;border:1px solid #e9d9a8}html .hero,html .wc{border-radius:16px;border:1px solid #f3d37a}',
+   mint:'html #app .card,html #app .grp,html #app .stl{border-radius:24px;border:1px solid #bdeedd;box-shadow:0 14px 30px rgba(5,150,105,.10)}html #app button.g,html #sheet button.g,html .ov button.g,html #app button.o,html #app a.b.o{border-radius:99px}html #app .tag{border-radius:99px}html .hero,html .wc{border-radius:30px}html #app input,html #app select,html #app textarea{border-radius:16px}'};
   const rep=(str,m)=>{let o=str;m.forEach(a=>{o=o.split(a[0]).join(a[1])});return o};
   V.forEach(v=>{
    const m=[['#2563eb',v[7]],['#1d4ed8',v[8]],['#06b6d4',v[9]],['37,99,235',v[10]],['6,182,212',v[11]],['147,197,253',v[12]],['#3b82f6',v[13][0]],['#0b2a8a',v[13][2]],['#dbeafe',v[14]],['#bfdbfe',v[15]],['#e8f0ff',v[16]],['#f3f6fb',v[6]]];
    const n=Object.assign({},P,{id:v[0],n:v[1],en:v[2],ur:v[3],de:v[4],du:v[5],bg:v[6],pri:v[7],pd:v[8],sec:v[9],cy:v[8],g:v[10],g2:v[11],g3:v[12],hero:v[13],sw:[v[7],v[9],v[6]],grad2:'linear-gradient(135deg,'+v[14]+','+v[15]+')',fab:['linear-gradient(135deg,'+v[7]+','+v[9]+')','#ffffff',v[10]],x:rep(P.x,m)});
-   n.tc='#ffffff';
+   n.tc='#ffffff';n.x+=(VIP[v[0]]||'');
    T.push(n);
    LKX2[v[0]]=rep(LKX2.pearl,[['#1d4ed8',v[8]],['#0e7490',v[7]]]);
   });

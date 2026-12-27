@@ -145,7 +145,7 @@
         var path = s.data.session.user.id + '/guide_' + Date.now() + (isPng ? '.png' : '.jpg');
         var blob = isPng ? await shrinkPng(f, 1100) : await shrink(f, 1100, .85);
         var up = await sb.storage.from('logos').upload(path, blob, { contentType: isPng ? 'image/png' : 'image/jpeg' });
-        if (up.error) { toast(up.error.message); return; }
+        if (up.error) { toast(upMsg(up.error)); return; }
         GPA[i].img = path; GPD = 1;
         toast('Picture added. Press Save pages to apply.');
         gpRender();
