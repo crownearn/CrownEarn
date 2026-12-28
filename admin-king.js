@@ -17,11 +17,17 @@
   (D.users||[]).filter(u=>!u.is_admin&&ts(u)>weekAgo).slice(0,10).forEach(u=>f.push({t:ts(u),ic:'👤',x:'New member joined: '+esc(u.name||'Member'),tab:'users'}));
   if(p.chat)f.push({t:Date.now(),ic:'💬',x:p.chat+' unread chat message'+(p.chat>1?'s':''),tab:'msgs'});
   return f.sort((a,b)=>b.t-a.t).slice(0,40)}
+ function alertCard(P0){
+  const on=!!(P0&&P0.on),known=!!(P0&&P0.known),ok=('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);
+  const st=!ok?'<span class="mute" style="font-size:12px">This browser cannot show phone alerts.</span>':on?'<button class="o" onclick="ceAlertsOff()">Turn off</button>':'<button class="g" onclick="xmClose();window.ceAlertsOn&&ceAlertsOn()">Turn on</button>';
+  return '<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><div style="flex:1;min-width:150px"><b>Phone alerts '+(on?'<span style="color:#12994a">· On ✅</span>':(known?'· Off':''))+'</b><div class="mute" style="font-size:12px">'+(on?'This phone gets a sound and a banner for every new event.':'Get a sound and a banner on this phone for every new event.')+'</div></div>'+st+'</div>'}
+ let BF=null;
+ function bellBody(P0){const f=BF||feed();
+  return alertCard(P0)+(f.length?f.map((x,i)=>'<button class="card bellr" onclick="xmClose();tab=\''+x.tab+'\';draw();scrollTo(0,0)"><span class="bl-ic">'+x.ic+'</span><span class="bl-tx">'+x.x+(x.t?'<small>'+whenS(x.t)+'</small>':'')+'</span><span class="bl-ch">›</span></button>').join(''):'<div class="card mute" style="text-align:center">✅ Nothing new. You are all caught up.</div>')}
+ window.ceBellRefresh=function(){const m=document.getElementById('xm');if(!m||!/Notifications/.test(m.textContent||''))return;xmOpen('🔔 Notifications',bellBody(window.ceAlertsInfo&&ceAlertsInfo()))};
  window.ceBell=function(){
-  const f=feed();
-  const body='<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><div style="flex:1;min-width:150px"><b>Phone alerts</b><div class="mute" style="font-size:12px">Get a sound and a banner on this phone for every new event.</div></div><button class="g" onclick="xmClose();window.ceAlertsOn&&ceAlertsOn()">Turn on</button></div>'
-   +(f.length?f.map((x,i)=>'<button class="card bellr" onclick="xmClose();tab=\''+x.tab+'\';draw();scrollTo(0,0)"><span class="bl-ic">'+x.ic+'</span><span class="bl-tx">'+x.x+(x.t?'<small>'+whenS(x.t)+'</small>':'')+'</span><span class="bl-ch">›</span></button>').join(''):'<div class="card mute" style="text-align:center">✅ Nothing new. You are all caught up.</div>');
-  xmOpen('🔔 Notifications',body)};
+  BF=feed();xmOpen('🔔 Notifications',bellBody(window.ceAlertsInfo&&ceAlertsInfo()));
+  if(window.ceAlertsCheck)ceAlertsCheck().then(function(){ceBellRefresh()})};
  function bell(){
   const n=document.getElementById('hnav');if(!n)return;
   let b=document.getElementById('hbell');
@@ -46,7 +52,7 @@
   return '<div class="card"><b>👑 App for members</b><div class="mute" style="margin:6px 0 8px">The members\' app runs with member Gmail accounts. Your admin Gmail opens only this Control Room, so the two never mix.</div>'
    +'<div class="card" style="word-break:break-all;font-size:13px;margin:0 0 8px">'+esc(l)+'</div>'
    +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="o" onclick="ceCopyAppLink()">Copy app link</button><button class="g" onclick="ceShareAppLink()">Share app link</button></div>'
-   +'<div class="mute" style="margin-top:10px;font-size:12px">CrownEarn · build '+(window.CE_BUILD||'82')+'</div></div>'}
+   +'<div class="mute" style="margin-top:10px;font-size:12px">CrownEarn · build '+(window.CE_BUILD||'83')+'</div></div>'}
  const _s=settingsV;
  settingsV=function(){const h=_s();const g=grp('appinfo','📱','c2','App','Member app link, share and version',appCard());const m='<div class="card"><button class="o" onclick="sb.auth.signOut()';return h.includes(m)?h.replace(m,g+m):h+g};
 

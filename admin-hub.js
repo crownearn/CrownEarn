@@ -4,7 +4,7 @@
  var h=function(s){return esc(s==null?'':s)};
  var HUBS=[
   ['money','💰','c0','Money','Point value, withdrawals, deposits, referral, daily bonus, task fee',['wallet','wdopt','wdm','pay','referral','bonus','tasks']],
-  ['earn','🎁','c3','Earning tools','Offerwall partners, missions, levels and the welcome card',['offers','missions','lvl']],
+  ['earn','🎁','c3','Earning tools','Offerwall partners, missions, levels, register bonus, lucky spin and promo codes',['offers','missions','lvl','regb','spin','promo']],
   ['spec','🎉','c3','Special days','Eid, winter, new year: greeting, special missions and special lucky draw',['spec']],
   ['tools','🧰','c0','Growth and insights','Offerwall report, week compare, approve many, activity log, backup reminder',['tools']],
   ['look','🎨','c1','Website look','Theme, design, editor, instruction pages and guide videos',['theme','design','editor','gpages','gv']],

@@ -70,8 +70,8 @@ html #fab{background:var(--grad)!important;color:#fff!important;border:1px solid
 /* money history: withdrawals, deposits, receipts, transactions */
 .tx{padding:12px;gap:12px}
 .tx:before{content:"";flex:none;width:40px;height:40px;border-radius:13px;background:rgba(91,141,255,.16) center/20px no-repeat}
-.tx.out:before{background-color:rgba(239,68,68,.14);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M6 11l6-6 6 6'/%3E%3C/svg%3E")}
-.tx.in:before{background-color:rgba(74,222,128,.14);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234ade80' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M6 13l6 6 6-6'/%3E%3C/svg%3E")}
+.tx.out:before{background-color:rgba(239,68,68,.14);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M6 13l6 6 6-6'/%3E%3C/svg%3E")}
+.tx.in:before{background-color:rgba(74,222,128,.14);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234ade80' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M6 11l6-6 6 6'/%3E%3C/svg%3E")}
 .tx>span:first-of-type,.tx>div:first-of-type{flex:1;min-width:0}
 .tx b{font-size:15px}
 .rcp{position:relative;background:linear-gradient(135deg,rgba(74,222,128,.12),rgba(255,255,255,.04));border-color:rgba(74,222,128,.3);padding-left:18px}
@@ -514,3 +514,5 @@ button.unit.seg span.on{background:#fff;color:var(--pd,#12307f);opacity:1;box-sh
 button.o.tdm{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:11px 14px;border-radius:14px;font-weight:700;font-size:14px;color:var(--pri);background:color-mix(in srgb,var(--pri) 7%,transparent);border:1px dashed color-mix(in srgb,var(--pri) 45%,transparent);box-shadow:none}
 button.o.tdm:after{content:"›";font-size:19px;line-height:1;transition:transform .2s}
 button.o.tdm:active{transform:scale(.98)}button.o.tdm:hover:after{transform:translateX(3px)}
+.wdt button.wlock{opacity:.78;border-style:dashed}
+.wdt button.wlock b{color:var(--mute)}

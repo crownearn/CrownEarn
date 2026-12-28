@@ -36,15 +36,15 @@ function ceCollectUi(){const u={s:$('ui_s').value,r:+$('ui_r').value,st:$('ui_st
 async function ceSaveUi(){const j=JSON.stringify(ceCollectUi());if(j.length>3900){toast('Too long, remove some texts');return}await rpc('set_text_setting',{p_key:'ui_config',p_text:j},'Saved. Users see it after refresh')}
 async function ceResetUi(){if(!await uiConfirm('Reset design?','Buttons, colours and texts return to the chosen theme look. Logos and the chosen theme stay.','Reset',true))return;await rpc('set_text_setting',{p_key:'ui_config',p_text:JSON.stringify(ceUi().th?{th:ceUi().th}:{})},'Reset')}
 /* withdrawal options */
-function ceWdRow(a,f){return `<div class="wrow"><input inputmode="decimal" placeholder="Amount PKR" value="${esc(a??'')}"><input inputmode="decimal" placeholder="Fee PKR" value="${esc(f??'')}"><button class="no" onclick="this.parentNode.remove()">✕</button></div>`}
+function ceWdRow(a,f,t,n){return `<div class="wrow wlk" style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center"><input class="wa" inputmode="decimal" placeholder="Amount PKR" aria-label="Amount PKR" value="${esc(a??'')}"><input class="wf" inputmode="decimal" placeholder="Fee PKR" aria-label="Fee PKR" value="${esc(f??'')}"><button class="no" aria-label="remove box" onclick="this.parentNode.remove()">✕</button><div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px"><input class="wt" inputmode="numeric" placeholder="🔒 Tasks to finish (0 = open)" aria-label="Approved tasks needed to unlock" value="${esc(t||'')}"><input class="wi" inputmode="numeric" placeholder="🔒 Friends to invite (0 = open)" aria-label="Friends needed to unlock" value="${esc(n||'')}"></div></div>`}
 function ceTiersCard(){let t=ceJson('wd_tiers',[]);if(!Array.isArray(t))t=[];
  return `<div class="card"><div class="hlp">The user picks one box. They <b>receive the Amount</b>; <b>Amount + Fee</b> is taken from their earnings. Example: 50 with fee 10 → user gets PKR 50 and PKR 60 leaves their balance. Fee 0 = no fee.</div><div class="hlp mute" dir="rtl" style="text-align:right;margin-top:6px">صارف ایک خانہ چنتا ہے۔ اسے <b>رقم</b> ملتی ہے اور اس کی کمائی سے <b>رقم + فیس</b> کٹتی ہے۔ مثال: 50 پر فیس 10 ہو تو صارف کو 50 روپے ملیں گے اور اس کے بیلنس سے 60 کٹیں گے۔ فیس 0 یعنی کوئی فیس نہیں۔</div>
-<div class="row" style="margin-top:10px"><span class="mute">Amount PKR</span><span class="mute">Fee PKR</span></div><div id="wd_rows">${t.map(x=>ceWdRow(x.a,x.f||0)).join('')}</div>
+<div class="hlp mute" style="margin-top:8px"><b>Locked (special) box:</b> fill the two lock fields to hide the box behind a lock. The member must have that many <b>approved tasks</b> and/or that many <b>friends who finished their first tasks</b>. 0 keeps it open. Put fee 0 on it for a no-fee VIP box.</div><div class="row" style="margin-top:10px"><span class="mute">Amount PKR · Fee PKR · lock rules</span></div><div id="wd_rows">${t.map(x=>ceWdRow(x.a,x.f||0,x.t||'',x.i||'')).join('')}</div>
 <div class="row" style="justify-content:flex-start;margin-top:10px">${B('o','+ Add box','ceAddWd()')}${B('ok','Save','ceSaveWd()')}</div>
 <label>Payout time shown to users, e.g. "Paid in 3 to 5 days"</label><div class="row" style="flex-wrap:nowrap"><input id="wd_eta" maxlength="90" value="${esc(sv('wd_eta').text_value||'')}" placeholder="Paid in 3 to 5 days">${B('ok','Save','ceSaveEta()')}</div><div class="hlp mute" style="margin-top:8px">If there are no boxes, users withdraw all their points, with the minimum from the Wallet settings.</div></div>`}
 async function ceSaveEta(){await rpc('set_text_setting',{p_key:'wd_eta',p_text:$('wd_eta').value.trim()},'Saved')}
-function ceAddWd(){$('wd_rows').insertAdjacentHTML('beforeend',ceWdRow('',0))}
-async function ceSaveWd(){const rows=[...document.querySelectorAll('#wd_rows .wrow')].map(r=>({a:+r.children[0].value,f:+r.children[1].value||0})).filter(x=>x.a>0);
+function ceAddWd(){$('wd_rows').insertAdjacentHTML('beforeend',ceWdRow('',0,'',''))}
+async function ceSaveWd(){const rows=[...document.querySelectorAll('#wd_rows .wrow')].map(r=>{const o={a:+r.querySelector('.wa').value,f:+r.querySelector('.wf').value||0},t=Math.round(+r.querySelector('.wt').value||0),n=Math.round(+r.querySelector('.wi').value||0);if(t>0)o.t=t;if(n>0)o.i=n;return o}).filter(x=>x.a>0);
  if(rows.some(x=>x.f<0)){toast('Fee cannot be negative');return}
  const seen={},list=rows.filter(x=>seen[x.a]?false:(seen[x.a]=1)).sort((a,b)=>a.a-b.a);
  if(!list.length&&!await uiConfirm('No boxes?','Users will withdraw all their points again, without a fee.','Save',true))return;
@@ -130,6 +130,18 @@ if(SO.missions===undefined)SO.missions=false;
 
 /* ===== Help switch: shows how to use every button, in Urdu, under the button ===== */
 const CE_HELP={
+ 'copy number':'اکاؤنٹ نمبر کاپی کرتا ہے تاکہ پیسے بھیجتے وقت نمبر غلط نہ لکھا جائے۔',
+ 'copy name':'اکاؤنٹ کا نام کاپی کرتا ہے۔',
+ 'off · tap to turn on':'رجسٹر بونس ابھی بند ہے۔ دبانے سے چالو ہو جائے گا۔',
+ 'on · tap to turn off':'رجسٹر بونس ابھی چالو ہے۔ دبانے سے بند ہو جائے گا۔',
+ 'spin is off':'لکی اسپن ابھی بند ہے۔ دبانے پر چالو ہو جائے گا (آخر میں اسپن محفوظ کریں دبائیں)۔',
+ 'spin is on':'لکی اسپن ابھی چالو ہے۔ دبانے پر بند ہو جائے گا (آخر میں اسپن محفوظ کریں دبائیں)۔',
+ '+ add a box':'ایک نیا خانہ بڑھاتا ہے۔',
+ 'save spin':'اسپن کے خانے اور فیصد محفوظ کرتا ہے۔',
+ 'create promo code':'اوپر لکھی معلومات سے پرومو کوڈ بناتا ہے۔',
+ 'pause':'پرومو کوڈ کو عارضی طور پر روک دیتا ہے۔',
+ 'resume':'روکا ہوا پرومو کوڈ دوبارہ چالو کرتا ہے۔',
+ 'turn off':'اس فون پر الرٹس بند کرتا ہے۔',
  'move up':'یہ صفحہ ایک درجہ اوپر لے جائیں۔',
  'move down':'یہ صفحہ ایک درجہ نیچے لے جائیں۔',
  'now':'اعلان فوراً سب صارفین کو بھیجا جائے گا۔',
@@ -204,6 +216,7 @@ function ceHelp(){try{const on=localStorage.getItem('adm_help')==='1';document.b
   const d=document.createElement('div');d.className='uh';d.dir='rtl';d.textContent=h;b.insertAdjacentElement('afterend',d)})}catch(e){}}
 function ceToggleHelp(){const on=localStorage.getItem('adm_help')==='1';try{localStorage.setItem('adm_help',on?'0':'1')}catch(e){}ceHelpBtn();ceHelp()}
 function ceHelpBtn(){const b=document.getElementById('uhb');if(b){const on=localStorage.getItem('adm_help')==='1';b.textContent=on?'ℹ️ ✓':'ℹ️';b.className=on?'ok':'o'}}
+try{localStorage.setItem('adm_help','0')}catch(e){}
 {const st=document.createElement('style');st.textContent=".hlp{display:none!important}body.hlp-on .hlp{display:block!important}.uh{font:500 13px/1.7 'Noto Naskh Arabic',serif;color:var(--mute);margin:3px 2px 10px;text-align:right}#uhb{padding:6px 12px;font-size:13px;margin-inline-start:auto;white-space:nowrap}";document.head.appendChild(st);
  const h=document.querySelector('.ah');if(h&&!document.getElementById('uhb')){h.insertAdjacentHTML('beforeend','<button id="uhb" class="o" onclick="ceToggleHelp()" aria-label="Help"></button>');ceHelpBtn()}
  const _d7=draw;draw=function(){_d7.apply(this,arguments);ceHelp()};

@@ -7,8 +7,9 @@ function wdmCard(){wdmInit();const have=new Set(WDMS);
  <label>Add a method</label><div class="row" style="gap:8px"><select id="wdmsel" style="flex:1;min-width:0">${PKB.filter(n=>!have.has(n)).map(n=>`<option>${esc(n)}</option>`).join('')}<option value="__other">Other (type the name)…</option></select>${B('o','Add withdrawal method','wdmAdd()')}</div>
  <div style="margin-top:12px">${B('ok','Save withdrawal methods','wdmSave()')}</div></div>`}
 function wdmAdd(){let n=$('wdmsel').value;if(n==='__other'){n=(prompt('Name of the bank or wallet')||'').trim().slice(0,40);if(!n)return}
- if(WDMS.includes(n)){toast('Already added');return}WDMS.push(n);draw()}
-function wdmDel(i){WDMS.splice(i,1);draw()}
+ if(WDMS.includes(n)){toast('Already added');return}WDMS.push(n);wdmPersist('Method added')}
+function wdmDel(i){if(WDMS.length<=1){toast('Keep at least one method');return}WDMS.splice(i,1);wdmPersist('Method removed')}
+async function wdmPersist(m){const list=WDMS.slice();const ok=await rpc('admin_set_wd_methods',{p_list:list},m||'Saved');if(ok===true)WDMS=null;else draw()}
 async function wdmSave(){if(!WDMS.length){toast('Keep at least one method');return}await rpc('admin_set_wd_methods',{p_list:WDMS},'Saved');WDMS=null}
 /* member payout panel */
 const pyDate=t=>t?new Date(t).toLocaleString():'';

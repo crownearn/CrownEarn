@@ -39,9 +39,9 @@
       '.ce-em{background:linear-gradient(135deg,#3b82f6,#6366f1)}' +
       /* login screen: terms line */
       '.ce-terms{margin-top:12px;font-size:12.5px;opacity:.85;text-align:center;line-height:1.6}' +
-      '.ce-agree{display:flex;gap:10px;align-items:center;justify-content:center;cursor:pointer;text-align:start;font-weight:600}.ce-agree input{-webkit-appearance:none;appearance:none;width:24px;height:24px;min-width:24px;padding:0;margin:0;flex:none;border-radius:8px;border:2px solid #9aa8cf!important;background:#fff!important;box-shadow:none!important;cursor:pointer;position:relative;transition:background .15s,border-color .15s,transform .1s}'+
-      '.ce-agree input:active{transform:scale(.92)}html body #app .ce-agree input:checked,.ce-agree input:checked{background:linear-gradient(135deg,#3b6cff,#7b5cff)!important;border-color:transparent!important}'+
-      '.ce-agree input:checked:after{content:"";position:absolute;left:7px;top:2.5px;width:6px;height:12px;border:solid #fff;border-width:0 2.6px 2.6px 0;transform:rotate(45deg)}.ce-agree input:focus-visible{outline:3px solid rgba(91,141,255,.45);outline-offset:2px}' +
+      'html body #app .ce-terms label.ce-agree{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:12px!important;cursor:pointer;font-weight:600;margin:6px 0 14px;text-align:start}.ce-agree span{flex:0 1 auto;min-width:0;line-height:1.4;font-size:15px}'+
+      'html body #app .ce-agree input{-webkit-appearance:none!important;appearance:none!important;display:block!important;width:26px!important;height:26px!important;min-width:26px!important;padding:0!important;margin:0!important;flex:none!important;border-radius:9px!important;border:2px solid #9aa8cf!important;background:#fff!important;box-shadow:none!important;cursor:pointer;position:relative;transition:background .15s,border-color .15s,transform .1s}'+
+      'html body #app .ce-agree input:active{transform:scale(.92)}html body #app .ce-agree input:checked{background:linear-gradient(135deg,#3b6cff,#7b5cff)!important;border-color:transparent!important;box-shadow:0 6px 14px -6px #3b6cff!important}html body #app .ce-agree input:checked:after{content:"";position:absolute;left:50%;top:46%;width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:translate(-50%,-55%) rotate(45deg)}.ce-agree input:focus-visible{outline:3px solid rgba(91,141,255,.45);outline-offset:2px}' +
       '.ce-terms a{color:var(--pri,#6a4cf5);font-weight:700;text-decoration:underline}' +
       '.ce-tbody{max-height:62vh;overflow:auto;text-align:start;margin-top:10px}';
     var st = document.createElement('style');
@@ -87,7 +87,7 @@
         row(I.lock, '#7c4dff', '#c77dff', u ? 'پاس ورڈ بدلیں' : 'Change password', '', "closeW();openChangePw()") +
         row(I.out, '#f59e0b', '#fbbf24', u ? 'ہر ڈیوائس سے لاگ آؤٹ' : 'Log out from all devices', u ? 'فون اور براؤزر سب سے' : 'Every phone and browser', "closeW();logoutAll()") +
         row(I.out, '#e11d48', '#fb7185', u ? 'لاگ آؤٹ' : 'Log out', '', "closeW();logout()", 'ce-danger') +
-        '</div><div style="text-align:center;font-size:11px;opacity:.55;margin-top:12px">CrownEarn \u00b7 build 82</div>';
+        '</div><div style="text-align:center;font-size:11px;opacity:.55;margin-top:12px">CrownEarn \u00b7 build 83</div>';
       sheet(u ? 'سیٹنگز' : 'Settings', who, h, '', '');
     }
     function install() { window.openAcct = openSettings; }
@@ -261,8 +261,8 @@
       d.className = 'ce-terms';
       if (signup) {
         d.innerHTML = '<label class="ce-agree"><input type="checkbox" id="ce_agree"><span>' + (u
-          ? 'میری عمر 18 سال یا زیادہ ہے اور میں <a href="#" onclick="CE_openTerms();return false">شرائط و ضوابط</a> اور <a href="#" onclick="window.CE_openPrivacy&&CE_openPrivacy();return false">رازداری کی پالیسی</a> سے اتفاق کرتا ہوں'
-          : 'I am 18 or older and I agree to the <a href="#" onclick="CE_openTerms();return false">Terms &amp; Conditions</a> and <a href="#" onclick="window.CE_openPrivacy&&CE_openPrivacy();return false">Privacy Policy</a>') + '</span></label>';
+          ? 'میں <a href="#" onclick="CE_openTerms();return false">شرائط و ضوابط</a> سے متفق ہوں'
+          : 'I agree to the <a href="#" onclick="CE_openTerms();return false">Terms &amp; Conditions</a>') + '</span></label>';
       } else d.innerHTML = line;
       var cb = signup ? document.querySelector('#app button.g.w') : null;
       if (cb && cb.parentNode) cb.parentNode.insertBefore(d, cb); else pr.parentNode.insertBefore(d, pr);

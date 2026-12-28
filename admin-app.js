@@ -29,6 +29,8 @@
  function pushState(){
   if(!pushOk()||Notification.permission!=='granted'){PS={on:false,known:true};return Promise.resolve()}
   return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){PS={on:!!s,known:true};if((typeof tab!=='undefined'&&tab==='settings')&&window.draw)try{draw()}catch(e){}}).catch(function(){PS={on:false,known:true}})}
+ window.ceAlertsCheck=function(){return pushState().then(function(){return PS},function(){return PS})};
+ window.ceAlertsInfo=function(){return PS};
  window.ceAlertsOn=async function(){
   try{
    if(!pushOk()){toast('This browser cannot show phone alerts. On iPhone, add the panel to the Home Screen first.');return}
@@ -40,11 +42,11 @@
    if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key(k)});
    var j=s.toJSON();var res=await sb.rpc('save_push_sub',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_lang:'en'});
    if(res&&res.error)throw res.error;
-   toast('Phone alerts are on for this device');PS={on:true,known:true};draw()
+   toast('Phone alerts are on for this device');PS={on:true,known:true};draw();try{window.ceBellRefresh&&ceBellRefresh()}catch(e){}
   }catch(e){toast('Could not turn on alerts: '+String((e&&e.message)||e).slice(0,80))}};
  window.ceAlertsOff=async function(){
   try{var r=await navigator.serviceWorker.ready,s=await r.pushManager.getSubscription();if(s){var ep=s.endpoint;await s.unsubscribe();await sb.rpc('drop_push_sub',{p_endpoint:ep})}}catch(e){}
-  PS={on:false,known:true};toast('Phone alerts are off for this device');draw()};
+  PS={on:false,known:true};toast('Phone alerts are off for this device');draw();try{window.ceBellRefresh&&ceBellRefresh()}catch(e){}};
 
  /* ----- alert switches (rows are created by SQL section 33) ----- */
  var AN=[['an_proof','🧾','New task proof from a member'],['an_task','⭐','New task waiting for review'],['an_dep','💳','New deposit'],['an_wd','💸','New withdrawal request'],['an_chat','💬','New chat message'],['an_user','👤','New member joined'],['an_dispute','⚖️','Proof dispute / appeal']];
@@ -57,8 +59,8 @@
   var rows=has?AN.map(function(a){var on=Number(sv0(a[0]).value)!==0;return '<div class="row" style="padding:6px 0;gap:10px;align-items:center"><span style="flex:1;min-width:0">'+a[1]+' '+a[2]+'</span><button class="'+(on?'ok':'o')+'" aria-label="alert switch" style="min-width:64px" onclick="ceAnToggle(\''+a[0]+'\','+(on?0:1)+')">'+(on?'On':'Off')+'</button></div>'}).join(''):'<div class="mute hlp" style="color:#e11d48">To use the alert switches, run SQL section 33 once, then reload this page.</div>';
   var oo=has&&Number(sv0('an_owner_only').value)===0;
   var own=has?'<div class="row" style="padding:6px 0;gap:10px;align-items:center"><span style="flex:1;min-width:0">👑 Send alerts to the owner only</span><button class="'+(oo?'o':'ok')+'" aria-label="owner only switch" style="min-width:64px" onclick="ceAnToggle(\'an_owner_only\','+(oo?1:0)+')">'+(oo?'Off (managers too)':'On')+'</button></div>':'';
-  return '<div class="card"><b>Admin alerts</b><div style="margin-top:8px">'+ph+'</div><div style="margin-top:10px">'+rows+own+'</div></div>'
-   +'<div class="card"><b>Admin password</b><div class="mute hlp" style="margin-top:6px">Choose your own password for this admin account. You can then sign in to the panel with your email and password (for example inside the installed app) as well as with Google. Use at least 8 characters.</div>'
+  return '<div class="card"><b>Admin alerts</b><div style="margin-top:8px">'+ph+'</div><div class="mute" style="margin-top:8px;font-size:12px">Green <b>On</b> = this alert is switched on. Tap it to switch it <b>Off</b> (it turns grey). Tap again to switch it on.</div><div style="margin-top:10px">'+rows+own+'</div></div>'
+   +'<div class="card"><b>Admin password</b><div class="mute" style="margin-top:6px;font-size:13px">This is the password for <b>your own admin sign-in</b> only (the Gmail you open this panel with). It is not a member password and not the panel lock PIN. Choose your own password for this admin account. You can then sign in to the panel with your email and password (for example inside the installed app) as well as with Google. Use at least 8 characters.</div>'
    +'<label for="apw1">New password</label><input id="apw1" type="password" autocomplete="new-password" placeholder="At least 8 characters"><label for="apw2">Repeat the new password</label><input id="apw2" type="password" autocomplete="new-password"><button class="g w" style="margin-top:8px" onclick="ceSetPw()">Save the password</button></div>'};
  window.ceSetPw=async function(){
   var a=(document.getElementById('apw1')||{}).value||'',b=(document.getElementById('apw2')||{}).value||'';

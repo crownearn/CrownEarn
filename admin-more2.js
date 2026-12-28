@@ -5,8 +5,6 @@
  var money=function(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})};
  var when=function(s){try{return new Date(s).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
  Object.assign(NUM,{
-  lvl_silver:'Points needed for Silver level (earned in total)',
-  lvl_gold:'Points needed for Gold level (earned in total)',
   onboard_bonus:'Bonus points for finishing the new-user checklist (0 = no bonus)'});
 
 
@@ -33,7 +31,7 @@
  window.lvlSave=async function(){
   var a=LVD.map(function(l,i){return{p:i===0?0:Number(l.p)||0,n:String(l.n||'').trim()}});
   for(var i=1;i<a.length;i++)if(a[i].p<=a[i-1].p){toast('Level '+(i+1)+' needs more points than level '+i);return}
-  var ok=await rpc('admin_set_levels',{p_levels:a},'Levels saved');LVD=null;if(ok!==false)await load()};
+  var ok=await rpc('admin_set_levels',{p_levels:a},'Levels saved');if(ok===true){LVD=null;draw()}};
 
 
  /* ----- Top earners this week: automatic, or only the people you choose ----- */
@@ -165,7 +163,7 @@
 
  /* ----- full details of one member (used from Withdrawals) ----- */
  Object.assign(KINDA,{offer:'Offer reward',onboarding:'Setup bonus'});
- var EARN=['task_reward','offer','mission','daily_bonus','referral','referral_bonus','draw_win','onboarding'];
+ var EARN=['task_reward','offer','mission','daily_bonus','register_bonus','lucky_spin','promo','referral','referral_bonus','draw_win','onboarding'];
  async function fetchAll(q,max){var out=[],from=0;for(;;){var r=await q().range(from,from+999);if(r.error)throw r.error;var d=r.data||[];out=out.concat(d);if(d.length<1000||out.length>=max)break;from+=1000}return out}
  window.xUser=async function(id,wdAmt){
   xmOpen('Member details','<div class="mute">Loading…</div>');

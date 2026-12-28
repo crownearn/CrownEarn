@@ -265,7 +265,7 @@ function grp(k,ic,cl,title,sub,body){const o=SO[k]===undefined?k==='wallet':SO[k
  return `<details class="grp" ${o?'open':''} ontoggle="SO['${k}']=this.open"><summary><span class="ic ${cl}">${ic}</span><div><div class="sec">${title}</div><div class="mute hlp">${sub}</div></div></summary><div class="gb">${body}</div></details>`}
 const numC=k=>`<div class="card"><label for="s_${k}" style="margin-top:0">${NUM[k]}</label><div class="row" style="flex-wrap:nowrap"><input id="s_${k}" inputmode="decimal" value="${esc(sv(k).value)}">${B('ok','Save',`saveS('${k}')`)}</div></div>`;
 function settingsV(){return `<h1>Settings</h1>`
- +grp('wallet','👛','c0','Wallet &amp; withdrawals','Point value, dollar rate, offer share, minimum withdrawal and deposit',['pkr_per_point','usd_to_pkr','offer_user_share','min_withdraw_points','min_deposit','wd_max_per_day','wd_max_pkr_day'].map(numC).join(''))
+ +grp('wallet','👛','c0','Wallet &amp; withdrawals','Point value, dollar rate, offer share, minimum withdrawal and deposit',['pkr_per_point','usd_to_pkr','offer_user_share','min_withdraw_points','min_deposit','dep_need_shot','wd_max_per_day','wd_max_pkr_day'].map(numC).join(''))
  +grp('tasks','📋','c1','Tasks','Fee taken from tasks that users create',['fee_percent','min_task_price','min_task_slots'].map(numC).join(''))
  +grp('referral','🤝','c2','Referral','Commission and first-task bonus for inviting friends',['referral_percent','referral_first_bonus'].map(numC).join(''))
  +grp('bonus','🎁','c3','Daily bonus','Points users get for the daily claim',numC('daily_bonus'))

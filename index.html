@@ -5,6 +5,7 @@
 <script id="ce-fb">if(window.top!==window.self){try{window.top.location=window.location.href}catch(e){document.documentElement.style.display="none"}}</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.tiktok.com; connect-src 'self' blob: data: https://moumogjmoawzxgdpilyl.supabase.co wss://moumogjmoawzxgdpilyl.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<script>/* admin Gmail: go straight to the Control Room, no member loading screen first */try{if(!/[?&](edit|app)=1/.test(location.search)){var __u=localStorage.getItem('ce_adm_uid');if(__u){var __k=Object.keys(localStorage).filter(function(x){return /^sb-.*-auth-token$/.test(x)})[0],__t=__k&&JSON.parse(localStorage.getItem(__k)),__i=__t&&((__t.user&&__t.user.id)||(__t.currentSession&&__t.currentSession.user&&__t.currentSession.user.id));if(__i&&__i===__u){document.documentElement.style.visibility='hidden';location.replace('admin.html')}}}}catch(e){}</script>
 <script>try{if(window.top!==window.self){window.top.location.href=window.self.location.href}}catch(e){document.documentElement.style.display='none'}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CrownEarn - Complete Tasks, Earn Rewards, Withdraw to PKR</title>
@@ -32,7 +33,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CrownEarn">
-<link rel="apple-touch-icon" href="icon-maskable-512.png?v=30">
+<link rel="apple-touch-icon" href="icon-maskable-512.png?v=31">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <style>
@@ -144,8 +145,8 @@ var known=!!c.css;if(known)put(c.css,c.tc);else{apply('pearl')}
 if(!c.l){try{fetch(U+'/rest/v1/settings?select=key,text_value&key=in.(logo_loading,brand_anim)',{headers:{apikey:K}}).then(function(r){return r.json()}).then(function(j){var g={};(j||[]).forEach(function(x){g[x.key]=x.text_value||''});var v=String(g.logo_loading||'').trim(),u='';if(/^https:\/\//.test(v))u=v;else if(v.indexOf('/')>-1)u=U+'/storage/v1/object/public/logos/'+v;else if(/^[\w.-]+\.(png|jpe?g|webp|svg)$/i.test(v))u=v;window.__ceLoadPre={u:u,done:1};try{window.ceSplashLogo&&ceSplashLogo()}catch(e){}}).catch(function(){window.__ceLoadPre={u:'',done:1}})}catch(e){}}
 var fin=function(){d.classList.remove('ce-wait')};
 try{fetch(U+'/rest/v1/settings?select=text_value&key=eq.ui_config',{headers:{apikey:K}}).then(function(r){return r.json()}).then(function(j){var u={};try{u=JSON.parse((j[0]||{}).text_value||'{}')||{}}catch(e){}var th=u.th||'pearl';if(!known||th!==((c.u||{}).th||'pearl'))apply(th)}).catch(function(){}).then(fin)}catch(e){fin()}})();</script>
-<link rel="stylesheet" href="theme.css?v=59">
-<link rel="stylesheet" href="ui-vip.css?v=3">
+<link rel="stylesheet" href="theme.css?v=61">
+<link rel="stylesheet" href="ui-vip.css?v=4">
 </head>
 <body>
 <script src="logofx.js?v=8"></script>
@@ -171,18 +172,19 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script src="chat.js?v=95"></script>
 <script src="sfx.js?v=95"></script>
-<script src="core.js?v=115"></script>
-<script src="lucky.js?v=100"></script>
+<script src="core.js?v=116"></script>
+<script src="lucky.js?v=101"></script>
+<script src="spin-promo.js?v=1"></script>
 <script src="home.js?v=102"></script>
 <script src="lang.js?v=95"></script>
 <script src="notify.js?v=95"></script>
-<script src="branding.js?v=109"></script>
-<script src="payacc.js?v=2"></script>
+<script src="branding.js?v=111"></script>
+<script src="payacc.js?v=3"></script>
 <script src="member-plus.js?v=2"></script>
 <script src="events.js?v=3"></script>
 <script src="alerts-ui.js?v=95"></script>
 <script src="terms-default.js?v=95"></script>
-<script src="ui-patch.js?v=102"></script>
+<script src="ui-patch.js?v=104"></script>
 <script src="features.js?v=101"></script>
 <script src="boot.js?v=95"></script>
 <script src="offers.js?v=4"></script>

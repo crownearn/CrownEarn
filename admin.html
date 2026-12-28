@@ -11,7 +11,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>CrownEarn Admin</title>
 <link rel="manifest" href="manifest.json?v=29">
-<link rel="apple-touch-icon" href="icon-maskable-512.png?v=30">
+<link rel="apple-touch-icon" href="icon-maskable-512.png?v=31">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CE Admin">
@@ -72,9 +72,9 @@ nav button.on{background:var(--pri);color:#fff}
 </style>
 <script>/* admin opens in the theme chosen in settings (taken from the last visit), with no colour flash */
 try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}');if(c.css){var s=document.createElement('style');s.id='ce-adm-theme';s.dataset.th=(c.u||{}).th||'pearl';s.textContent=c.css;document.head.appendChild(s);if(c.tc){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c.tc)}}}catch(e){}</script>
-<link rel="stylesheet" href="theme.css?v=55">
+<link rel="stylesheet" href="theme.css?v=57">
 <link rel="stylesheet" href="admin-vip.css?v=2">
-<link rel="stylesheet" href="ui-vip.css?v=3">
+<link rel="stylesheet" href="ui-vip.css?v=4">
 </head>
 
 <body class="adm">
@@ -89,24 +89,25 @@ try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}');if(c.css){var s=docume
 <script src="logofx.js?v=8"></script>
 <script src="admin-lock.js?v=2"></script>
 <script src="terms-default.js?v=92"></script>
-<script src="admin-core.js?v=108"></script>
+<script src="admin-core.js?v=110"></script>
 <script src="admin-crop.js?v=2"></script>
 <script src="admin-chat.js?v=93"></script>
-<script src="admin-tabs.js?v=103"></script>
-<script src="admin-design.js?v=102"></script>
+<script src="admin-tabs.js?v=104"></script>
+<script src="admin-design.js?v=103"></script>
 <script src="admin-more.js?v=95"></script>
-<script src="admin-team.js?v=97"></script>
+<script src="admin-team.js?v=98"></script>
 <script src="admin-extras.js?v=93"></script>
-<script src="admin-more2.js?v=6"></script>
+<script src="admin-more2.js?v=8"></script>
 <script src="events.js?v=3"></script>
-<script src="admin-pay.js?v=1"></script>
+<script src="admin-pay.js?v=2"></script>
 <script src="admin-event.js?v=4"></script>
 <script src="admin-tools.js?v=2"></script>
-<script src="admin-king.js?v=4"></script>
-<script src="admin-app.js?v=4"></script>
-<script src="admin-hub.js?v=9"></script>
+<script src="admin-king.js?v=5"></script>
+<script src="admin-promo.js?v=1"></script>
+<script src="admin-app.js?v=5"></script>
+<script src="admin-hub.js?v=10"></script>
 <script src="admin-help2.js?v=14"></script>
-<script src="admin-boot.js?v=92"></script>
+<script src="admin-boot.js?v=93"></script>
 <script>
 (function(){
 const mask=n=>{const p=String(n||'User').trim().split(/\s+/);return p.length>1?p[0]+' '+p[p.length-1][0]+'.':p[0]};

@@ -20,13 +20,13 @@ html .ce-row.ce-danger .ce-ch{background:rgba(225,29,72,.12);color:#e11d48}
 
 /* admin Settings: one long list, like phone settings */
 html .shub{display:flex;flex-direction:column;gap:0;border-radius:24px;overflow:hidden;background:var(--card,#fff);border:1px solid var(--line,rgba(128,128,160,.25));box-shadow:0 14px 30px -20px rgba(0,0,0,.5)}
-html .sht{display:grid;grid-template-columns:48px 1fr 28px;grid-template-areas:"ic b ch" "ic s ch";column-gap:14px;row-gap:2px;align-items:center;min-height:0;padding:13px 16px;border:0;border-radius:0;border-bottom:1px solid var(--line,rgba(128,128,160,.2));background:transparent;box-shadow:none}
+html .sht{display:grid;grid-template-columns:40px 1fr 24px;grid-template-areas:"ic b ch" "ic s ch";column-gap:12px;row-gap:0;align-items:center;min-height:0;padding:9px 14px;border:0;border-radius:0;border-bottom:1px solid var(--line,rgba(128,128,160,.2));background:transparent;box-shadow:none}
 html .sht:last-child{border-bottom:0}
 html .sht:active{transform:none;background:var(--soft,rgba(128,128,160,.14))}
-html .sht .ic{grid-area:ic;width:48px;height:48px;border-radius:15px;box-shadow:0 8px 16px -8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.45)}
-html .sht b{grid-area:b;font-size:16px;align-self:end}
-html .sht small{grid-area:s;align-self:start;opacity:.65}
-html .sht i{grid-area:ch;position:static;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--soft,rgba(128,128,160,.16));opacity:1;font-size:20px;padding-bottom:2px}
+html .sht .ic{grid-area:ic;width:40px;height:40px;font-size:20px;border-radius:12px;box-shadow:0 8px 16px -8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.45)}
+html .sht b{grid-area:b;font-size:15px;align-self:end}
+html .sht small{grid-area:s;align-self:start;opacity:.65;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html .sht i{grid-area:ch;position:static;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--soft,rgba(128,128,160,.16));opacity:1;font-size:20px;padding-bottom:2px}
 html .ssg{grid-template-columns:1fr}
 
 /* admin loading screen */

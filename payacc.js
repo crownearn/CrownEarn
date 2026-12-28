@@ -2,16 +2,17 @@
 window.WA=window.WA||[];window.WDM=window.WDM||['JazzCash','Easypaisa'];
 let WSELA=0;
 const waMask=n=>{n=String(n||'');return n.length>6?n.slice(0,4)+' •••• '+n.slice(-3):n};
+async function waMethods(){window.__wdmT=Date.now();try{const{data}=await sb.from('settings').select('key,text_value').eq('key','wd_methods');const t=data&&data[0]&&data[0].text_value;if(t){const a=JSON.parse(t);if(Array.isArray(a)&&a.length)window.WDM=a.map(String)}else window.WDM=['JazzCash','Easypaisa']}catch(e){}}
 async function waLoad(){
- try{const{data}=await sb.from('settings').select('key,text_value').eq('key','wd_methods');const t=data&&data[0]&&data[0].text_value;if(t){const a=JSON.parse(t);if(Array.isArray(a)&&a.length)window.WDM=a.map(String)}}catch(e){}
+ await waMethods();
  try{const{data,error}=await sb.rpc('my_payouts');if(!error&&Array.isArray(data)){window.WA=data;try{if(typeof draw==='function'&&typeof tab!=='undefined'&&tab==='wallet')draw()}catch(e){}}}catch(e){}
 }
-onHook('draw',()=>{if(typeof U!=='undefined'&&U&&window.__waU!==U.id){window.__waU=U.id;window.WA=[];waLoad();setTimeout(function(){window.ceEvMaybe&&ceEvMaybe()},1800)}});
+onHook('draw',()=>{if(typeof tab!=='undefined'&&tab==='wallet'&&Date.now()-(window.__wdmT||0)>60000&&window.__waU)waMethods().then(()=>{});if(typeof U!=='undefined'&&U&&window.__waU!==U.id){window.__waU=U.id;window.WA=[];waLoad();setTimeout(function(){window.ceEvMaybe&&ceEvMaybe()},1800)}});
 const waCard=(a,i,sel)=>`<button class="wacd${sel?' on':''}" aria-label="${esc(a.method)} ${esc(waMask(a.no))}" onclick="${sel===undefined?`waView(${i})`:`waSelect(${i})`}"><span class="wacm">${dmIcon(a.method)}</span><span class="wact"><b>${esc(a.method)}</b><small dir="ltr">${esc(waMask(a.no))}</small><small>${esc(a.name)}</small></span><span class="wack">${sel===undefined?'›':(sel?'✓':'')}</span></button>`;
 function waSection(){
  const list=(window.WA||[]).map((a,i)=>waCard(a,i)).join('');
  return `<div class="sec">${L('Withdrawal accounts','نکلوانے کے اکاؤنٹس')}</div><div class="wasec">${list||`<div class="mute" style="padding:6px 2px 10px">${L('No account saved yet. Add the account where you want to receive your money.','ابھی کوئی اکاؤنٹ محفوظ نہیں۔ وہ اکاؤنٹ شامل کریں جس میں آپ رقم لینا چاہتے ہیں۔')}</div>`}${(window.WA||[]).length<5?`<button class="o w" onclick="waAdd()">＋ ${L('Add account','اکاؤنٹ شامل کریں')}</button>`:`<div class="mute">${L('You can keep up to 5 accounts.','آپ زیادہ سے زیادہ 5 اکاؤنٹ رکھ سکتے ہیں۔')}</div>`}</div>`}
-function waAdd(){
+async function waAdd(){await waMethods();
  const ms=window.WDM||[];WAM=ms[0]||'';
  sheet(L('Add withdrawal account','نکلوانے کا اکاؤنٹ شامل کریں'),L('Your account number is locked to your account after saving. You cannot change or remove it later.','محفوظ کرنے کے بعد اکاؤنٹ نمبر آپ کے اکاؤنٹ سے لاک ہو جاتا ہے۔ بعد میں اسے بدلا یا ہٹایا نہیں جا سکتا۔'),`<label>${L('Method','طریقہ')}</label><div class="ms dm">${ms.map((m,i)=>`<button class="${i?'':'on'}" onclick="pick(this,()=>{WAM=window.WDM[${i}]})">${dmIcon(m)}<span>${esc(m)}</span></button>`).join('')}</div><label>${L('Name on the account','اکاؤنٹ پر لکھا نام')}</label><input id="wan" maxlength="60" placeholder="Name"><label>${L('Account number (mobile number or IBAN)','اکاؤنٹ نمبر (موبائل نمبر یا IBAN)')}</label><input id="wak" maxlength="34" placeholder="03XXXXXXXXX" dir="ltr"><div class="mute" style="margin-top:8px">${L('Double-check the number. A number already used by another member needs support permission.','نمبر دوبارہ دیکھ لیں۔ جو نمبر کسی اور ممبر کے پاس لگا ہو اس کے لیے سپورٹ کی اجازت ضروری ہے۔')}</div>`,L('Review','جانچیں'),'waReview()')}
 let WAM='';

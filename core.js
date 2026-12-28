@@ -47,7 +47,7 @@ const balCls=()=>{const n=String(balNum()).length;return n>=7?'xl':n>=5?'lg':''}
 const balSub=()=>UNIT()==='pkr'?'= <b>'+P.points+'</b> '+L('points','پوائنٹس'):'≈ <b>PKR '+rs(P.points)+'</b>';
 const balBtn=()=>`<button class="unit seg" onclick="toggleUnit()" aria-label="${L('Switch between points and PKR','پوائنٹس اور PKR بدلیں')}"><span class="${UNIT()==='pkr'?'':'on'}">${L('Points','پوائنٹس')}</span><span class="${UNIT()==='pkr'?'on':''}">PKR</span></button>`;
 const ICON={'App install':'📲','Sign up':'📝','Survey':'📋','Other':'⭐'};
-const KIND={daily_bonus:'Daily bonus',task_reward:'Task reward',deposit:'Deposit',withdraw_request:'Withdrawal',withdraw_refund:'Withdrawal refund',task_created:'Task created',task_refund:'Task refund',referral:'Friend commission',referral_bonus:'Friend bonus',draw_entry:'Lucky draw entry',draw_win:'Lucky draw prize',draw_refund:'Lucky draw refund',admin_adjust:'Admin adjustment',mission:'Mission reward',offer_reversal:'Offer reversed',dispute_charge:'Task payment (admin decision)'};
+const KIND={register_bonus:'Register bonus',lucky_spin:'Lucky spin',promo:'Promo code',daily_bonus:'Daily bonus',task_reward:'Task reward',deposit:'Deposit',withdraw_request:'Withdrawal',withdraw_refund:'Withdrawal refund',task_created:'Task created',task_refund:'Task refund',referral:'Friend commission',referral_bonus:'Friend bonus',draw_entry:'Lucky draw entry',draw_win:'Lucky draw prize',draw_refund:'Lucky draw refund',admin_adjust:'Admin adjustment',mission:'Mission reward',offer_reversal:'Offer reversed',dispute_charge:'Task payment (admin decision)'};
 /* A draw title is saved as "Title | picture path". People must only ever see the title. */
 const cleanTitle=s=>String(s==null?'':s).split('|')[0].trim();
 const netName=n=>{n=String(n||'').trim();return n.length<=4?n.toUpperCase():n.charAt(0).toUpperCase()+n.slice(1)};
@@ -91,7 +91,7 @@ async function load(){
   sb.from('withdrawals').select('*').eq('user_id',U.id).order('id',{ascending:false}),
   sb.from('ledger').select('*').eq('user_id',U.id).order('id',{ascending:false}).limit(30),sb.rpc('get_referrals')]);
  if(a.error||!a.data){$('app').innerHTML=`<div class="card">Could not load your account.<div class="mute">${esc(a.error?.message||'Profile not found')}</div><button class="o w" style="margin-top:10px" onclick="logout()">Log out</button></div>`;return}
- P=a.data;if(P.is_admin&&!/[?&](edit|app)=1/.test(location.search)){$('app').innerHTML='<div class="ld0" role="status"><div class="ld0r"><i></i><i></i><i></i></div><div class="ld0t">Control Room</div><div class="ld0s">👑 Opening…</div></div>';location.replace('admin.html');return}
+ P=a.data;try{if(P.is_admin)localStorage.setItem('ce_adm_uid',P.id);else localStorage.removeItem('ce_adm_uid')}catch(e){}if(P.is_admin&&!/[?&](edit|app)=1/.test(location.search)){$('app').innerHTML='<div class="ld0" role="status"><div class="ld0r"><i></i><i></i><i></i></div><div class="ld0t">Control Room</div><div class="ld0s">👑 Opening…</div></div>';location.replace('admin.html');return}
  D.cfg=Object.fromEntries((b.data||[]).map(x=>[x.key,+x.value]));D.tasks=c.data||[];D.subs=d.data||[];D.deps=e.data||[];D.wds=f.data||[];D.led=g.data||[];D.refs=h.data||[];draw()}
 async function logout(){await sb.auth.signOut();location.reload()}
 /* ---------- auth ---------- */
@@ -317,8 +317,16 @@ async function claim(){const b=document.querySelector('.days+button');if(b)b.dis
 const openW=()=>{M='JazzCash';sheet('Withdraw',`You will receive: <b>PKR ${rs(P.points)}</b>`,MS+'<label>Account number</label><input id="ph" inputmode="numeric" maxlength="11" placeholder="03XXXXXXXXX"><div class="mute" style="margin-top:6px">Double-check your number before sending.</div>','Send request','confirmW()')};
 
 const openD=()=>{M='JazzCash';sheet('Make a deposit','Send the money, enter the transaction ID, and your credit is added after review.',MS+`<div class="sum">Send money to this number:<br><b dir="ltr">${esc(D.cfg.pay_number||'03XX-XXXXXXX')}</b></div><label>Amount (PKR)</label><input id="da" inputmode="numeric" placeholder="500"><label>Transaction ID</label><input id="dt" placeholder="1234567890">`,'Send request','reqD()')};
-async function reqD(){const a=+$('da').value,t=$('dt').value.trim();if(!(a>=(D.cfg.min_deposit||100))){toast('Minimum deposit is PKR '+(D.cfg.min_deposit||100));return}if(t.length<6){toast('Enter the transaction ID');return}
- if(await rpc('request_deposit',{p_method:M,p_amount:a,p_txn:t})){closeW();tab='wallet';draw();try{window.SFX&&SFX.play('success')}catch(e){}toast('Request sent. Waiting for approval.')}}
+async function reqD(){const a=+$('da').value,t=($('dt').value||'').trim(),f=$('dpf')&&$('dpf').files[0],need=(D.cfg.dep_need_shot??1)!==0;
+ if(!(a>=(D.cfg.min_deposit||100))){toast('Minimum deposit is PKR '+(D.cfg.min_deposit||100));return}
+ if(need&&!f){toast('Attach the payment screenshot first');return}
+ if(!f&&t.length<6){toast('Enter the transaction ID');return}
+ if(t&&t.length<6){toast('The transaction ID is too short. Leave it empty if you do not have one.');return}
+ const btn=document.querySelector('.sh .g'),lb=btn?btn.textContent:'',reset=()=>{if(btn){btn.disabled=false;btn.textContent=lb}};if(btn){btn.disabled=true;btn.textContent='Sending…'}
+ try{let proof=null;
+  if(f){const path=U.id+'/dep-'+Date.now()+'.jpg',up=await sb.storage.from('proofs').upload(path,await shrink(f),{contentType:'image/jpeg'});if(up.error)throw up.error;proof='file:'+path}
+  if(await rpc('request_deposit',{p_method:M,p_amount:a,p_txn:t,p_proof:proof})){closeW();tab='wallet';draw();try{window.SFX&&SFX.play('success')}catch(e){}toast('Request sent. Waiting for approval.')}else reset()}
+ catch(e){toast(upMsg(e)||'Upload failed');reset()}}
 const TAG={pending:'<span class="tag">Pending</span>',approved:'<span class="tag">Approved ✔</span>',paid:'<span class="tag">Paid ✔</span>',rejected:'<span class="tag" style="background:#ffe0e6;color:#c0392b">Rejected</span>'};
 const refLink=()=>location.origin+location.pathname+'?ref='+P.ref_code;
 function copyRef(){const l=refLink();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Link copied'),()=>prompt('Copy your link:',l))}
