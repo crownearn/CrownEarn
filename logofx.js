@@ -52,7 +52,7 @@
  var star=function(x,y,r){return 'M'+x+' '+(y-r)+' Q'+x+' '+y+' '+(x+r)+' '+y+' Q'+x+' '+y+' '+x+' '+(y+r)+' Q'+x+' '+y+' '+(x-r)+' '+y+' Q'+x+' '+y+' '+x+' '+(y-r)+'Z'};
  window.ceLogoFx=function(size,src,noFx){return ceLa(ceLogoRaw(size,src,noFx))};
  window.ceLogoRaw=function(size,src,noFx){
-  src=src||'logo-c2.png?v=2';
+  src=src||'logo-c2.png?v=3';
   var vv=false;if(/logo-[vx]\d+\.png|logo-c2\.png/.test(src))noFx=true;
   var u=Math.random().toString(36).slice(2,6),s='';
   if(!noFx){

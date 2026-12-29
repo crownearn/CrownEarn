@@ -35,6 +35,7 @@
       '.ce-cbtn:active{transform:scale(.97)}' +
       '.ce-cbtn svg{flex:none;width:22px;height:22px;fill:currentColor}' +
       '.ce-ct-top .ce-cbtn{padding:10px 12px;font-size:13px;gap:7px}' +
+      '.ce-cs{background:linear-gradient(135deg,#f5c542,#d4a017);color:#3b2a00;border:0;font-family:inherit;cursor:pointer;width:100%}' +
       '.ce-wa{background:linear-gradient(135deg,#25d366,#128c7e)}' +
       '.ce-em{background:linear-gradient(135deg,#3b82f6,#6366f1)}' +
       /* login screen: terms line */
@@ -80,14 +81,13 @@
       } catch (e) { }
       var h = '<div class="ce-set">' +
         row(I.globe, '#3b82f6', '#22d3ee', u ? 'زبان' : 'Language', (window.CE_LANGNAME?CE_LANGNAME():(u ? 'اردو' : 'English')), "Lang.toggle()", "ce-lang") +
-        row(I.info, '#10b981', '#34d399', u ? 'ہمارے بارے میں اور رابطہ' : 'About and contact', u ? 'کیسے کام کرتا ہے، شرائط، رابطہ' : 'How it works, terms, contact', "closeW();CE_about()") +
+        row(I.info, '#10b981', '#34d399', u ? 'شرائط، رازداری اور رہنمائی' : 'Terms, privacy and help', u ? 'شرائط، پالیسی، استعمال کا طریقہ' : 'Terms, policy, how to use', "closeW();CE_infoHub()") +
         row(I.bell, '#f59e0b', '#fbbf24', u ? 'فون الرٹ' : 'Phone alerts', u ? 'الرٹ آن یا بند کریں' : 'Turn alerts on or off', "closeW();window.Notify&&Notify.open()") +
-        row(I.shield, '#0ea5e9', '#22d3ee', u ? 'رازداری کی پالیسی' : 'Privacy policy', u ? 'ہم آپ کا ڈیٹا کیسے سنبھالتے ہیں' : 'How we handle your data', "closeW();window.CE_openPrivacy&&CE_openPrivacy()") +
         ((window.CE && CE.bip) ? row(I.down, '#12994a', '#2fd08a', u ? 'ایپ انسٹال کریں' : 'Install app', u ? 'ہوم اسکرین پر لگائیں' : 'Add to your home screen', "closeW();CE.install()") : '') +
         row(I.lock, '#7c4dff', '#c77dff', u ? 'پاس ورڈ بدلیں' : 'Change password', '', "closeW();openChangePw()") +
         row(I.out, '#f59e0b', '#fbbf24', u ? 'ہر ڈیوائس سے لاگ آؤٹ' : 'Log out from all devices', u ? 'فون اور براؤزر سب سے' : 'Every phone and browser', "closeW();logoutAll()") +
         row(I.out, '#e11d48', '#fb7185', u ? 'لاگ آؤٹ' : 'Log out', '', "closeW();logout()", 'ce-danger') +
-        '</div><div style="text-align:center;font-size:11px;opacity:.55;margin-top:12px">CrownEarn \u00b7 build 84</div>';
+        '</div><div style="text-align:center;font-size:11px;opacity:.55;margin-top:12px">CrownEarn</div>';
       sheet(u ? 'سیٹنگز' : 'Settings', who, h, '', '');
     }
     function install() { window.openAcct = openSettings; }
@@ -142,7 +142,7 @@
             p.appendChild(d);
           }
         }
-        var h = $('hp');
+        var h = null;
         if (h && !h.querySelector('.ce-ct')) {
           var row = h.querySelector('.sh > .row');
           if (row) {

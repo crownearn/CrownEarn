@@ -172,8 +172,9 @@ window.CE_about=async function(){
  const em=String(c.em||'').trim(),wa=String(c.wa||'').replace(/[^\d]/g,'');
  const li=a=>a.map(x=>`<li style="margin:6px 0">${x}</li>`).join('');
  const btns=[];
- if(okMail(em))btns.push(`<a class="o w" style="display:block;text-align:center;margin:6px 0;text-decoration:none" href="mailto:${esc(em)}">✉️ ${esc(em)}</a>`);
- if(wa.length>=8&&wa.length<=15)btns.push(`<a class="o w" style="display:block;text-align:center;margin:6px 0;text-decoration:none" href="https://wa.me/${wa}" target="_blank" rel="noopener">💬 WhatsApp</a>`);
+ if(okMail(em))btns.push(`<a class="ce-cbtn ce-em" style="margin:6px 0" href="mailto:${esc(em)}">✉️ <span>${T('Contact by Email','ای میل پر رابطہ کریں')}</span></a>`);
+ if(wa.length>=8&&wa.length<=15)btns.push(`<a class="ce-cbtn ce-wa" style="margin:6px 0" href="https://wa.me/${wa}" target="_blank" rel="noopener">📞 <span>${T('Contact on WhatsApp','واٹس ایپ پر رابطہ کریں')}</span></a>`);
+ if(typeof U!=='undefined'&&U)btns.push(`<button class="ce-cbtn ce-cs" style="margin:6px 0" onclick="closeW();openHelp()">💬 <span>${T('Chat with Customer Service','کسٹمر سروس سے چیٹ کریں')}</span></button>`);
  const contact=btns.length?btns.join(''):`<div class="mute">${T('Contact details will be added soon. After you log in, use the Customer Service chat.','رابطے کی تفصیل جلد شامل ہوگی۔ لاگ اِن کے بعد کسٹمر سروس چیٹ استعمال کریں۔')}</div>`;
  const html=`<div class="gd" style="text-align:start">
  <p>${T('CrownEarn is a task platform. Complete simple tasks such as app installs, sign-ups and surveys, earn points, and withdraw to JazzCash or Easypaisa after review.','کراؤن ارن ایک ٹاسک پلیٹ فارم ہے۔ ایپ انسٹال، سائن اپ اور سروے جیسے آسان ٹاسک کریں، پوائنٹس کمائیں، اور جانچ کے بعد JazzCash یا Easypaisa میں نکلوائیں۔')}</p>
@@ -181,13 +182,12 @@ window.CE_about=async function(){
  <ol style="margin:6px 0 10px;padding-inline-start:20px">${li([T('Create a free account.','مفت اکاؤنٹ بنائیں۔'),T('Pick a task, do it, and send a screenshot as proof.','ٹاسک چنیں، کریں، اور ثبوت کا اسکرین شاٹ بھیجیں۔'),T('A person checks your proof and your points are added.','ایک شخص آپ کا ثبوت جانچتا ہے اور پوائنٹس شامل ہو جاتے ہیں۔'),T('Withdraw your earnings to JazzCash or Easypaisa.','کمائی JazzCash یا Easypaisa میں نکلوائیں۔')])}</ol>
  <b>${T('Your safety','آپ کی حفاظت')}</b>
  <ul style="margin:6px 0 10px;padding-inline-start:20px">${li([T('We never ask for your password, card details or PIN.','ہم آپ سے کبھی پاس ورڈ، کارڈ کی تفصیل یا پن نہیں مانگتے۔'),T('One person, one account.','ایک شخص، ایک اکاؤنٹ۔'),T('Proofs and messages are private.','ثبوت اور پیغام نجی ہیں۔')])}</ul>
- <b>${T('Contact us','ہم سے رابطہ')}</b>${contact}
- <button class="o w" style="margin-top:8px" onclick="closeW();CE_openTerms&&CE_openTerms()">${T('Terms & Conditions','شرائط و ضوابط')}</button><button class="o w" style="margin-top:8px" onclick="closeW();window.CE_openPrivacy&&CE_openPrivacy()">${T('Privacy policy','رازداری کی پالیسی')}</button></div>`;
+</div>`;
  sheet(T('About CrownEarn','کراؤن ارن کے بارے میں'),'',html,T('Close','بند کریں'),'closeW()');
 };
 function foot(){
  const c=document.querySelector('#app .card');if(!c||document.getElementById('ce-foot'))return;
- c.insertAdjacentHTML('beforeend',`<div id="ce-foot" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line,rgba(128,128,160,.25));display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:13px"><a href="#" onclick="CE_about();return false" style="color:var(--pri)">${T('About and contact','ہمارے بارے میں اور رابطہ')}</a></div>`);
+ c.insertAdjacentHTML('beforeend',`<div id="ce-foot" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line,rgba(128,128,160,.25));display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:13px"><a href="#" onclick="CE_infoHub();return false" style="color:var(--pri)">${T('Terms, privacy & help','شرائط، رازداری اور رہنمائی')}</a></div>`);
 }
 onHook('auth',foot);
 })();

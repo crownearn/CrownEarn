@@ -11,8 +11,36 @@
     var val = function (k) { try { return (sv(k).text_value || ''); } catch (e) { return ''; } };
 
     /* ---------- 1) contact buttons ---------- */
+    function supCard() {
+      var u = {}; try { u = ceUi(); } catch (e) { }
+      var url = ''; try { url = u.sa ? ceUrl(u.sa) : ''; } catch (e) { }
+      return '<div class="card" id="ce-supp"><b>Customer service profile (shown in the chat)</b>' +
+        '<div class="mute hlp" dir="rtl" style="font:500 13px/1.9 \'Noto Naskh Arabic\',serif">چیٹ کے اوپر ممبر کو یہ نام اور تصویر نظر آتی ہے۔ خالی چھوڑیں تو "Customer Service" اور ڈیفالٹ تصویر دکھے گی۔</div>' +
+        '<div class="row" style="justify-content:flex-start;gap:12px;margin:10px 0">' + (url ? '<img src="' + A(url) + '" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gold,#d4a017)">' : '<div style="width:64px;height:64px;border-radius:50%;background:rgba(127,127,127,.15);display:grid;place-items:center">👤</div>') +
+        '<div style="flex:1;min-width:150px"><input id="s_sn" maxlength="40" value="' + A(u.sn || '') + '" placeholder="Owner Admin"></div></div>' +
+        '<input id="s_sa" type="file" accept="image/*"><div class="row" style="justify-content:flex-start;margin-top:8px">' +
+        B('ok', 'Save name and picture', 'supSave()') + (u.sa ? B('no', 'Remove picture', 'supSave(true)') : '') + '</div></div>';
+    }
+    window.supSave = async function (rm) {
+      try {
+        var u = ceUi(), f = $x('s_sa') && $x('s_sa').files && $x('s_sa').files[0];
+        u.sn = ($x('s_sn').value || '').trim().slice(0, 40);
+        if (rm) delete u.sa;
+        if (f) {
+          var ss = (await sb.auth.getSession()).data.session, path = ss.user.id + '/support_' + Date.now() + '.png';
+          var b = await createImageBitmap(f), side = Math.min(b.width, b.height), c = document.createElement('canvas'); c.width = c.height = 256;
+          c.getContext('2d').drawImage(b, (b.width - side) / 2, (b.height - side) / 2, side, side, 0, 0, 256, 256);
+          var blob = await new Promise(function (r) { c.toBlob(r, 'image/png'); });
+          var up = await sb.storage.from('logos').upload(path, blob, { contentType: 'image/png' });
+          if (up.error) { toast(up.error.message); return; }
+          u.sa = path;
+        }
+        var ok = await rpc('set_text_setting', { p_key: 'ui_config', p_text: JSON.stringify(u) }, 'Saved');
+        if (ok !== false) { try { var cc = JSON.parse(localStorage.getItem('ce_ui') || '{}'); cc.u = u; localStorage.setItem('ce_ui', JSON.stringify(cc)); } catch (e) { } }
+      } catch (e) { toast(e.message || 'Could not save'); }
+    };
     function contactCard() {
-      return '<div class="card" id="ce-contact">' +
+      return supCard() + '<div class="card" id="ce-contact">' +
         '<label style="margin-top:0">WhatsApp number or link shown to users (optional)</label>' +
         '<input id="s_wa" value="' + A(val('support_whatsapp')) + '" placeholder="923001234567 or https://wa.me/923001234567">' +
         '<div class="hlp mute" style="margin:6px 0">Start with the country code, for example 92 for Pakistan. Leave it empty to hide the WhatsApp button.</div>' +

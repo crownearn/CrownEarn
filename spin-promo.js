@@ -9,10 +9,13 @@
  function patch(){
   try{
    if(typeof tab==='undefined'||tab!=='home')return;
-   var b=document.querySelector('.days+button');if(!b)return;
-   var card=b.closest('.card');if(!card)return;
-   if(!card.querySelector('.spb')&&SP.on&&SP.boxes.length>=2&&!b.disabled){
-    b.insertAdjacentHTML('afterend','<div class="spor">'+L('or','یا')+'</div><button class="o w spb" onclick="spinOpen()">🎰 '+L('Free lucky spin','مفت لکی اسپن')+'</button><div class="mute spn">'+L('Pick one a day: the daily bonus, or a lucky spin that can give more.','روزانہ ایک چنیں: ڈیلی بونس، یا لکی اسپن جس میں زیادہ بھی مل سکتا ہے۔')+'</div>')}
+   var q=document.querySelector('.qa');if(!q)return;
+   var old=q.querySelector('.spt2');
+   if(!(SP.on&&SP.boxes.length>=2)){if(old){old.remove();var w=q.querySelector('.spw0');if(w)w.style.display=''}return}
+   var wd=q.querySelector('button[onclick*="wallet"]');
+   if(wd&&!old){wd.classList.add('spw0');wd.style.display='none';
+    wd.insertAdjacentHTML('beforebegin','<button class="spt2" onclick="spinOpen()"><span class="ib spib"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6L6 18"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></span>'+L('Lucky Spin','لکی اسپن')+'<i class="spf"></i></button>');old=q.querySelector('.spt2')}
+   if(old){var f=old.querySelector('.spf');if(f){f.textContent=SP.claimed?L('Tomorrow','کل'):L('FREE','مفت');f.className='spf'+(SP.claimed?' done':'')}}
   }catch(e){}}
  onHook('draw',function(){patch();fetchSpin()});
 
@@ -21,7 +24,7 @@
   var C2=['#ffd24a','#3b82f6','#34d399','#fb7185','#a78bfa','#fb923c','#38bdf8','#a3e635'];
   for(var i=0;i<n;i++){
    var a0=(i*seg-90)*Math.PI/180,a1=((i+1)*seg-90)*Math.PI/180,x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
-   var am=((i+.5)*seg-90)*Math.PI/180,tx=cx+r*.68*Math.cos(am),ty=cy+r*.68*Math.sin(am),rot=(i+.5)*seg,c=COL[i%COL.length];
+   var am=((i+.5)*seg-90)*Math.PI/180,tx=cx+r*.68*Math.cos(am),ty=cy+r*.68*Math.sin(am),rot=(i+.5)*seg,c=COL[i%COL.length];if(rot>90&&rot<270)rot+=180;
    s+='<path d="M'+cx+' '+cy+' L'+x0.toFixed(1)+' '+y0.toFixed(1)+' A'+r+' '+r+' 0 0 1 '+x1.toFixed(1)+' '+y1.toFixed(1)+' Z" fill="url(#sg'+(i%COL.length)+')" stroke="rgba(255,255,255,.85)" stroke-width="1.6"/>'
     +'<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" transform="rotate('+rot+' '+tx.toFixed(1)+' '+ty.toFixed(1)+')" text-anchor="middle" dominant-baseline="middle" fill="#fff" stroke="rgba(0,0,0,.28)" stroke-width=".6" paint-order="stroke" font-weight="800" font-size="'+(n>6?17:21)+'">'+esc(String(SP.boxes[i]))+'</text>'}
   var defs='<defs>'+COL.map(function(c,k){return '<radialGradient id="sg'+k+'" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="'+c+'" stop-opacity=".78"/><stop offset=".55" stop-color="'+c+'"/><stop offset="1" stop-color="'+c+'"/></radialGradient>'}).join('')
@@ -32,7 +35,7 @@
    +'<circle cx="140" cy="140" r="22" fill="url(#sring)" stroke="#8a5a00" stroke-width="2"/><circle cx="140" cy="140" r="14" fill="url(#shub)"/><text x="140" y="141" text-anchor="middle" dominant-baseline="middle" font-size="14">👑</text></svg></div>'}
  window.spinOpen=function(){
   if(!SP.on||SP.boxes.length<2){toast(L('The lucky spin is not available right now','لکی اسپن ابھی دستیاب نہیں'));return}
-  sheet('🎰 '+L('Lucky spin','لکی اسپن'),L('Free, once a day. Using the spin counts as today\'s daily claim.','مفت، دن میں ایک بار۔ اسپن آج کا ڈیلی کلیم شمار ہوگا۔'),wheel()+'<div class="mute" style="text-align:center;margin-top:6px">'+L('The number you land on is added to your points.','جس خانے پر رکے وہ رقم آپ کے پوائنٹس میں شامل ہوگی۔')+'</div>',L('Spin','گھمائیں'),'spinGo()')};
+  sheet('🎰 '+L('Lucky spin','لکی اسپن'),L('One free spin every day. It is separate from your daily bonus.','ہر روز ایک مفت اسپن۔ یہ آپ کے ڈیلی بونس سے الگ ہے۔'),wheel()+'<div class="mute" style="text-align:center;margin-top:6px">'+L('The number you land on is added to your points.','جس خانے پر رکے وہ رقم آپ کے پوائنٹس میں شامل ہوگی۔')+'</div>',L('Spin','گھمائیں'),'spinGo()')};
  window.spinGo=async function(){
   if(SP.spinning)return;SP.spinning=true;
   var btn=document.querySelector('.sh .g');if(btn){btn.disabled=true;btn.textContent='…'}

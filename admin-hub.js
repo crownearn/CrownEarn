@@ -83,7 +83,7 @@
   return '<div class="shp"><button class="o" onclick="shOpen(\'\')" style="margin-bottom:8px">← Settings</button><h1 style="margin-top:4px">'+cur[1]+' '+cur[3]+'</h1><div class="mute hlp" style="margin:-6px 0 10px">'+cur[4]+'</div>'+body+'</div>'+sign};
 
  window.CE_SH=function(){return SH};
- window.shOpen=function(k){setSH(k);draw();scrollTo(0,0)};
+ window.shOpen=function(k){if(!k){try{SO={}}catch(e){}}setSH(k);draw();scrollTo(0,0)};
  window.shClear=function(){var i=document.getElementById('shq');if(i)i.value='';shSearch('')};
  window.shSearch=function(v){
   v=String(v||'').trim().toLowerCase();var r=document.getElementById('sres'),hub=document.getElementById('shub'),x=document.getElementById('shx');if(!r)return;

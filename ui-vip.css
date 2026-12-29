@@ -68,3 +68,42 @@ html .chq button{font-weight:600;border-radius:99px;box-shadow:0 2px 6px -4px rg
 .hphd .av i{position:absolute;right:0;bottom:1px;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid #fff}
 .hphd b{display:block;font-size:17px}
 .hphd small{opacity:.7;font-size:12px}
+
+/* ===== Customer Service chat: full page, WhatsApp style ===== */
+html #hp{align-items:stretch;padding:0}
+html #hp .sh.hpfull{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border-radius:0;display:flex;flex-direction:column;background:#efeae2;overflow:hidden}
+html #hp .hphd2{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px 6px;background:linear-gradient(135deg,#0f3d3a,#0b5d56);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);flex:none}
+html #hp .hpb,html #hp .hpb:active{background:transparent!important;border:0!important;color:#fff!important;font-size:26px;line-height:1;padding:4px 10px!important;box-shadow:none!important;width:auto!important;height:auto!important;min-width:0}
+html #hp .hphd2 .av{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;position:relative;flex:none;overflow:visible}
+html #hp .hphd2 .av svg{width:30px;height:30px}
+html #hp .hphd2 .av i{position:absolute;right:-1px;bottom:0;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #0b5d56}
+html #hp .hpt{min-width:0}html #hp .hpt b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html #hp .hpt small{display:block;font-size:11.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html #hp #chat{flex:1;min-height:0;display:flex;flex-direction:column}
+html #hp .chw{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:0;box-shadow:none;background:transparent;border:0}
+html #hp #chl{flex:1;height:auto;min-height:0;background:#efeae2 radial-gradient(rgba(0,0,0,.035) 1px,transparent 1.5px) 0 0/18px 18px;padding:12px 10px}
+html #hp .chb{box-shadow:0 1px 1px rgba(0,0,0,.13);border:0;font-size:15px;border-radius:9px;position:relative;padding:6px 9px 4px;color:#111}
+html #hp .chb.me{background:#d9fdd3;border-top-right-radius:0}
+html #hp .chb.th{background:#fff;border-top-left-radius:0}
+html #hp .chb.me::after{content:"";position:absolute;top:0;right:-7px;border:7px solid transparent;border-top-color:#d9fdd3;border-right:0;border-left-color:#d9fdd3}
+html #hp .chb.th::after{content:"";position:absolute;top:0;left:-7px;border:7px solid transparent;border-top-color:#fff;border-left:0;border-right-color:#fff}
+html #hp .chm{color:#667781;font-size:11px}
+html #hp .chd span{background:#fff;color:#54656f;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+html #hp .chq{background:#f0f2f5;padding:8px 8px 2px;margin:0}
+html #hp .chq button{background:#fff;color:#0b5d56;border:1px solid #cfe9e4;font-size:13px}
+html #hp .chhint{background:#f0f2f5;color:#667781;padding-bottom:4px!important}
+html #hp .chbar{background:#f0f2f5;border-top:0;padding:8px calc(8px + env(safe-area-inset-bottom,0px)) 8px 8px}
+html #hp .chbar input{background:#fff!important;border:0!important;border-radius:99px!important;color:#111}
+html #hp .chbar button:not(.gh){background:#0b8a7d;box-shadow:none}
+
+/* ===== Withdraw: full page ===== */
+html #sheet .sh:has(#wdpage){position:fixed;inset:0;width:100%;max-width:none;max-height:none;height:100dvh;margin:0;border-radius:0;overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));background:var(--bg,#f4f7fc);box-sizing:border-box}
+html #sheet .sh:has(#wdpage) .hd{font-size:24px;margin:8px 0 2px}
+html .wdback{padding:7px 16px;border-radius:99px;font-weight:700;width:auto}
+html .wdadd{margin-top:6px;border-style:dashed;border-width:2px;border-radius:16px;padding:13px;font-weight:700}
+.qa .spt2{position:relative}.qa .spib{background:linear-gradient(135deg,#ffe9ad,#e0a526)!important;color:#5a3b00!important}
+.spf{position:absolute;top:6px;right:8px;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.4px;padding:2px 7px;border-radius:99px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;box-shadow:0 4px 8px -4px #16a34a}
+.spf.done{background:rgba(127,127,127,.25);color:inherit;box-shadow:none}
+
+/* admin: two-column forms - boxes line up at the bottom even when a label wraps */
+html .card div[style*="grid-template-columns:1fr 1fr"],html .card div[style*="grid-template-columns: 1fr 1fr"]{align-items:end}
+html .card div[style*="grid-template-columns:1fr 1fr"]>div>label,html .card div[style*="grid-template-columns: 1fr 1fr"]>div>label{margin-top:0}

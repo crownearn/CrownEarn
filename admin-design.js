@@ -64,7 +64,7 @@ async function ceSetTheme(id){const u=ceUi();u.th=id;
 function ceAdminTheme(){try{let e=document.getElementById('ce-theme-adm');if(!e){e=document.createElement('style');e.id='ce-theme-adm';document.head.appendChild(e)}const th=ceUi().th||'pearl';const css=(window.CE_THEME_CSS&&th)?CE_THEME_CSS(th):'';if(e.dataset.th!==th){e.dataset.th=th;e.textContent=css}const o=document.getElementById('ce-adm-theme');if(o&&o.dataset.th===th&&css)o.remove();else if(o&&o.dataset.th!==th)o.remove();const m=document.querySelector('meta[name=theme-color]');if(m&&window.CE_THEME_TC)m.setAttribute('content',CE_THEME_TC(th))}catch(x){}}
 function ceEditorCard(){return `<div class="card"><div class="hlp">Open your real app in editor mode. Tap any button to <b>rename</b> it, <b>hide</b> it, or move it <b>earlier / later</b>. Press Save and everyone sees the change.</div><div class="hlp mute" dir="rtl" style="text-align:right;margin-top:6px">آپ کی اصل ایپ ایڈیٹر موڈ میں کھلے گی۔ کسی بھی بٹن کو دبائیں، اس کا <b>نام بدلیں</b>، اسے <b>ہٹائیں</b> یا <b>آگے پیچھے</b> کریں۔ پھر "محفوظ" دبائیں تو سب کو یہی نظر آئے گا۔</div><div class="row" style="justify-content:flex-start;margin-top:10px"><a class="b" href="index.html?edit=1">✏️ Open editor</a>${B('no','Reset all edits','ceResetLay()')}</div></div>`}
 async function ceResetLay(){if(!await uiConfirm('Reset all edits?','All renamed, hidden and moved buttons go back to the original.','Reset',true))return;await rpc('set_text_setting',{p_key:'ui_layout',p_text:'{}'},'Reset')}
-if(SO.editor===undefined)SO.editor=true;
+if(SO.editor===undefined)SO.editor=false;
 const _sv5=settingsV;
 settingsV=function(){const g=grp('gpages','📖','c2','Instruction pages','Pages shown after login',ceGuideCard())+grp('editor','✏️','c1','Website editor','Rename, hide and move buttons in the real app',ceEditorCard())+grp('theme','🖌️','c2','Website theme','Pick a full look for the whole site',ceThemeCard())+grp('design','🎨','c1','Website design','Logos, buttons, colours, texts',ceBrandCard()+CE_SLOTS.map(ceLogoCard).join('')+ceDesignCard())
  +grp('wdopt','💸','c0','Withdrawal options','Amounts and fees users can pick',ceTiersCard());
@@ -132,6 +132,8 @@ if(SO.missions===undefined)SO.missions=false;
 
 /* ===== Help switch: shows how to use every button, in Urdu, under the button ===== */
 const CE_HELP={
+ 'save name and picture':'چیٹ کے اوپر ممبر کو یہ نام اور تصویر دکھنے لگتی ہے۔ اس سے ممبر کو پتا چلتا ہے کہ سپورٹ کون دے رہا ہے۔',
+ 'remove picture':'سپورٹ کی تصویر ہٹ جاتی ہے اور ڈیفالٹ آئیکن دکھے گا۔',
  'copy number':'اکاؤنٹ نمبر کاپی ہو جاتا ہے تاکہ آپ بینکنگ ایپ میں پیسٹ کر کے ادائیگی کر سکیں۔',
  'notice':'اس ایک ممبر کو نوٹیفکیشن (اور فون الرٹ) بھیجا جاتا ہے، مثلاً پرومو کوڈ یا ہدایت۔',
  '+ add a box':'اسپن وہیل میں ایک نیا خانہ بڑھتا ہے۔ اس کے پوائنٹس اور چانس خود لکھیں۔',
