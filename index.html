@@ -5,7 +5,7 @@
 <script id="ce-fb">if(window.top!==window.self){try{window.top.location=window.location.href}catch(e){document.documentElement.style.display="none"}}</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.tiktok.com; connect-src 'self' blob: data: https://moumogjmoawzxgdpilyl.supabase.co wss://moumogjmoawzxgdpilyl.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script>/* admin Gmail: go straight to the Control Room, no member loading screen first */try{if(!/[?&](edit|app)=1/.test(location.search)){var __u=localStorage.getItem('ce_adm_uid');if(__u){var __k=Object.keys(localStorage).filter(function(x){return /^sb-.*-auth-token$/.test(x)})[0],__t=__k&&JSON.parse(localStorage.getItem(__k)),__i=__t&&((__t.user&&__t.user.id)||(__t.currentSession&&__t.currentSession.user&&__t.currentSession.user.id));if(__i&&__i===__u){document.documentElement.style.visibility='hidden';location.replace('admin.html')}}}}catch(e){}</script>
+<script>/* admin Gmail: go straight to the Control Room, no member loading screen first */try{if(!/[?&](edit|app)=1/.test(location.search)){var __u=localStorage.getItem('ce_adm_uid');if(__u){var __k=Object.keys(localStorage).filter(function(x){return /^sb-.*-auth-token$/.test(x)})[0],__t=__k&&JSON.parse(localStorage.getItem(__k)),__i=__t&&((__t.user&&__t.user.id)||(__t.currentSession&&__t.currentSession.user&&__t.currentSession.user.id));var __oa=/access_token=|[?&]code=/.test(location.hash+location.search);if((__i&&__i===__u)||(!__i&&__oa)){document.documentElement.style.visibility='hidden';location.replace('admin.html'+(__oa?location.search+location.hash:''))}}}}catch(e){}</script>
 <script>try{if(window.top!==window.self){window.top.location.href=window.self.location.href}}catch(e){document.documentElement.style.display='none'}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CrownEarn - Complete Tasks, Earn Rewards, Withdraw to PKR</title>
@@ -146,7 +146,7 @@ if(!c.l){try{fetch(U+'/rest/v1/settings?select=key,text_value&key=in.(logo_loadi
 var fin=function(){d.classList.remove('ce-wait')};
 try{fetch(U+'/rest/v1/settings?select=text_value&key=eq.ui_config',{headers:{apikey:K}}).then(function(r){return r.json()}).then(function(j){var u={};try{u=JSON.parse((j[0]||{}).text_value||'{}')||{}}catch(e){}var th=u.th||'pearl';if(!known||th!==((c.u||{}).th||'pearl'))apply(th)}).catch(function(){}).then(fin)}catch(e){fin()}})();</script>
 <link rel="stylesheet" href="theme.css?v=61">
-<link rel="stylesheet" href="ui-vip.css?v=4">
+<link rel="stylesheet" href="ui-vip.css?v=5">
 </head>
 <body>
 <script src="logofx.js?v=8"></script>
@@ -174,18 +174,18 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
 <script src="sfx.js?v=95"></script>
 <script src="core.js?v=116"></script>
 <script src="lucky.js?v=101"></script>
-<script src="spin-promo.js?v=1"></script>
-<script src="home.js?v=102"></script>
+<script src="spin-promo.js?v=2"></script>
+<script src="home.js?v=103"></script>
 <script src="lang.js?v=95"></script>
 <script src="notify.js?v=95"></script>
-<script src="branding.js?v=111"></script>
-<script src="payacc.js?v=3"></script>
+<script src="branding.js?v=112"></script>
+<script src="payacc.js?v=4"></script>
 <script src="member-plus.js?v=2"></script>
 <script src="events.js?v=3"></script>
 <script src="alerts-ui.js?v=95"></script>
 <script src="terms-default.js?v=95"></script>
 <script src="ui-patch.js?v=104"></script>
-<script src="features.js?v=101"></script>
+<script src="features.js?v=102"></script>
 <script src="boot.js?v=95"></script>
 <script src="offers.js?v=4"></script>
 <script src="videos.js?v=4"></script>

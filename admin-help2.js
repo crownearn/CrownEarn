@@ -123,6 +123,6 @@ add['save top earners']='ٹاپ ارنرز کی سیٹنگ محفوظ کریں۔
   +'#uhm{padding:6px 12px;font-size:13px;white-space:nowrap}';
  document.head.appendChild(st);
  var hd=document.querySelector('.ah'),ib=document.getElementById('uhb');
- if(hd&&!document.getElementById('uhm')){var b=document.createElement('button');b.id='uhm';b.className='o';b.setAttribute('aria-label','Guide');b.textContent='📖';b.onclick=ceManual;if(ib)ib.insertAdjacentElement('afterend',b);else hd.appendChild(b)}
+ if(false){var b=document.createElement('button');b.id='uhm';b.className='o';b.setAttribute('aria-label','Guide');b.textContent='📖';b.onclick=ceManual;if(ib)ib.insertAdjacentElement('afterend',b);else hd.appendChild(b)}
  setInterval(function(){var n=document.getElementById('hnav'),m=document.getElementById('uhm'),i=document.getElementById('uhb');if(n&&m&&i&&i.parentNode===n&&m.parentNode!==n)i.insertAdjacentElement('beforebegin',m)},700);
 })();

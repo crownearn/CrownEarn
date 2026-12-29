@@ -49,11 +49,13 @@ async function ceSaveWd(){const rows=[...document.querySelectorAll('#wd_rows .wr
  const seen={},list=rows.filter(x=>seen[x.a]?false:(seen[x.a]=1)).sort((a,b)=>a.a-b.a);
  if(!list.length&&!await uiConfirm('No boxes?','Users will withdraw all their points again, without a fee.','Save',true))return;
  await rpc('set_text_setting',{p_key:'wd_tiers',p_text:JSON.stringify(list)},'Saved')}
+/* small drawn preview picture for themes that have no photo */
+function cePrev(t){const a=t.sw[0],b=t.sw[1]||a,w='linear-gradient(#fff,#fff)';return `background-color:${t.bg};background-image:linear-gradient(${a},${a}),${w},${w},${w},linear-gradient(${b},${b});background-size:62% 5%,86% 17%,86% 17%,86% 17%,86% 7%;background-position:50% 6%,50% 23%,50% 44%,50% 65%,50% 92%;background-repeat:no-repeat`}
 /* website themes: tap a theme and the whole site changes */
 function ceThemeCard(){const cur=ceUi().th||'pearl',T=window.CE_THEMES||[];
  if(!T.length)return '<div class="card mute">themes.js not loaded</div>';
  return `<div class="card hlp"><div>Pick a full design. The whole website changes, not just colours: menu position, cards, buttons, logo shape and fonts. To ask me for a change, just say the number, for example "Theme 3".</div><div class="hlp mute" dir="rtl" style="text-align:right;margin-top:6px">ایک مکمل ڈیزائن چنیں۔ پوری ویب سائٹ بدلتی ہے، صرف رنگ نہیں: مینو کی جگہ، کارڈ، بٹن، لوگو کی شکل اور فونٹ۔ مجھ سے تبدیلی کروانی ہو تو بس نمبر بتائیں، مثلاً "تھیم 3"۔</div></div>`
- +T.map(t=>{const on=t.id===cur;return `<div class="card" onclick="ceSetTheme('${t.id}')" style="cursor:pointer;padding:12px;border:2px solid ${on?'var(--gold)':'var(--line)'}"><div class="row" style="flex-wrap:nowrap;gap:12px;align-items:flex-start"><div role="img" aria-label="${t.n}" style="flex:none;width:92px;aspect-ratio:195/422;border-radius:14px;border:2px solid ${t.sw[0]};background-image:${t.n<=10?'url(themes.jpg?v=1),':''}linear-gradient(135deg,${t.sw[0]},${t.sw[1]});background-size:${t.n<=10?'1000% 100%,':''}100% 100%;background-position:${t.n<=10?((t.n-1)*100/9)+'% 0,':''}0 0;background-repeat:no-repeat"></div><div style="flex:1;min-width:0"><div style="font-size:20px;font-weight:800;color:var(--gold)">Theme ${t.n}</div><b>${esc(t.en)}</b><div class="mute hlp" style="margin-top:4px">${esc(t.de)}</div><div class="mute hlp" dir="rtl" style="text-align:right">${esc(t.du)}</div><div style="margin-top:8px;font-weight:800;color:${on?'#22c55e':'var(--mute)'}">${on?'✓ Active':''}</div></div></div></div>`}).join('')}
+ +T.map(t=>{const on=t.id===cur;return `<div class="card" onclick="ceSetTheme('${t.id}')" style="cursor:pointer;padding:12px;border:2px solid ${on?'var(--gold)':'var(--line)'}"><div class="row" style="flex-wrap:nowrap;gap:12px;align-items:flex-start"><div role="img" aria-label="${t.n}" style="flex:none;width:92px;aspect-ratio:195/422;border-radius:14px;border:2px solid ${t.sw[0]};background-image:${t.n<=10?'url(themes.jpg?v=1),':''}linear-gradient(135deg,${t.sw[0]},${t.sw[1]});background-size:${t.n<=10?'1000% 100%,':''}100% 100%;background-position:${t.n<=10?((t.n-1)*100/9)+'% 0,':''}0 0;background-repeat:no-repeat${t.n>10?';'+cePrev(t):''}"></div><div style="flex:1;min-width:0"><div style="font-size:20px;font-weight:800;color:var(--gold)">Theme ${t.n}</div><b>${esc(t.en)}</b><div class="mute hlp" style="margin-top:4px">${esc(t.de)}</div><div class="mute hlp" dir="rtl" style="text-align:right">${esc(t.du)}</div><div style="margin-top:8px;font-weight:800;color:${on?'#22c55e':'var(--mute)'}">${on?'✓ Active':''}</div></div></div></div>`}).join('')}
 async function ceSetTheme(id){const u=ceUi();u.th=id;
  /* paint the new theme at once in this panel, then save */
  try{ceAdminTheme()}catch(e){}
@@ -130,20 +132,20 @@ if(SO.missions===undefined)SO.missions=false;
 
 /* ===== Help switch: shows how to use every button, in Urdu, under the button ===== */
 const CE_HELP={
- 'copy number':'اکاؤنٹ نمبر کاپی کرتا ہے تاکہ پیسے بھیجتے وقت نمبر غلط نہ لکھا جائے۔',
- 'copy name':'اکاؤنٹ کا نام کاپی کرتا ہے۔',
+ 'copy number':'اکاؤنٹ نمبر کاپی ہو جاتا ہے تاکہ آپ بینکنگ ایپ میں پیسٹ کر کے ادائیگی کر سکیں۔',
+ 'notice':'اس ایک ممبر کو نوٹیفکیشن (اور فون الرٹ) بھیجا جاتا ہے، مثلاً پرومو کوڈ یا ہدایت۔',
+ '+ add a box':'اسپن وہیل میں ایک نیا خانہ بڑھتا ہے۔ اس کے پوائنٹس اور چانس خود لکھیں۔',
+ 'create promo code':'نیا پرومو کوڈ بنتا ہے۔ ممبر اسے والیٹ میں لگا کر پوائنٹس لیتا ہے۔',
+ 'send this to one member only':'یہ اعلان سب کو نہیں جائے گا، صرف اس ایک ممبر کو جائے گا جسے آپ چنیں۔',
+ 'delete finished':'مکمل یا ختم ہو چکے ٹاسک فہرست سے ہٹ جاتے ہیں۔',
+ 'close task':'ٹاسک بند ہو جاتا ہے، نئے لوگ اسے نہیں کر سکیں گے۔',
+ 'block':'ممبر کا اکاؤنٹ بند ہو جاتا ہے، وہ لاگ ان کر کے کام نہیں کر سکے گا۔',
  'off · tap to turn on':'رجسٹر بونس ابھی بند ہے۔ دبانے سے چالو ہو جائے گا۔',
  'on · tap to turn off':'رجسٹر بونس ابھی چالو ہے۔ دبانے سے بند ہو جائے گا۔',
+ 'install needed':'ویلکم بونس ابھی ایپ انسٹال کرنے پر ملتا ہے۔ دبانے سے انسٹال کی شرط ہٹ جائے گی اور بونس Claim دبانے پر مل جائے گا۔',
+ 'install not needed':'ویلکم بونس ابھی بغیر انسٹال کے مل رہا ہے۔ دبانے سے شرط لگ جائے گی کہ پہلے ایپ انسٹال ہو۔',
  'spin is off':'لکی اسپن ابھی بند ہے۔ دبانے پر چالو ہو جائے گا (آخر میں اسپن محفوظ کریں دبائیں)۔',
  'spin is on':'لکی اسپن ابھی چالو ہے۔ دبانے پر بند ہو جائے گا (آخر میں اسپن محفوظ کریں دبائیں)۔',
- '+ add a box':'ایک نیا خانہ بڑھاتا ہے۔',
- 'save spin':'اسپن کے خانے اور فیصد محفوظ کرتا ہے۔',
- 'create promo code':'اوپر لکھی معلومات سے پرومو کوڈ بناتا ہے۔',
- 'pause':'پرومو کوڈ کو عارضی طور پر روک دیتا ہے۔',
- 'resume':'روکا ہوا پرومو کوڈ دوبارہ چالو کرتا ہے۔',
- 'turn off':'اس فون پر الرٹس بند کرتا ہے۔',
- 'move up':'یہ صفحہ ایک درجہ اوپر لے جائیں۔',
- 'move down':'یہ صفحہ ایک درجہ نیچے لے جائیں۔',
  'now':'اعلان فوراً سب صارفین کو بھیجا جائے گا۔',
  '+5 min':'اعلان 5 منٹ بعد خود بخود بھیجا جائے گا۔ ٹیسٹ کے لیے مفید ہے۔',
  '+10 min':'اعلان 10 منٹ بعد خود بخود بھیجا جائے گا۔',
@@ -153,22 +155,15 @@ const CE_HELP={
  'preview':'اعلان صارف کو کیسا دکھے گا، اس کی جھلک۔',
  'send now':'اعلان لکھ کر بھیجیں۔ منتخب وقت کے مطابق فوراً یا مقررہ وقت پر جائے گا۔',
  'schedule':'اعلان مقررہ وقت پر بھیجنے کے لیے محفوظ کریں۔ بھیجنے سے پہلے اسے منسوخ کر سکتے ہیں۔',
- 'refresh':'تازہ ترین ڈیٹا دوبارہ لوڈ کرتا ہے۔',
  'message':'اس صارف کے ساتھ چیٹ کھولتا ہے۔',
  'approve':'ثبوت یا ڈپازٹ درست ہو تو منظور کریں۔ صارف کو اس کے پوائنٹس یا رقم مل جاتی ہے۔',
  'reject and refund':'ودڈرا کی درخواست مسترد کریں۔ صارف کے پوائنٹس اسے واپس مل جاتے ہیں۔',
  'reject':'ثبوت یا ڈپازٹ غلط ہو تو مسترد کریں۔ وجہ لکھ سکتے ہیں۔',
  'mark paid':'رقم صارف کو بھیجنے کے بعد اس کو "ادا شدہ" کریں۔ ٹرانزیکشن آئی ڈی لکھ سکتے ہیں۔',
  'publish task':'ٹاسک منظور کر کے صارفین کو دکھانا شروع کریں۔',
- 'close task':'ٹاسک بند کریں تاکہ مزید لوگ اسے نہ کر سکیں۔',
- 'save mode':'چنا ہوا موڈ محفوظ کریں۔',
  'save pictures':'چنی ہوئی تصویریں محفوظ کریں۔',
- 'save design':'بٹن کا سائز، گولائی، رنگ اور الفاظ سب کے لیے محفوظ کریں۔',
- 'save':'اوپر کے خانوں میں جو تبدیلی کی ہے اسے محفوظ کریں۔',
  'clear all chats':'سب صارفین کی ساری چیٹ اور فائلیں مٹا دیتا ہے۔ واپس نہیں آتیں۔',
  'clear chat':'اس صارف کی ساری چیٹ اور تصویریں/ویڈیوز مٹا دیتا ہے۔',
- 'clear':'تلاش کا خانہ خالی کریں۔',
- 'back':'پچھلی فہرست پر واپس جائیں۔',
  'edit mission':'اس مشن کا نام، انعام، وقت اور شرطیں بدلیں۔',
  'hide mission':'مشن صارفین سے چھپا دیں۔ ڈیٹا ختم نہیں ہوتا۔',
  'show mission':'مشن دوبارہ صارفین کو دکھائیں۔',
@@ -176,34 +171,22 @@ const CE_HELP={
  '+ new mission':'نیا مشن بنائیں: نام، انعام، وقت کی حد اور شرطیں لکھیں۔',
  '+ add condition':'مشن میں ایک اور شرط جوڑیں۔ صارف کو ساری شرطیں پوری کرنی ہوں گی۔',
  'save mission':'مشن محفوظ کریں۔ صارفین کو ہوم اسکرین پر نظر آئے گا۔',
- 'unblock':'صارف کا بلاک ہٹائیں۔ وہ دوبارہ ٹاسک، ڈپازٹ اور ودڈرا کر سکے گا۔',
- 'block':'صارف کو بلاک کریں۔ وہ ٹاسک، ڈپازٹ اور ودڈرا نہیں کر سکے گا۔',
  'apply':'لکھی ہوئی رقم یا پوائنٹس صارف کے اکاؤنٹ میں جمع یا کم کریں۔',
- 'search':'نام یا ای میل سے صارف ڈھونڈیں۔',
  'winner':'لکی ڈرا کا فاتح چنیں۔',
  'create draw':'نیا لکی ڈرا شروع کریں۔',
  'close entries':'ڈرا میں مزید شرکت بند کریں۔',
- 'cancel':'اس ڈرا کو منسوخ کریں۔',
  'draw':'ڈرا کی تفصیل اور شرکاء دیکھیں۔',
  'clean now':'پرانا غیر ضروری ڈیٹا ابھی صاف کریں۔',
  'upload':'اپنے فون سے تصویر چن کر لوگو لگائیں۔',
  'use app icon':'ایپ کا اصل آئیکن بطور لوگو لگائیں۔',
- 'remove':'یہ لوگو ہٹائیں۔ اصل ڈیزائن واپس آ جائے گا۔',
  '+ add text':'الفاظ بدلنے کی نئی قطار جوڑیں۔',
  '+ add box':'ودڈرا کا نیا خانہ جوڑیں۔ رقم اور فیس لکھیں۔',
  'reset all edits':'ایڈیٹر کی ساری ترمیمیں ختم کر کے بٹن اصل حالت میں لائیں۔',
  'reset':'ڈیزائن کی تبدیلیاں ختم کر کے تھیم کا اصل انداز لائیں۔',
  'open editor':'اصل ایپ کھلتی ہے۔ بٹن دبا کر نام بدلیں، ہٹائیں، جگہ بدلیں یا نیا بٹن بنائیں۔',
  '+ add page':'ہدایات کا نیا صفحہ جوڑیں۔ ہر صفحے پر عنوان، متن اور تصویر ڈال سکتے ہیں۔',
- 'save pages':'سارے ہدایتی صفحات محفوظ کریں۔ لاگ اِن کے بعد صارفین کو یہی نظر آئیں گے۔',
  'remove picture':'اس صفحے سے تصویر ہٹائیں۔',
- 'move up':'اس صفحے کو اوپر لے جائیں۔',
- 'move down':'اس صفحے کو نیچے لے جائیں۔',
- 'delete page':'یہ صفحہ مٹا دیں۔',
  'view screenshot':'صارف کا بھیجا ہوا ثبوت بڑا کر کے دیکھیں۔',
- 'log out':'ایڈمن پینل سے باہر نکلیں۔',
- 'edit':'پیغام کا متن بدلیں۔ بھیجنے کے 15 منٹ تک ممکن ہے۔',
- 'delete':'یہ پیغام مٹا دیں۔',
  'attach picture':'چیٹ میں تصویر بھیجیں۔',
  'record voice message':'آواز ریکارڈ کر کے بھیجیں۔'
 };

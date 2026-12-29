@@ -159,7 +159,7 @@ window.CE_LANGNAME=()=>{let l='en';try{l=localStorage.getItem('lang')||'en'}catc
 window.CE_SETLANG=c=>{try{localStorage.setItem('lang',c)}catch(e){}location.reload()};
 window.CE_PICK=()=>{let cur='en';try{cur=localStorage.getItem('lang')||'en'}catch(e){}
  const rows=ORDER.map(c=>`<button class="${c===cur?'g':'o'} w" style="margin:0;padding:12px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:start;font-size:14px" onclick="CE_SETLANG('${c}')"><span>${NAMES[c]}</span><span>${c===cur?'✔':''}</span></button>`).join('');
- sheet('🌐 Language','','<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">'+rows+'</div>','','')};
+ sheet('🌐 Language','','<div style="display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:14px">'+rows+'</div>','','')};
 })();
 
 /* ===== About / Contact (login page footer + settings row) ===== */
