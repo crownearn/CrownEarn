@@ -53,7 +53,7 @@
  window.ceLogoFx=function(size,src,noFx){return ceLa(ceLogoRaw(size,src,noFx))};
  window.ceLogoRaw=function(size,src,noFx){
   src=src||'logo-c2.png?v=4';
-  var vv=false;if(/logo-[vx]\d+\.png|logo-c2\.png/.test(src))noFx=true;
+  var vv=false;if(/logo-[vx]\d+\.png|logo-c2\.png|logo-t\.png/.test(src))noFx=true;
   var u=Math.random().toString(36).slice(2,6),s='';
   if(!noFx){
    var blobs='',stars='';

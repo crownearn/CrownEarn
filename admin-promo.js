@@ -18,7 +18,7 @@
  function spRead(){
   var a=[];try{var t=sv('spin_cfg').text_value;if(t)a=JSON.parse(t)}catch(e){}
   if(!Array.isArray(a))a=[];
-  return{on:Number(sv('spin_on').value)===1,boxes:a.map(function(x){return{p:Number(x.p)||0,w:Number(x.w)||0}})}}
+  return{on:Number(sv('spin_on').value)===1,price:Number(sv('spin_price').value)||0,max:Number(sv('spin_max_day').value)||0,boxes:a.map(function(x){return{p:Number(x.p)||0,w:Number(x.w)||0}})}}
  function spCard(){
   if(!SPD)SPD=spRead();
   var tot=0,ev=0;SPD.boxes.forEach(function(b){tot+=b.w;ev+=b.p*b.w/100});
@@ -27,11 +27,17 @@
     +'<input type="number" min="0" max="100000" inputmode="numeric" aria-label="Points in box '+(i+1)+'" value="'+b.p+'" oninput="spSet('+i+',\'p\',this.value)">'
     +'<input type="number" min="0" max="100" step="0.1" inputmode="decimal" aria-label="Chance percent of box '+(i+1)+'" value="'+b.w+'" oninput="spSet('+i+',\'w\',this.value)">'
     +'<button class="o" aria-label="remove box" onclick="spDel('+i+')">✕</button></div>'}).join('');
-  return '<div class="card"><div class="row" style="flex-wrap:nowrap"><div style="flex:1"><b>Lucky spin: '+(SPD.on?'<span style="color:#12994a">ON</span>':'<span style="color:#e11d48">OFF</span>')+'</b><div class="mute hlp">A paid wheel, once a day. Set its price under Daily bonus. Every box needs a chance above 0. You decide how many boxes (2 to 8), the points in each box, and the chance (percent) of each box. The wheel pays exactly by your chances. Members see the points on the wheel but never the percentages.</div></div>'
+  var price=Number(SPD.price)||0,net=Math.round((price-ev)*10)/10;
+  return '<div class="card"><div class="row" style="flex-wrap:nowrap"><div style="flex:1"><b>Lucky spin: '+(SPD.on&&price>=1?'<span style="color:#12994a">ON</span>':'<span style="color:#e11d48">OFF</span>')+'</b><div class="mute hlp">Every spin costs the member points. YOU set the price of one spin, how many boxes (2 to 8), the points in each box and the chance (percent) of each box. Members see the points on the wheel but never the percentages. The spin works only when it is ON and the price is 1 or more.</div></div>'
    +'<button class="'+(SPD.on?'ok':'o')+'" onclick="spOn()">'+(SPD.on?'Spin is ON':'Spin is OFF')+'</button></div>'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;align-items:end"><div><label style="margin-top:0">Price of one spin (points)</label><input type="number" min="0" max="1000000" inputmode="numeric" value="'+price+'" oninput="spPrice(this.value)"></div>'
+   +'<div><label style="margin-top:0">Spins per member per day (0 = no limit)</label><input type="number" min="0" max="1000" inputmode="numeric" value="'+(Number(SPD.max)||0)+'" oninput="spMax(this.value)"></div></div>'
    +'<div class="mute" style="margin-top:8px;font-size:12px">Box · points · chance %</div>'+rows
-   +'<div style="margin-top:10px;padding:10px;border-radius:12px;background:rgba(127,127,127,.10);font-size:13px">Chances add up to <b style="color:'+(tot>100.0001?'#e11d48':'inherit')+'">'+(Math.round(tot*100)/100)+'%</b> (must be 100 or less). Average points per spin: <b>'+(Math.round(ev*10)/10)+'</b> · daily bonus now: <b>'+Number(sv('daily_bonus').value||0)+'</b>'+(ev>Number(sv('daily_bonus').value||0)?'<br><span style="color:#b45309">The spin pays more on average than the daily bonus, so it costs you more.</span>':'')+'</div>'
+   +'<div style="margin-top:10px;padding:10px;border-radius:12px;background:rgba(127,127,127,.10);font-size:13px">Chances add up to <b style="color:'+(tot>100.0001?'#e11d48':'inherit')+'">'+(Math.round(tot*100)/100)+'%</b> (must be 100 or less). Average prize per spin: <b>'+(Math.round(ev*10)/10)+'</b> points · price: <b>'+price+'</b>'
+   +(price>=1?'<br><span style="color:'+(net>=0?'#12994a':'#e11d48')+'">'+(net>=0?'On average the site keeps '+net+' points per spin.':'On average a member WINS '+(-net)+' points per spin. Raise the price or lower the prizes.')+'</span>':'<br><span style="color:#e11d48">Set a price of 1 or more to switch the spin on.</span>')+'</div>'
    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="o" onclick="spAdd()" '+(SPD.boxes.length>=8?'disabled':'')+'>+ Add a box</button><button class="g" onclick="spSave()">Save spin</button></div></div>'}
+ window.spPrice=function(v){if(!SPD)return;SPD.price=Math.max(0,Math.floor(Number(v)||0))};
+ window.spMax=function(v){if(!SPD)return;SPD.max=Math.max(0,Math.floor(Number(v)||0))};
  window.spSet=function(i,k,v){if(!SPD)return;SPD.boxes[i][k]=Number(v)||0};
  window.spAdd=function(){if(!SPD)SPD=spRead();if(SPD.boxes.length>=8)return;SPD.boxes.push({p:10,w:0});draw()};
  window.spDel=function(i){if(!SPD)return;SPD.boxes.splice(i,1);draw()};
@@ -42,6 +48,8 @@
   if(tot>100.0001){toast('The chances add up to '+(Math.round(tot*100)/100)+'%. Make it 100 or less.');return}
   if(SPD.on&&SPD.boxes.length<2){toast('Add at least 2 boxes first');return}
   if(SPD.on&&tot<=0){toast('Give at least one box a chance');return}
+  if(SPD.on&&(Number(SPD.price)||0)<1){toast('Set the price of one spin (1 point or more) first');return}
+  var ok0=await rpc('admin_set_spin_price',{p_price:Math.floor(Number(SPD.price)||0),p_max:Math.floor(Number(SPD.max)||0)});if(ok0!==true)return;
   var ok=await rpc('admin_set_spin',{p_on:SPD.on,p_boxes:SPD.boxes.map(function(b){return{p:Math.round(b.p),w:b.w}})},'Lucky spin saved');
   if(ok===true){SPD=null;draw()}};
 

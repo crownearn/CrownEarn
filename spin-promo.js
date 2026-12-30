@@ -1,11 +1,11 @@
-/* ===== spin-promo.js (member): free Lucky spin (instead of the daily bonus, once a day) and Promo codes ===== */
+/* ===== spin-promo.js (member): Lucky spin (every spin costs points set by the owner) and Promo codes ===== */
 (function(){
- var SP={on:false,boxes:[],claimed:false,t:0,busy:false,spinning:false};
+ var SP={on:false,boxes:[],price:0,used:0,max:0,claimed:false,t:0,busy:false,spinning:false};
  var COL=['#f5b301','#2563eb','#10b981','#e11d48','#8b5cf6','#f97316','#0ea5e9','#84cc16'];
  function fetchSpin(){
   if(typeof sb==='undefined'||typeof P==='undefined'||!P||SP.busy||Date.now()-SP.t<30000)return;
   SP.busy=true;SP.t=Date.now();
-  sb.rpc('spin_info').then(function(r){SP.busy=false;if(r&&r.data){var d=r.data;SP.on=!!d.on;SP.boxes=Array.isArray(d.boxes)?d.boxes:[];SP.claimed=!!d.claimed;SP.price=Number(d.price)||0;patch()}},function(){SP.busy=false})}
+  sb.rpc('spin_info').then(function(r){SP.busy=false;if(r&&r.data){var d=r.data;SP.on=!!d.on;SP.boxes=Array.isArray(d.boxes)?d.boxes:[];SP.claimed=!!d.claimed;SP.price=Number(d.price)||0;SP.used=Number(d.used)||0;SP.max=Number(d.max)||0;patch()}},function(){SP.busy=false})}
  function patch(){
   try{
    if(typeof tab==='undefined'||tab!=='home')return;
@@ -15,7 +15,7 @@
    var wd=q.querySelector('button[onclick*="wallet"]');
    if(wd&&!old){wd.classList.add('spw0');wd.style.display='none';
     wd.insertAdjacentHTML('beforebegin','<button class="spt2" onclick="spinOpen()"><span class="ib spib"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6L6 18"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></span>'+L('Lucky Spin','لکی اسپن')+'<i class="spf"></i></button>');old=q.querySelector('.spt2')}
-   if(old){var f=old.querySelector('.spf');if(f){f.textContent=SP.claimed?L('Tomorrow','کل'):SP.price+' pts';f.className='spf'+(SP.claimed?' done':'')}}
+   if(old){var f=old.querySelector('.spf');if(f){f.textContent=SP.claimed?L('Tomorrow','کل'):SP.price+' '+L('pts','پوائنٹ');f.className='spf'+(SP.claimed?' done':'')}}
   }catch(e){}}
  onHook('draw',function(){patch();fetchSpin()});
 
@@ -30,26 +30,28 @@
   var defs='<defs>'+COL.map(function(c,k){return '<radialGradient id="sg'+k+'" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="'+c+'" stop-opacity=".78"/><stop offset=".55" stop-color="'+c+'"/><stop offset="1" stop-color="'+c+'"/></radialGradient>'}).join('')
    +'<radialGradient id="sring" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f3c969"/><stop offset="1" stop-color="#b8860b"/></radialGradient><radialGradient id="shub" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e5e7eb"/></radialGradient></defs>';
   for(var k=0;k<n*2;k++){var a=(k*(360/(n*2))-90)*Math.PI/180;bulbs+='<circle class="spb2 b'+(k%2)+'" cx="'+(cx+(r+11)*Math.cos(a)).toFixed(1)+'" cy="'+(cy+(r+11)*Math.sin(a)).toFixed(1)+'" r="3.2" fill="#fffbe0"/>'}
-  return '<div class="spw"><svg class="spt" style="width:46px;top:-18px" viewBox="122 2 36 34" aria-hidden="true"><path d="M126 6h28l-14 26z" fill="url(#sring)" stroke="#8a5a00" stroke-width="1.5"/></svg><svg id="spsvg" viewBox="0 0 280 280" role="img" aria-label="Lucky spin wheel">'+defs
+  return '<div class="spw"><svg class="spt" viewBox="0 0 280 300" aria-hidden="true"><path d="M126 6h28l-14 26z" fill="url(#sring)" stroke="#8a5a00" stroke-width="1.5"/></svg><svg id="spsvg" viewBox="0 0 280 280" role="img" aria-label="Lucky spin wheel">'+defs
    +'<circle cx="140" cy="140" r="136" fill="url(#sring)"/><circle cx="140" cy="140" r="124" fill="#7a4e00" opacity=".35"/>'+bulbs+'<g id="spg" style="transform-origin:140px 140px">'+s+'</g>'
    +'<circle cx="140" cy="140" r="22" fill="url(#sring)" stroke="#8a5a00" stroke-width="2"/><circle cx="140" cy="140" r="14" fill="url(#shub)"/><text x="140" y="141" text-anchor="middle" dominant-baseline="middle" font-size="14">👑</text></svg></div>'}
  window.spinOpen=function(){
   if(!SP.on||SP.boxes.length<2){toast(L('The lucky spin is not available right now','لکی اسپن ابھی دستیاب نہیں'));return}
-  sheet('🎰 '+L('Lucky spin','لکی اسپن'),L('One spin a day. Each spin costs '+SP.price+' points.','روزانہ ایک اسپن۔ ہر اسپن کی قیمت '+SP.price+' پوائنٹس ہے۔'),wheel()+'<div class="mute" style="text-align:center;margin-top:6px">'+L('The number you land on is added to your points.','جس خانے پر رکے وہ رقم آپ کے پوائنٹس میں شامل ہوگی۔')+'</div>',L('Spin','گھمائیں'),'spinGo()')};
+  if(SP.claimed){toast(L('You reached the spin limit for today. Come back tomorrow.','آج کی اسپن حد پوری ہو گئی۔ کل پھر آئیں۔'));return}
+  if(P&&Number(P.points||0)<SP.price){toast(L('Not enough points for a spin','اسپن کے لیے پوائنٹس کم ہیں'));return}
+  sheet('🎰 '+L('Lucky spin','لکی اسپن'),L('Each spin costs','ہر اسپن کی قیمت')+' '+SP.price+' '+L('points. The prize is added to your points.','پوائنٹس ہے۔ انعام آپ کے پوائنٹس میں شامل ہوگا۔'),wheel()+'<div class="mute" style="text-align:center;margin-top:6px">'+L('Your points','آپ کے پوائنٹس')+': <b>'+Number((P&&P.points)||0)+'</b>'+(SP.max>0?' · '+L('Spins today','آج کے اسپن')+': '+SP.used+'/'+SP.max:'')+'</div>',L('Spin for','گھمائیں')+' '+SP.price+' '+L('pts','پوائنٹ'),'spinGo()')};
  window.spinGo=async function(){
   if(SP.spinning)return;SP.spinning=true;
   var btn=document.querySelector('.sh .g');if(btn){btn.disabled=true;btn.textContent='…'}
   var r=await sb.rpc('spin_wheel');
-  if(r.error){SP.spinning=false;toast(r.error.message);if(btn){btn.disabled=false;btn.textContent=L('Spin','گھمائیں')}return}
+  if(r.error){SP.spinning=false;toast(r.error.message);if(btn){btn.disabled=false;btn.textContent=L('Spin for','گھمائیں')+' '+SP.price+' '+L('pts','پوائنٹ')}return}
   var d=r.data||{},n=SP.boxes.length,seg=360/n,g=document.getElementById('spg'),
    reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,
    deg=360*5-(Number(d.index)+.5)*seg;
   if(g){g.style.transition=reduce?'none':'transform 4.4s cubic-bezier(.12,.7,.1,1)';g.style.transform='rotate('+deg+'deg)'}
-  SP.claimed=true;
+  SP.used++;if(SP.max>0&&SP.used>=SP.max)SP.claimed=true;
   setTimeout(async function(){
    SP.spinning=false;SP.t=0;
    try{await load()}catch(e){}
-   win('🎰 '+(Number(d.points)>0?L('You won!','مبارک ہو!'):L('Better luck tomorrow','کل پھر کوشش کریں')),(Number(d.points)>0?'+'+d.points+' '+L('points','پوائنٹس'):L('This time it was 0 points. Come back tomorrow.','اس بار 0 پوائنٹس نکلے۔ کل پھر آئیں۔')))},reduce?200:4700)};
+   win('🎰 '+(Number(d.points)>0?L('You won!','مبارک ہو!'):L('Better luck next time','اگلی بار قسمت آزمائیں')),(Number(d.points)>0?'+'+d.points+' '+L('points','پوائنٹس'):L('This time it was 0 points.','اس بار 0 پوائنٹس نکلے۔')))},reduce?200:4700)};
 
  window.promoCard=function(){
   return '<div class="pcard"><div class="pcl"><span class="pci">🎟</span><div><b>'+L('Promo code','پرومو کوڈ')+'</b><small>'+L('Got a code from CrownEarn? Paste it to get points.','کراؤن ارن سے کوڈ ملا ہے؟ یہاں لکھیں اور پوائنٹس پائیں۔')+'</small></div></div>'

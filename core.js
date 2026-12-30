@@ -47,7 +47,7 @@ const balCls=()=>{const n=String(balNum()).length;return n>=7?'xl':n>=5?'lg':''}
 const balSub=()=>UNIT()==='pkr'?'= <b>'+P.points+'</b> '+L('points','پوائنٹس'):'≈ <b>PKR '+rs(P.points)+'</b>';
 const balBtn=()=>`<button class="unit seg" onclick="toggleUnit()" aria-label="${L('Switch between points and PKR','پوائنٹس اور PKR بدلیں')}"><span class="${UNIT()==='pkr'?'':'on'}">${L('Points','پوائنٹس')}</span><span class="${UNIT()==='pkr'?'on':''}">PKR</span></button>`;
 const ICON={'App install':'📲','Sign up':'📝','Survey':'📋','Other':'⭐'};
-const KIND={register_bonus:'Register bonus',lucky_spin:'Lucky spin',spin_fee:'Spin price',promo:'Promo code',daily_bonus:'Daily bonus',task_reward:'Task reward',deposit:'Deposit',withdraw_request:'Withdrawal',withdraw_refund:'Withdrawal refund',task_created:'Task created',task_refund:'Task refund',referral:'Friend commission',referral_bonus:'Friend bonus',draw_entry:'Lucky draw entry',draw_win:'Lucky draw prize',draw_refund:'Lucky draw refund',admin_adjust:'Admin adjustment',mission:'Mission reward',offer_reversal:'Offer reversed',dispute_charge:'Task payment (admin decision)'};
+const KIND={register_bonus:'Register bonus',lucky_spin:'Lucky spin',promo:'Promo code',daily_bonus:'Daily bonus',task_reward:'Task reward',deposit:'Deposit',withdraw_request:'Withdrawal',withdraw_refund:'Withdrawal refund',task_created:'Task created',task_refund:'Task refund',referral:'Friend commission',referral_bonus:'Friend bonus',draw_entry:'Lucky draw entry',draw_win:'Lucky draw prize',draw_refund:'Lucky draw refund',admin_adjust:'Admin adjustment',mission:'Mission reward',offer_reversal:'Offer reversed',dispute_charge:'Task payment (admin decision)'};
 /* A draw title is saved as "Title | picture path". People must only ever see the title. */
 const cleanTitle=s=>String(s==null?'':s).split('|')[0].trim();
 const netName=n=>{n=String(n||'').trim();return n.length<=4?n.toUpperCase():n.charAt(0).toUpperCase()+n.slice(1)};
@@ -271,7 +271,7 @@ const avail=()=>D.tasks.filter(t=>t.status==='live'&&t.owner!==U.id&&t.done_coun
 
 /* ---------- views ---------- */
 function homeView(){const today=new Date(Date.now()+18e6).toISOString().slice(0,10),yest=new Date(Date.now()+18e6-864e5).toISOString().slice(0,10);
- const cl=P.last_claim===today,alive=cl||P.last_claim===yest,n=cl?P.streak:(alive?P.streak+1:1),filled=cl?((n-1)%7+1):((n-1)%7),bonus=n%7===0?(D.cfg.daily_bonus7??200):(D.cfg.daily_bonus||50);
+ const cl=P.last_claim===today,alive=cl||P.last_claim===yest,n=cl?P.streak:(alive?P.streak+1:1),filled=cl?((n-1)%7+1):((n-1)%7),bonus=n%7===0?200:(D.cfg.daily_bonus||50);
  const left=Math.max(0,MINW()-P.points),pct=Math.min(100,P.points/MINW()*100),av=avail();
  const days=[...Array(7)].map((_,i)=>`<b class="${i<filled?'d':(i===filled&&!cl?'t':'')}">${i<filled?'✔':(i===6?'🎁':i+1)}</b>`).join('');
  return `<div class="top"><div><div class="brand" aria-label="CrownEarn"><i class="lg">${window.ceLogoFx?ceLogoFx(40):'<img src="logo-mark.svg?v=17" alt="" width="40" height="43">'}</i><span class="bn">CrownEarn</span></div><div class="hd">Hello, ${esc(P.name)} 👋</div><div class="mute">How much will you earn today?</div></div><span class="chip">🪙 ${P.points}</span></div>
