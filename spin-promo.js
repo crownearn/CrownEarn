@@ -5,7 +5,7 @@
  function fetchSpin(){
   if(typeof sb==='undefined'||typeof P==='undefined'||!P||SP.busy||Date.now()-SP.t<30000)return;
   SP.busy=true;SP.t=Date.now();
-  sb.rpc('spin_info').then(function(r){SP.busy=false;if(r&&r.data){var d=r.data;SP.on=!!d.on;SP.boxes=Array.isArray(d.boxes)?d.boxes:[];SP.claimed=!!d.claimed;patch()}},function(){SP.busy=false})}
+  sb.rpc('spin_info').then(function(r){SP.busy=false;if(r&&r.data){var d=r.data;SP.on=!!d.on;SP.boxes=Array.isArray(d.boxes)?d.boxes:[];SP.claimed=!!d.claimed;SP.price=Number(d.price)||0;patch()}},function(){SP.busy=false})}
  function patch(){
   try{
    if(typeof tab==='undefined'||tab!=='home')return;
@@ -15,7 +15,7 @@
    var wd=q.querySelector('button[onclick*="wallet"]');
    if(wd&&!old){wd.classList.add('spw0');wd.style.display='none';
     wd.insertAdjacentHTML('beforebegin','<button class="spt2" onclick="spinOpen()"><span class="ib spib"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6L6 18"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></span>'+L('Lucky Spin','لکی اسپن')+'<i class="spf"></i></button>');old=q.querySelector('.spt2')}
-   if(old){var f=old.querySelector('.spf');if(f){f.textContent=SP.claimed?L('Tomorrow','کل'):L('FREE','مفت');f.className='spf'+(SP.claimed?' done':'')}}
+   if(old){var f=old.querySelector('.spf');if(f){f.textContent=SP.claimed?L('Tomorrow','کل'):SP.price+' pts';f.className='spf'+(SP.claimed?' done':'')}}
   }catch(e){}}
  onHook('draw',function(){patch();fetchSpin()});
 
@@ -30,12 +30,12 @@
   var defs='<defs>'+COL.map(function(c,k){return '<radialGradient id="sg'+k+'" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="'+c+'" stop-opacity=".78"/><stop offset=".55" stop-color="'+c+'"/><stop offset="1" stop-color="'+c+'"/></radialGradient>'}).join('')
    +'<radialGradient id="sring" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f3c969"/><stop offset="1" stop-color="#b8860b"/></radialGradient><radialGradient id="shub" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e5e7eb"/></radialGradient></defs>';
   for(var k=0;k<n*2;k++){var a=(k*(360/(n*2))-90)*Math.PI/180;bulbs+='<circle class="spb2 b'+(k%2)+'" cx="'+(cx+(r+11)*Math.cos(a)).toFixed(1)+'" cy="'+(cy+(r+11)*Math.sin(a)).toFixed(1)+'" r="3.2" fill="#fffbe0"/>'}
-  return '<div class="spw"><svg class="spt" viewBox="0 0 280 300" aria-hidden="true"><path d="M126 6h28l-14 26z" fill="url(#sring)" stroke="#8a5a00" stroke-width="1.5"/></svg><svg id="spsvg" viewBox="0 0 280 280" role="img" aria-label="Lucky spin wheel">'+defs
+  return '<div class="spw"><svg class="spt" style="width:46px;top:-18px" viewBox="122 2 36 34" aria-hidden="true"><path d="M126 6h28l-14 26z" fill="url(#sring)" stroke="#8a5a00" stroke-width="1.5"/></svg><svg id="spsvg" viewBox="0 0 280 280" role="img" aria-label="Lucky spin wheel">'+defs
    +'<circle cx="140" cy="140" r="136" fill="url(#sring)"/><circle cx="140" cy="140" r="124" fill="#7a4e00" opacity=".35"/>'+bulbs+'<g id="spg" style="transform-origin:140px 140px">'+s+'</g>'
    +'<circle cx="140" cy="140" r="22" fill="url(#sring)" stroke="#8a5a00" stroke-width="2"/><circle cx="140" cy="140" r="14" fill="url(#shub)"/><text x="140" y="141" text-anchor="middle" dominant-baseline="middle" font-size="14">👑</text></svg></div>'}
  window.spinOpen=function(){
   if(!SP.on||SP.boxes.length<2){toast(L('The lucky spin is not available right now','لکی اسپن ابھی دستیاب نہیں'));return}
-  sheet('🎰 '+L('Lucky spin','لکی اسپن'),L('One free spin every day. It is separate from your daily bonus.','ہر روز ایک مفت اسپن۔ یہ آپ کے ڈیلی بونس سے الگ ہے۔'),wheel()+'<div class="mute" style="text-align:center;margin-top:6px">'+L('The number you land on is added to your points.','جس خانے پر رکے وہ رقم آپ کے پوائنٹس میں شامل ہوگی۔')+'</div>',L('Spin','گھمائیں'),'spinGo()')};
+  sheet('🎰 '+L('Lucky spin','لکی اسپن'),L('One spin a day. Each spin costs '+SP.price+' points.','روزانہ ایک اسپن۔ ہر اسپن کی قیمت '+SP.price+' پوائنٹس ہے۔'),wheel()+'<div class="mute" style="text-align:center;margin-top:6px">'+L('The number you land on is added to your points.','جس خانے پر رکے وہ رقم آپ کے پوائنٹس میں شامل ہوگی۔')+'</div>',L('Spin','گھمائیں'),'spinGo()')};
  window.spinGo=async function(){
   if(SP.spinning)return;SP.spinning=true;
   var btn=document.querySelector('.sh .g');if(btn){btn.disabled=true;btn.textContent='…'}

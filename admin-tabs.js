@@ -271,7 +271,7 @@ function settingsV(){return `<h1>Settings</h1>`
  +grp('wallet','👛','c0','Wallet &amp; withdrawals','Point value, dollar rate, offer share, minimum withdrawal and deposit',['pkr_per_point','usd_to_pkr','offer_user_share','min_withdraw_points','min_deposit','dep_need_shot','dep_max_pending','dep_max_amount','wd_max_per_day','wd_max_pending','wd_max_accounts','wd_max_pkr_day'].map(numC).join(''))
  +grp('tasks','📋','c1','Tasks','Fee taken from tasks that users create',['fee_percent','min_task_price','min_task_slots'].map(numC).join(''))
  +grp('referral','🤝','c2','Referral','Commission and first-task bonus for inviting friends',['referral_percent','referral_first_bonus'].map(numC).join(''))
- +grp('bonus','🎁','c3','Daily bonus','Points users get for the daily claim',numC('daily_bonus'))
+ +grp('bonus','🎁','c3','Daily bonus','Points users get for the daily claim',numC('daily_bonus')+numC('daily_bonus7')+numC('spin_price')+numC('review_auto_days'))
  +grp('pay','💳','c0','Deposit methods','JazzCash, Easypaisa and any bank you choose',payCards())
  +grp('wdm','💸','c0','Withdrawal methods','Where members can receive their money',window.wdmCard?wdmCard():'')
  +grp('gv','🎬','c1','Guide videos','Show a Guide videos button to users',gvCards())
