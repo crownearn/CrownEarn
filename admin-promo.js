@@ -85,17 +85,17 @@
  var NT={uid:'',name:'',res:null};
  function ntBody(text){
   var who=NT.uid?'<div class="card" style="margin:0 0 8px"><b>To: '+h(NT.name||'selected member')+'</b> <button class="o" style="margin-inline-start:8px" onclick="ntClear()">Change</button></div>'
-   :'<label for="nt_q">Find the member (name or email)</label><div style="display:flex;gap:8px"><input id="nt_q" placeholder="Type a name or email" style="flex:1;margin:0" onkeydown="if(event.key===\'Enter\')ntSearch()"><button class="ok" onclick="ntSearch()">Search</button></div>'
+   :'<label for="nt_q">Pick a member (or search by name or email)</label><div style="display:flex;gap:8px"><input id="nt_q" value="'+h(NT.q||'')+'" placeholder="Search name or email (optional)" style="flex:1;margin:0" oninput="clearTimeout(window.__nts);window.__nts=setTimeout(ntSearch,250)" onkeydown="if(event.key===\'Enter\')ntSearch()"><button class="ok" onclick="ntSearch()">Search</button></div>'
    +(NT.res===null?'':NT.res.length?NT.res.map(function(u){return '<button class="o w" style="text-align:start;margin-top:6px" onclick="ntPick(\''+h(u.id)+'\',decodeURIComponent(\''+encodeURIComponent(u.name||'')+'\'))"><b>'+h(u.name)+'</b><div class="mute" style="font-size:12px">'+h(u.email||'')+'</div></button>'}).join(''):'<div class="mute" style="margin-top:6px">No member found.</div>');
   return who+'<label for="nt_tx" style="margin-top:8px;display:block">Message</label><textarea id="nt_tx" rows="4" maxlength="1000" placeholder="Write the message">'+h(text||'')+'</textarea><div class="mute hlp" style="margin:4px 0 8px">Only this member gets it, in notifications and as a phone alert.</div><button class="g w" onclick="ntSend()">📨 Send to this member</button>'}
  function ntShow(){var t=document.getElementById('nt_tx');xmOpen('📢 Message to one member',ntBody(t?t.value:ntText))}
  var ntText='';
- window.ceNotice=function(uid,text){NT={uid:uid||'',name:'',res:null};ntText=text||'';
+ window.ceNotice=function(uid,text){NT={uid:uid||'',name:'',res:null,q:''};ntText=text||'';
   if(uid){var u=((typeof UR!=='undefined'&&UR||[]).concat(typeof D!=='undefined'&&D.users||[])).find(function(x){return x.id===uid});NT.name=u?u.name:''}
-  xmOpen('📢 Message to one member',ntBody(ntText))};
- window.ntSearch=async function(){var q=(document.getElementById('nt_q')||{}).value||'';q=q.trim().replace(/[%,()]/g,'');if(q.length<2){toast('Type at least 2 letters');return}
-  var r=await sb.from('profiles').select('id,name,email').or('name.ilike.%'+q+'%,email.ilike.%'+q+'%').limit(8);
-  NT.res=r.error?[]:(r.data||[]);ntShow()};
+  xmOpen('📢 Message to one member',ntBody(ntText));if(!uid)ntSearch()};
+ window.ntSearch=async function(){var q=(document.getElementById('nt_q')||{}).value||'';q=q.trim().replace(/[%,()]/g,'');var qq=sb.from('profiles').select('id,name,email').order('created_at',{ascending:false}).limit(100);
+  var r=await (q?qq.or('name.ilike.%'+q+'%,email.ilike.%'+q+'%'):qq);
+  NT.res=r.error?[]:(r.data||[]);NT.q=q;ntShow();var qe=document.getElementById('nt_q');if(qe&&q){qe.focus();qe.setSelectionRange(q.length,q.length)}};
  window.ntPick=function(id,name){NT.uid=id;NT.name=name;NT.res=null;ntShow()};
  window.ntClear=function(){NT.uid='';NT.name='';NT.res=null;ntShow()};
  window.ntSend=async function(){var t=(document.getElementById('nt_tx')||{}).value||'';t=t.trim();

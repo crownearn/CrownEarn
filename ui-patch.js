@@ -306,3 +306,6 @@
   scan();
 })();
 ;
+
+;(function(){/* ripple on every button press so it is clear the tap was received */
+ document.addEventListener('pointerdown',function(e){try{var b=e.target.closest&&e.target.closest('button,.ce-row,a.b,a.bt');if(!b||b.disabled||b.tagName==='INPUT')return;var r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*.9,s=document.createElement('span');s.className='ce-rip';s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';var cs=getComputedStyle(b);if(cs.position==='static')b.style.position='relative';b.appendChild(s);setTimeout(function(){s.remove()},600)}catch(x){}},{passive:true})})();

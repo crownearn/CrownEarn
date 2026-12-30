@@ -1,6 +1,6 @@
 /* ===== Choose which paid withdrawals are shown to visitors ===== */
 const _announceCard=announceCard;
-announceCard=function(){return _announceCard()+`<div class="card"><label style="margin-top:0">Payouts shown on the login page (tap to show or hide)</label><div id="pubp" class="mute">Loading...</div></div>`};
+announceCard=function(){return _announceCard()+ceFoldCard('pub','💸','Payouts on the login page','Choose which paid withdrawals are shown to visitors.',()=>{setTimeout(()=>{try{loadPub()}catch(e){}},30);return '<div id="pubp" class="mute">Loading...</div>'})};
 async function loadPub(){const e=$('pubp');if(!e)return;const{data,error}=await sb.from('withdrawals').select('id,amount_pkr,method,show_public,user_id').eq('status','paid').order('id',{ascending:false}).limit(20);
  if(error){e.textContent=error.message;return}
  e.innerHTML=(data||[]).map(w=>`<div class="row" style="margin-top:6px"><span>PKR ${esc(w.amount_pkr)} · ${esc(w.method)} · ${nm(w.user_id)}</span>${B(w.show_public?'ok':'o',w.show_public?'Shown':'Hidden',`setPub(${w.id},${!w.show_public})`)}</div>`).join('')||'No paid withdrawals yet.'}

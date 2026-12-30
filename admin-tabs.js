@@ -115,7 +115,7 @@ function annUi(){
  if(tx&&pv)pv.textContent=tx.value.trim()||'Your message appears here';
 }
 function annPick(k,m){ANN.mode=k;ANN.mins=m;if(k==='custom'){const d=new Date(Date.now()+10*60000);d.setSeconds(0,0);const dt=$('ann_dt');if(dt&&!dt.value){const z=n=>String(n).padStart(2,'0');dt.value=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())}}annUi()}
-function announceCard(){
+function announceForm(){
  const chips=ANN_PRE.map(([k,t,m])=>`<button type="button" data-k="${k}" class="${k===ANN.mode?'on':''}" onclick="annPick('${k}',${m})">${t}</button>`).join('');
  return `<div class="card ann"><div class="ann-h"><div class="ann-ic">📢</div><div><b>Announcement <span style="font-size:11px;font-weight:600;opacity:.6">· schedule build 75</span></b><small>Shown on every user's Home and sent as a phone alert</small></div></div>
 <textarea id="s_an" maxlength="1000" rows="3" placeholder="e.g. New tasks added today!" oninput="annUi()">${esc(sv('announcement').text_value||'')}</textarea>
@@ -128,6 +128,7 @@ function announceCard(){
 <div class="ann-btns"><button class="ok" id="ann_go" onclick="annGo()">📢 Send now</button><button class="o" onclick="annClear()">Hide announcement</button></div>
 <div style="margin-top:10px"><button class="o w" onclick="ceNotice('', document.getElementById('s_an').value)">👤 Send this to ONE member only</button><div class="mute hlp" style="margin-top:4px">Only the member you pick gets it, in notifications and as a phone alert. Nobody else sees it.</div></div>
 <div class="ann-list" id="ann_list"></div></div>`}
+function announceCard(){return ceFoldCard('ann','📢','Announcement','Shown on every user\'s Home and sent as a phone alert. Tap Edit to write, schedule or send to one member.',announceForm)}
 function annDenied(){if(window.ROLE==='viewer'){toast('View only: this role cannot change anything');return true}if(window.ROLE==='manager'){toast('Only the owner can do this');return true}return false}
 async function annGo(){
  if(annDenied())return;
@@ -274,7 +275,7 @@ function settingsV(){return `<h1>Settings</h1>`
  +grp('pay','💳','c0','Deposit methods','JazzCash, Easypaisa and any bank you choose',payCards())
  +grp('wdm','💸','c0','Withdrawal methods','Where members can receive their money',window.wdmCard?wdmCard():'')
  +grp('gv','🎬','c1','Guide videos','Show a Guide videos button to users',gvCards())
- +grp('news','📢','c1','Announcement &amp; support','Home announcement and support hours',announceCard()+`<div class="card"><label style="margin-top:0">Support hours shown to users</label><input id="s_sh" value="${esc(sv('support_hours').text_value||'')}" placeholder="Daily 6 PM to 10 PM"><div style="margin-top:8px">${B('ok','Save','saveSH()')}</div></div>`)
+ +grp('news','📢','c1','Announcement &amp; support','Home announcement and support hours',announceCard()+ceFoldCard('sh','⏰','Support hours','Shown to members on the help page. Tap Edit to change.',()=>`<input id="s_sh" value="${esc(sv('support_hours').text_value||'')}" placeholder="Daily 6 PM to 10 PM"><div style="margin-top:8px">${B('ok','Save','saveSH()')}</div>`))
 }
 const _d3=draw;
 /* Extra tabs live outside the base tab list. A module adds one with addTab(id,label,viewFn[,afterFn]).

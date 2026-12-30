@@ -6,7 +6,8 @@
  if(!session){if(window.ceAdminLogin){ceAdminLogin();return}$('app').innerHTML='<div class="card"><b>Please log in first.</b><p class="mute">Open the main app, log in with your admin account, then come back here.</p><a class="b" href="index.html">Open the app</a></div>';return}
  if(!await ceMfaGate())return;
  let role=null;{const rr=await sb.rpc('staff_role');if(!rr.error)role=rr.data||null;else{const{data:me}=await sb.from('profiles').select('is_admin').eq('id',session.user.id).single();role=(me&&me.is_admin)?'owner':null}}
- if(!role){try{localStorage.removeItem('ce_adm_uid')}catch(e){}$('app').innerHTML='<div class="card"><b>Team members only.</b><p class="mute">This account is not an admin, manager or viewer. If the owner invited you, open the main app with this Gmail and press Accept first.</p><a class="b" href="index.html?app=1">Open the app</a></div>';setTimeout(function(){location.replace('index.html?app=1')},900);return}
+ if(!role){try{localStorage.removeItem('ce_adm_uid')}catch(e){}location.replace('index.html?app=1');return}
  try{if(role==='owner')localStorage.setItem('ce_adm_uid',session.user.id)}catch(e){}
- window.ROLE=role;document.body.classList.add('role-'+role);
+ window.ROLE=role;try{const ping=()=>sb.rpc('touch_seen');ping();setInterval(ping,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping()})}catch(e){}
+document.body.classList.add('role-'+role);
  await load()}catch(e){$('app').innerHTML=`<div class="card">${esc(e.message)}</div>`}})();

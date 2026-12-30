@@ -100,10 +100,19 @@ html #sheet .sh:has(#wdpage){position:fixed;inset:0;width:100%;max-width:none;ma
 html #sheet .sh:has(#wdpage) .hd{font-size:24px;margin:8px 0 2px}
 html .wdback{padding:7px 16px;border-radius:99px;font-weight:700;width:auto}
 html .wdadd{margin-top:6px;border-style:dashed;border-width:2px;border-radius:16px;padding:13px;font-weight:700}
-.qa .spt2{position:relative}.qa .spib{background:linear-gradient(135deg,#ffe9ad,#e0a526)!important;color:#5a3b00!important}
+.qa .spt2{position:relative}
 .spf{position:absolute;top:6px;right:8px;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.4px;padding:2px 7px;border-radius:99px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;box-shadow:0 4px 8px -4px #16a34a}
 .spf.done{background:rgba(127,127,127,.25);color:inherit;box-shadow:none}
 
 /* admin: two-column forms - boxes line up at the bottom even when a label wraps */
 html .card div[style*="grid-template-columns:1fr 1fr"],html .card div[style*="grid-template-columns: 1fr 1fr"]{align-items:end}
 html .card div[style*="grid-template-columns:1fr 1fr"]>div>label,html .card div[style*="grid-template-columns: 1fr 1fr"]>div>label{margin-top:0}
+
+.bkrow{margin:2px 2px 8px}.bk{width:auto;padding:8px 18px;border-radius:99px;font-weight:700}
+/* every button gives a press feedback */
+button,.b,.o,.g,a.ce-row,.ce-row,.tile,.qa>*{transition:transform .14s cubic-bezier(.3,.7,.4,1.4),filter .14s,box-shadow .14s;-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled),a.ce-row:active,.ce-row:active,.qa>*:active{transform:scale(.95);filter:brightness(.94)}
+.ce-rip{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.55);transform:scale(0);animation:cerip .55s ease-out forwards}
+@keyframes cerip{to{transform:scale(4);opacity:0}}
+button,.ce-row{position:relative;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.ce-rip{display:none}button:active:not(:disabled){transform:none}}

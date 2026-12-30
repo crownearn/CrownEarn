@@ -11,10 +11,10 @@
     var val = function (k) { try { return (sv(k).text_value || ''); } catch (e) { return ''; } };
 
     /* ---------- 1) contact buttons ---------- */
-    function supCard() {
+    function supBody() {
       var u = {}; try { u = ceUi(); } catch (e) { }
       var url = ''; try { url = u.sa ? ceUrl(u.sa) : ''; } catch (e) { }
-      return '<div class="card" id="ce-supp"><b>Customer service profile (shown in the chat)</b>' +
+      return '<div id="ce-supp">' +
         '<div class="mute hlp" dir="rtl" style="font:500 13px/1.9 \'Noto Naskh Arabic\',serif">چیٹ کے اوپر ممبر کو یہ نام اور تصویر نظر آتی ہے۔ خالی چھوڑیں تو "Customer Service" اور ڈیفالٹ تصویر دکھے گی۔</div>' +
         '<div class="row" style="justify-content:flex-start;gap:12px;margin:10px 0">' + (url ? '<img src="' + A(url) + '" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gold,#d4a017)">' : '<div style="width:64px;height:64px;border-radius:50%;background:rgba(127,127,127,.15);display:grid;place-items:center">👤</div>') +
         '<div style="flex:1;min-width:150px"><input id="s_sn" maxlength="40" value="' + A(u.sn || '') + '" placeholder="Owner Admin"></div></div>' +
@@ -39,8 +39,9 @@
         if (ok !== false) { try { var cc = JSON.parse(localStorage.getItem('ce_ui') || '{}'); cc.u = u; localStorage.setItem('ce_ui', JSON.stringify(cc)); } catch (e) { } }
       } catch (e) { toast(e.message || 'Could not save'); }
     };
-    function contactCard() {
-      return supCard() + '<div class="card" id="ce-contact">' +
+    function supCard() { return foldCard('sup', '🎧', 'Customer service profile', 'Name and picture members see at the top of the chat.', supBody); }
+    function contactBody() {
+      return '<div id="ce-contact">' +
         '<label style="margin-top:0">WhatsApp number or link shown to users (optional)</label>' +
         '<input id="s_wa" value="' + A(val('support_whatsapp')) + '" placeholder="923001234567 or https://wa.me/923001234567">' +
         '<div class="hlp mute" style="margin:6px 0">Start with the country code, for example 92 for Pakistan. Leave it empty to hide the WhatsApp button.</div>' +
@@ -50,6 +51,7 @@
         '<div class="hlp mute" style="margin:6px 0">Users tap the button and their email app opens with your address. Leave it empty to hide the Email button.</div>' +
         '<div>' + B('ok', 'Save', "saveContact('support_email','s_em')") + '</div></div>';
     }
+    function contactCard() { return supCard() + foldCard('contact', '📞', 'WhatsApp and email contacts', 'The WhatsApp and Email buttons members see in Help.', contactBody); }
     window.saveContact = function (k, id) {
       return rpc('set_contact_setting', { p_key: k, p_text: ($x(id).value || '').trim() }, 'Saved');
     };
@@ -197,10 +199,20 @@
     };
 
     /* ---------- 3) Terms & Conditions editor ---------- */
+    var FOLD = {};
+    window.ceFold = function (k) { var f = FOLD[k]; if (f) xmOpen(f.t, f.h()); };
+    function foldCard(k, icon, title, sub, htmlFn) {
+      FOLD[k] = { t: title, h: htmlFn };
+      return '<div class="card" id="fold-' + k + '"><div class="row" style="flex-wrap:nowrap"><div style="flex:1;min-width:0"><b>' + icon + ' ' + title + '</b><div class="mute" style="font-size:12.5px;margin-top:2px">' + sub + '</div></div>' + B('ok', 'Edit', "ceFold('" + k + "')") + '</div></div>';
+    }
+    window.ceFoldCard = foldCard;
     function termsCard() {
+      return foldCard('terms', '📜', 'Terms &amp; Conditions', 'Shown on the login screen. Tap Edit to change the English or Urdu text.', termsBody);
+    }
+    function termsBody() {
       var d = window.CE_TERMS || { en: '', ur: '' };
       var en = val('terms_text') || d.en, ur = val('terms_text_ur') || d.ur;
-      return '<div class="card" id="ce-terms-ed">' +
+      return '<div id="ce-terms-ed">' +
         '<label style="margin-top:0">Terms &amp; Conditions shown on the login screen (English)</label>' +
         '<textarea id="tm_en" rows="14" style="width:100%;min-height:260px">' + A(en) + '</textarea>' +
         '<div class="hlp mute" style="margin:6px 0">A line starting with # is a heading, a line starting with - is a bullet. This text is already live; change it freely.</div>' +
@@ -219,7 +231,7 @@
     };
 
     /* ---------- put everything into the Settings page ---------- */
-    window.CE_CARDS = function () { try { return pagesCard() + termsCard() + contactCard(); } catch (e) { return ''; } };
+    window.CE_CARDS = function () { try { return foldCard('gp', '📖', 'Guide pages after login', 'The step-by-step guide new members see. Tap Edit to change pages and pictures.', pagesCard) + termsCard() + contactCard(); } catch (e) { return ''; } };
     function mount() {
       if (window.CE_HUB) return;
       /* Settings page marker: the support-hours input. The three editors are direct children of #app. */

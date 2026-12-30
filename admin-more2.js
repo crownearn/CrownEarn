@@ -68,8 +68,8 @@
  function mtCard(){
   var on=Number(sv('maintenance').value)===1,msg=(sv('maintenance_msg').text_value)||'';
   return '<div class="card"><b>Maintenance mode: '+(on?'<span style="color:#e11d48">ON</span>':'off')+'</b><div class="mute hlp">When on, members see a "we will be back" screen. Staff accounts can still use the app. Use it when you run SQL or upload new files.</div>'
-   +'<label for="s_mtm">Message shown to members (optional)</label><textarea id="s_mtm" rows="2" maxlength="300">'+h(msg)+'</textarea>'
-   +'<div class="row" style="margin-top:8px"><button class="'+(on?'ok':'r')+'" onclick="mtToggle('+(on?0:1)+')">'+(on?'Turn maintenance OFF':'Turn maintenance ON')+'</button><button class="o" onclick="mtSaveMsg()">Save message</button></div></div>'}
+   +'<div class="row" style="margin-top:8px"><button class="'+(on?'ok':'r')+'" onclick="mtToggle('+(on?0:1)+')">'+(on?'Turn maintenance OFF':'Turn maintenance ON')+'</button><button class="o" onclick="mtMsg()">Edit message</button></div></div>'}
+ window.mtMsg=function(){xmOpen('Maintenance message','<label for="s_mtm" style="margin-top:0">Message shown to members (optional)</label><textarea id="s_mtm" rows="4" maxlength="300">'+h(sv('maintenance_msg').text_value||'')+'</textarea><div style="margin-top:8px"><button class="ok" onclick="mtSaveMsg()">Save message</button></div>')};
  window.mtSaveMsg=async function(){await rpc('set_text_setting',{p_key:'maintenance_msg',p_text:$('s_mtm').value.trim()},'Saved')};
  window.mtToggle=async function(v){
   if(v===1&&!await uiConfirm('Turn maintenance ON?','Members will not be able to use the app until you turn it off. Staff can.','Turn on',true))return;
@@ -84,8 +84,9 @@
  window.obToggle=async function(v){await rpc('set_setting',{p_key:'onboard_card',p_value:v},v?'The card is shown':'The card is hidden')};
 
  /* ----- privacy text and FAQ editor ----- */
- function txtCard(){
-  return '<div class="card"><b>Privacy policy text</b><div class="mute hlp">Leave empty to show the built-in text. A line starting with "# " is a heading and "- " is a bullet.</div>'
+ function txtCard(){return ceFoldCard('priv','🔒','Privacy policy','Leave empty to show the built-in text. Tap Edit to write your own.',txtBody)}
+ function txtBody(){
+  return '<div><b>Privacy policy text</b><div class="mute hlp">Leave empty to show the built-in text. A line starting with "# " is a heading and "- " is a bullet.</div>'
    +'<label for="s_pv">English</label><textarea id="s_pv" rows="6">'+h(sv('privacy_text').text_value||'')+'</textarea><button class="ok" style="margin-top:6px" onclick="pvSave(\'privacy_text\',\'s_pv\')">Save English</button>'
    +'<label for="s_pvu">Urdu</label><textarea id="s_pvu" dir="rtl" rows="6">'+h(sv('privacy_text_ur').text_value||'')+'</textarea><button class="ok" style="margin-top:6px" onclick="pvSave(\'privacy_text_ur\',\'s_pvu\')">Save Urdu</button></div>'}
  window.pvSave=async function(k,id){await rpc('set_text_setting',{p_key:k,p_text:$(id).value.trim()},'Saved')};
@@ -97,8 +98,9 @@
    b.split('\n').forEach(function(l){var m=l.match(/^(QU|AU|Q|A)\s*:\s*(.*)$/i);if(m){cur=m[1].toLowerCase();o[cur]=m[2]}else if(cur&&l.trim())o[cur]+='\n'+l.trim()});
    if(o.q&&o.a){var x={q:o.q.trim().slice(0,200),a:o.a.trim().slice(0,1200)};if(o.qu)x.qu=o.qu.trim().slice(0,200);if(o.au)x.au=o.au.trim().slice(0,1200);out.push(x)}});
   return out.slice(0,40)}
- function faqCard(){
-  return '<div class="card"><b>Common questions (Help page)</b><div class="mute hlp">Members see these with a search box. Leave empty to show the built-in answers. Write each one like this, with an empty line between questions. Urdu lines (QU, AU) are optional.</div>'
+ function faqCard(){return ceFoldCard('faq','❓','Common questions (Help page)','Questions and answers members see with a search box. Tap Edit to change.',faqBody)}
+ function faqBody(){
+  return '<div><b>Common questions (Help page)</b><div class="mute hlp">Members see these with a search box. Leave empty to show the built-in answers. Write each one like this, with an empty line between questions. Urdu lines (QU, AU) are optional.</div>'
    +'<textarea id="s_faq" rows="10" placeholder="Q: How do I earn points?\nA: Complete tasks and send proof.\nQU: پوائنٹس کیسے کمائوں؟\nAU: ٹاسک مکمل کریں اور ثبوت بھیجیں۔">'+h(faqToText())+'</textarea><button class="ok" style="margin-top:6px" onclick="faqSave()">Save questions</button></div>'}
  window.faqSave=async function(){
   var a=textToFaq($('s_faq').value);

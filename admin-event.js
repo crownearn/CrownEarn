@@ -29,7 +29,7 @@ function loadSel(){evInit();const L=window.CE_LA_LIST||[];return `<div class="ca
 /* ===== Special days box: occasion, greeting, special missions, special lucky draw ===== */
 const spN=()=>((EVO&&EVO.logo||'').match(/logo-v(\d+)\.png/)||[])[1]||'';
 function spPick(f){evInit();evRead();evOcc(f);const p=(window.CE_EV||{})[f]||[];SPO.name=(p[0]?p[0].replace(/[!.]+$/,''):'Special')+' special draw';draw()}
-function spCard(){evInit();const occ=Object.keys(window.CE_EV||{}),k=EVA||'';const em=f=>{const i=window.ceLogoRaw?ceLogoRaw(54,f,true):'';return k?`<span class="la la-${k}">${i}</span>`:i};
+function spCard0(){evInit();const occ=Object.keys(window.CE_EV||{}),k=EVA||'';const em=f=>{const i=window.ceLogoRaw?ceLogoRaw(54,f,true):'';return k?`<span class="la la-${k}">${i}</span>`:i};
  const grid=occ.map(f=>`<button aria-label="occasion ${esc(evName(f))}" class="${EVO.logo===f?'g':'o'}" style="display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 4px;border-radius:14px;font-size:11px;line-height:1.2" onclick="spPick('${f}')"><span style="display:flex;height:58px;align-items:center;justify-content:center">${em(f)}</span><span>${EVO.logo===f?'✓ ':''}${esc(evName(f))}</span></button>`).join('');
  const sm=(CEM||[]).filter(m=>/^ev:/.test(m.icon||'')),form=(CEMF&&/^ev:/.test(CEMF.icon||''))?ceMForm():'';
  const mlist=sm.map(m=>`<div class="card" style="margin:8px 0;${m.active?'':'opacity:.6'}"><div class="row"><b>${ceIc(m.icon)} ${esc(m.title)}</b><span class="tag">${m.reward_points} pts</span></div><div class="row" style="justify-content:flex-start;gap:8px;margin-top:8px">${B('o','Edit mission','ceMEdit('+m.id+')')}${B('o',m.active?'Hide mission':'Show mission','ceMToggle('+m.id+')')}${B('no','Delete mission','ceMDel('+m.id+')')}</div></div>`).join('')||'<div class="mute">No special missions yet.</div>';
@@ -48,6 +48,16 @@ function spCard(){evInit();const occ=Object.keys(window.CE_EV||{}),k=EVA||'';con
  <div class="card"><b>4. Special lucky draw</b><div class="mute hlp">A draw with the event logo. Make entry cheap and the prize big to make the day exciting.</div>
  <label>Draw name</label><input id="sp_n" maxlength="60" value="${esc(SPO.name)}" placeholder="e.g. Eid special draw"><div class="row" style="flex-wrap:nowrap;gap:8px"><div style="flex:1"><label>Prize (points)</label><input id="sp_p" inputmode="numeric" value="${esc(SPO.prize)}"></div><div style="flex:1"><label>Entry cost (points)</label><input id="sp_c" inputmode="numeric" value="${esc(SPO.cost)}"></div></div>
  <label>Ends at (optional)</label><input id="sp_e" type="datetime-local" value="${esc(SPO.ends)}"><div style="margin-top:10px">${B('g','Create special lucky draw','spDraw()')}</div></div>`}
+
+let SPD={};
+function spTog(n){SPD[n]=!SPD[n];draw()}
+function spCard(){
+ const R=spCard0(),M=['<div class="card"><b>1. ','<div class="card" style="border:2px solid var(--gold)"><b>⚡ Quick','<div class="card"><b>2. ','<div class="card"><b>3. ','<div class="card"><b>4. '],ix=M.map(m=>R.indexOf(m));
+ if(ix.some(i=>i<0))return R;
+ const T=[['🎭','1. Choose the occasion','Ramadan, Eid, winter, new year…'],null,['💬','2. Greeting for members','Title, message, colour and turn the event on or off'],['🎯','3. Special missions','Missions with the event logo'],['🎰','4. Special lucky draw','A draw with the event logo']];
+ const seg=(a,b)=>R.slice(ix[a],a===4?R.length:ix[b]);
+ const btn=(n,i)=>`<div class="card"><div class="row" style="flex-wrap:nowrap"><div style="flex:1;min-width:0"><b>${T[i][0]} ${T[i][1]}</b><div class="mute" style="font-size:12.5px;margin-top:2px">${T[i][2]}</div></div>${B(SPD[n]?'o':'ok',SPD[n]?'Close':'Open',"spTog("+n+")")}</div></div>`;
+ return R.slice(0,ix[0])+btn(1,0)+(SPD[1]?seg(0,1):'')+seg(1,2)+btn(2,2)+(SPD[2]?seg(2,3):'')+btn(3,3)+(SPD[3]?seg(3,4):'')+btn(4,4)+(SPD[4]?seg(4,4):'')}
 function spNewM(){evRead();if(!(window.CEM)){toast('Loading missions, try again');return}const n=spN();const t=EVO.en?EVO.en.replace(/[!.]+$/,'')+' special mission':'Special mission';ceMNewForm();CEMF.title=t;CEMF.title_ur=EVO.ur?EVO.ur.replace(/[!۔.]+$/,'')+' کا خصوصی مشن':'';CEMF.icon=n?('ev:'+n):'ev:3';CEMF.reward_points=+(SPO.pts||300);CEMF.rules=[{type:'tasks',target:3}];ceMRedraw()}
 async function spDraw(){const nm=($('sp_n').value||'').trim(),p=+$('sp_p').value,c=+$('sp_c').value,e=$('sp_e').value;SPO={name:nm,prize:String(p||''),cost:String(c||''),ends:e};
  const n=spN();if(!n){toast('Choose an occasion first');return}if(nm.length<3){toast('Write the draw name');return}if(!(p>0)||!(c>=0)){toast('Enter prize and entry cost');return}

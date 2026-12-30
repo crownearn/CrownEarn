@@ -105,4 +105,6 @@
  +'.shr{margin-bottom:6px}.shc{font-size:11px;letter-spacing:.08em;font-weight:800;opacity:.6;margin:10px 2px 6px;text-transform:uppercase}.shp>.shc{display:none}'
  +'@media (max-width:340px){.shub{grid-template-columns:1fr}}';
  document.head.appendChild(css);
+ /* switching bottom tabs always starts that page fresh: hub list closed, sections folded */
+ document.addEventListener('click',function(e){try{var b=e.target.closest&&e.target.closest('#nav button');if(b){SO={};setSH('')}}catch(x){}},true);
 })();
