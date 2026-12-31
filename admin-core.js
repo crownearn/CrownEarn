@@ -9,7 +9,7 @@ function uiConfirm(title,msg,okTxt,danger){
  return new Promise(res=>{
   const id='vc'+Date.now()+Math.random().toString(36).slice(2,6);
   const wrap=document.createElement('div');wrap.id=id;
-  wrap.style.cssText='position:fixed;inset:0;z-index:99000;background:rgba(2,6,20,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px';
+  wrap.style.cssText='position:fixed;inset:0;z-index:99000;background:rgba(2,6,20,.82);display:flex;align-items:center;justify-content:center;padding:20px';
   wrap.innerHTML='<div style="width:100%;max-width:340px;background:var(--card,#0c1530);border:1px solid var(--gold,#f3c969);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 16px 46px rgba(0,0,0,.55),0 0 0 1px rgba(243,201,105,.22);animation:vcIn .18s ease-out">'
    +'<div style="width:54px;height:54px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(145deg,#ffe9ad,#f3c969);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(243,201,105,.45)">'
    +'<svg width="26" height="26" viewBox="0 0 100 100" aria-hidden="true"><path d="M14 72L8 30l24 20 18-30 18 30 24-20-6 42z" fill="#8a5a00"/><rect x="14" y="76" width="72" height="12" rx="5" fill="#8a5a00"/></svg></div>'
@@ -19,7 +19,8 @@ function uiConfirm(title,msg,okTxt,danger){
    +'<button id="'+id+'c" style="flex:1;border:1px solid var(--line,rgba(255,255,255,.16));background:transparent;color:var(--ink,#eaf0ff);border-radius:13px;padding:11px 0;font:700 14px inherit;cursor:pointer">Cancel</button>'
    +'<button id="'+id+'o" style="flex:1;border:0;border-radius:13px;padding:11px 0;font:700 14px inherit;cursor:pointer;color:'+(danger?'#fff':'#4a3200')+';background:'+(danger?'linear-gradient(135deg,#ff6b7e,#e0304a)':'linear-gradient(135deg,#ffe9ad,#f3c969)')+'">'+esc(okTxt)+'</button>'
    +'</div></div>';
-  document.body.appendChild(wrap);
+  try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}
+  document.body.appendChild(wrap);void wrap.offsetHeight;
   const done=v=>{wrap.remove();res(v)};
   wrap.onclick=e=>{if(e.target===wrap)done(false)};
   document.getElementById(id+'c').onclick=()=>done(false);

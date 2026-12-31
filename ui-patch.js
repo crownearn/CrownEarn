@@ -82,7 +82,7 @@
       var h = '<div class="ce-set">' +
         row(I.globe, '#3b82f6', '#22d3ee', u ? 'زبان' : 'Language', (window.CE_LANGNAME?CE_LANGNAME():(u ? 'اردو' : 'English')), "Lang.toggle()", "ce-lang") +
         row(I.info, '#10b981', '#34d399', u ? 'شرائط، رازداری اور رہنمائی' : 'Terms, privacy and help', u ? 'شرائط، پالیسی، استعمال کا طریقہ' : 'Terms, policy, how to use', "closeW();CE_infoHub()") +
-        row(I.bell, '#f59e0b', '#fbbf24', u ? 'فون الرٹ' : 'Phone alerts', u ? 'الرٹ آن یا بند کریں' : 'Turn alerts on or off', "closeW();window.Notify&&Notify.open()") +
+        row(I.bell, '#f59e0b', '#fbbf24', u ? 'فون الرٹ' : 'Phone alerts', u ? 'الرٹ آن یا بند کریں' : 'Turn alerts on or off', "closeW();window.ceAlertsSheet?ceAlertsSheet():(window.Notify&&Notify.open())") +
         ((window.CE && CE.bip) ? row(I.down, '#12994a', '#2fd08a', u ? 'ایپ انسٹال کریں' : 'Install app', u ? 'ہوم اسکرین پر لگائیں' : 'Add to your home screen', "closeW();CE.install()") : '') +
         row(I.lock, '#7c4dff', '#c77dff', u ? 'پاس ورڈ بدلیں' : 'Change password', '', "closeW();openChangePw()") +
         row(I.out, '#f59e0b', '#fbbf24', u ? 'ہر ڈیوائس سے لاگ آؤٹ' : 'Log out from all devices', u ? 'فون اور براؤزر سب سے' : 'Every phone and browser', "closeW();logoutAll()") +
@@ -296,8 +296,9 @@
   function addX(sh){
     if(!sh||sh.querySelector(':scope>.xcl')||sh.querySelector('button[aria-label="Close"]'))return;
     var ov=sh.closest('.ov');if(!ov)return;
+    if(sh.classList.contains('hpfull')||ov.id==='hp'||sh.querySelector(':scope>.hphd2'))return;
     var b=document.createElement('button');b.type='button';b.className='xcl';b.setAttribute('aria-label','Close');b.textContent='\u2715';
-    b.onclick=function(e){e.stopPropagation();if(ov.parentNode&&ov.parentNode.id==='sheet'&&typeof closeW==='function')closeW();else ov.click()};
+    b.onclick=function(e){e.stopPropagation();if(ov.parentNode&&ov.parentNode.id==='sheet'&&typeof closeW==='function')closeW();else if(ov.id==='hp'&&typeof closeHelp==='function')closeHelp();else if(ov.onclick||ov.getAttribute('onclick'))ov.click();else ov.remove()};
     sh.insertBefore(b,sh.firstChild);
   }
   function scan(){document.querySelectorAll('.ov>.sh').forEach(addX)}

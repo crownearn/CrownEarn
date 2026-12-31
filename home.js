@@ -21,12 +21,12 @@ function fabBadge(){const b=$('fbd');if(b){b.style.display=unread?'inline-block'
 function mountFabButton(){if(!P||$('fab'))return;document.body.insertAdjacentHTML('beforeend',`<button id="fab" aria-label="Customer service" onclick="openHelp()" style="position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom,0px));height:52px;border-radius:26px;border:0;background:linear-gradient(135deg,#ffe9ad,#f3c969);color:#4a3200;box-shadow:0 10px 26px rgba(243,201,105,.45),inset 0 1px 0 rgba(255,255,255,.5);z-index:25;display:flex;align-items:center;gap:7px;padding:0 14px 0 10px;font-weight:800;font-size:11px;line-height:1.15"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4a3200" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L4 20l1-4.2A8.5 8.5 0 1 1 21 11.5Z"/><circle cx="9" cy="11.5" r="1" fill="#4a3200" stroke="none"/><circle cx="13" cy="11.5" r="1" fill="#4a3200" stroke="none"/><circle cx="17" cy="11.5" r="1" fill="#4a3200" stroke="none"/></svg><span style="text-align:left">Customer<br>Service</span><i class="bdg" id="fbd" style="position:absolute;top:-4px;right:-4px;display:none"></i><i class="dot-live" aria-hidden="true" style="border-color:#ffe9ad"></i></button>`);fabBadge();setTimeout(function(){try{guideGet()}catch(e){}},200)}
 function openHelpChat(){if($('hp')||!window.Chat)return;const d=document.createElement('div');d.id='hp';d.className='ov';d.style.zIndex=40;
  const cu=(window.CE&&CE.ui)||{};let av=AGENT(40);
- try{if(cu.sa&&typeof sb!=='undefined'){const pu=sb.storage.from('logos').getPublicUrl(cu.sa).data.publicUrl;if(/^https:\/\//.test(pu))av='<img src="'+esc(pu)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">'}}catch(e){}
+ try{if(cu.sa&&typeof sb!=='undefined'){const pu=sb.storage.from('logos').getPublicUrl(cu.sa).data.publicUrl;if(/^https:\/\//.test(pu))av='<img src="'+esc(pu)+'" alt="" decoding="async" width="42" height="42" style="width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0;transition:opacity .25s" onload="this.style.opacity=1" onerror="this.remove()">'}}catch(e){}
  const nm=(cu.sn&&String(cu.sn).trim())||L('Customer Service','کسٹمر سروس');
  d.innerHTML=`<div class="sh hpfull"><div class="hphd2"><button class="hpb" onclick="closeHelp()" aria-label="Back">←</button><span class="av">${av}<i></i></span><div class="hpt"><b>${esc(nm)}</b><small>${L('We reply during support hours','ہم سپورٹ کے اوقات میں جواب دیتے ہیں')}</small></div><button class="hpb" onclick="window.CE_contactHub&&CE_contactHub()" aria-label="About and contact" style="margin-inline-start:auto">ⓘ</button></div><div id="chat"></div></div>`;
- document.body.appendChild(d);Chat.open($('chat'),U.id,'user',helpRef);fetchHours()}
+ document.body.appendChild(d);document.documentElement.classList.add('hpo');Chat.open($('chat'),U.id,'user',helpRef);fetchHours()}
 function _openHelpChat(){return openHelpChat.apply(this,arguments)}
-function closeHelp(){if(window.Chat)Chat.close();const d=$('hp');if(d)d.remove()}
+function closeHelp(){const d=$('hp');if(d)d.remove();document.documentElement.classList.remove('hpo');try{if(window.Chat)Chat.close()}catch(e){}}
 function patch2(){if(tab==='wallet'){const bd=[...document.querySelectorAll('#app .sec')].find(e=>e.textContent==='My badges');if(bd){const c=bd.nextElementSibling;if(c)c.remove();bd.remove()}}}
 
 /* ===== extras ===== */
@@ -51,10 +51,10 @@ function ceBlockPage(){try{
  if(!P||!P.is_blocked){if(old)old.remove();document.body.classList.remove('blkon');return}
  if(window.__blkHide){if(old)old.remove();document.body.classList.remove('blkon');return}
  const why=(P.block_reason||'').trim(),h=`<div class="blk-card"><div class="blk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 8.1-7.5 9.5-4.4-1.4-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M9 9l6 6M15 9l-6 6"/></svg></div>
-<h1 class="blk-t">${L('Your account is blocked','آپ کا اکاؤنٹ بلاک کر دیا گیا ہے')}</h1>
-<div class="blk-l">${L('Reason','بلاک ہونے کی وجہ')}</div>
+<h1 class="blk-t">${P.is_deleted?L('Your account has been deleted','آپ کا اکاؤنٹ ڈیلیٹ کر دیا گیا ہے'):L('Your account is blocked','آپ کا اکاؤنٹ بلاک کر دیا گیا ہے')}</h1>
+<div class="blk-l">${P.is_deleted?L('Reason for deletion','ڈیلیٹ ہونے کی وجہ'):L('Reason','بلاک ہونے کی وجہ')}</div>
 <div class="blk-r">${why?esc(why):L('Please contact support to learn the reason.','وجہ جاننے کے لیے سپورٹ سے رابطہ کریں۔')}</div>
-<div class="blk-n">${L('While blocked you cannot submit tasks, deposit or withdraw.','بلاک کے دوران آپ ٹاسک جمع نہیں کر سکتے، ڈپازٹ یا ودڈرا نہیں کر سکتے۔')}</div>
+<div class="blk-n">${P.is_deleted?L('You can no longer use CrownEarn, and you cannot create a new account with this email.','اب آپ کراؤن ارن استعمال نہیں کر سکتے، اور اس ای میل سے دوبارہ نیا اکاؤنٹ بھی نہیں بنا سکتے۔'):L('While blocked you cannot submit tasks, deposit or withdraw.','بلاک کے دوران آپ ٹاسک جمع نہیں کر سکتے، ڈپازٹ یا ودڈرا نہیں کر سکتے۔')}</div>
 <button class="blk-b" onclick="ceBlockHelp()">${L('Contact support','سپورٹ سے رابطہ کریں')}</button>
 <button class="blk-b o" onclick="logout()">${L('Log out','لاگ آؤٹ')}</button></div>`;
  let d=old;if(!d){d=document.createElement('div');d.id='blkpg';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');document.body.appendChild(d)}

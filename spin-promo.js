@@ -1,7 +1,7 @@
 /* ===== spin-promo.js (member): Lucky spin (every spin costs points set by the owner) and Promo codes ===== */
 (function(){
  var SP={on:false,boxes:[],price:0,used:0,max:0,claimed:false,t:0,busy:false,spinning:false};
- var COL=['#f5b301','#2563eb','#10b981','#e11d48','#8b5cf6','#f97316','#0ea5e9','#84cc16'];
+ var COL=['#1d4ed8','#0f766e','#b45309','#7e22ce','#be123c','#15803d','#0369a1','#a16207'];
  function fetchSpin(){
   if(typeof sb==='undefined'||typeof P==='undefined'||!P||SP.busy||Date.now()-SP.t<30000)return;
   SP.busy=true;SP.t=Date.now();
@@ -24,19 +24,20 @@
   for(var i=0;i<n;i++){
    var a0=(i*seg-90)*Math.PI/180,a1=((i+1)*seg-90)*Math.PI/180,x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
    var am=((i+.5)*seg-90)*Math.PI/180,tx=cx+r*.68*Math.cos(am),ty=cy+r*.68*Math.sin(am),rot=(i+.5)*seg,c=COL[i%COL.length];if(rot>90&&rot<270)rot+=180;
-   s+='<path d="M'+cx+' '+cy+' L'+x0.toFixed(1)+' '+y0.toFixed(1)+' A'+r+' '+r+' 0 0 1 '+x1.toFixed(1)+' '+y1.toFixed(1)+' Z" fill="url(#sg'+(i%COL.length)+')" stroke="rgba(255,255,255,.85)" stroke-width="1.6"/>'
-    +'<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" transform="rotate('+rot+' '+tx.toFixed(1)+' '+ty.toFixed(1)+')" text-anchor="middle" dominant-baseline="middle" fill="#fff" stroke="rgba(0,0,0,.28)" stroke-width=".6" paint-order="stroke" font-weight="800" font-size="'+(n>6?17:21)+'">'+esc(String(SP.boxes[i]))+'</text>'}
+   s+='<path d="M'+cx+' '+cy+' L'+x0.toFixed(1)+' '+y0.toFixed(1)+' A'+r+' '+r+' 0 0 1 '+x1.toFixed(1)+' '+y1.toFixed(1)+' Z" fill="url(#sg'+(i%COL.length)+')" stroke="rgba(255,226,140,.9)" stroke-width="1.4"/>'
+    +'<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" transform="rotate('+rot+' '+tx.toFixed(1)+' '+ty.toFixed(1)+')" text-anchor="middle" dominant-baseline="middle" fill="#ffe9a3" stroke="rgba(20,10,0,.55)" stroke-width=".8" paint-order="stroke" font-weight="800" font-size="'+(n>6?17:21)+'">'+esc(String(SP.boxes[i]))+'</text>'}
   var defs='<defs>'+COL.map(function(c,k){return '<radialGradient id="sg'+k+'" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="'+c+'" stop-opacity=".78"/><stop offset=".55" stop-color="'+c+'"/><stop offset="1" stop-color="'+c+'"/></radialGradient>'}).join('')
    +'<radialGradient id="sring" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f3c969"/><stop offset="1" stop-color="#b8860b"/></radialGradient><radialGradient id="shub" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e5e7eb"/></radialGradient></defs>';
   for(var k=0;k<n*2;k++){var a=(k*(360/(n*2))-90)*Math.PI/180;bulbs+='<circle class="spb2 b'+(k%2)+'" cx="'+(cx+(r+11)*Math.cos(a)).toFixed(1)+'" cy="'+(cy+(r+11)*Math.sin(a)).toFixed(1)+'" r="3.2" fill="#fffbe0"/>'}
-  return '<div class="spw"><svg class="spt" viewBox="0 0 280 300" aria-hidden="true"><path d="M126 6h28l-14 26z" fill="url(#sring)" stroke="#8a5a00" stroke-width="1.5"/></svg><svg id="spsvg" viewBox="0 0 280 280" role="img" aria-label="Lucky spin wheel">'+defs
+  var top=0;SP.boxes.forEach(function(b){if(Number(b)>top)top=Number(b)});
+  return '<div class="spstage"><div class="spvip"><b>👑 '+L('VIP LUCKY SPIN','وی آئی پی لکی اسپن')+'</b><div class="spch"><span>🎟 '+L('Cost','قیمت')+' <b>'+SP.price+'</b> '+L('pts','پوائنٹ')+'</span><span>🏆 '+L('Top prize','سب سے بڑا انعام')+' <b>'+top+'</b></span></div></div><div class="spw"><svg class="spt" viewBox="0 0 280 300" aria-hidden="true"><path d="M126 6h28l-14 26z" fill="url(#sring)" stroke="#8a5a00" stroke-width="1.5"/></svg><svg id="spsvg" viewBox="0 0 280 280" role="img" aria-label="Lucky spin wheel">'+defs
    +'<circle cx="140" cy="140" r="136" fill="url(#sring)"/><circle cx="140" cy="140" r="124" fill="#7a4e00" opacity=".35"/>'+bulbs+'<g id="spg" style="transform-origin:140px 140px">'+s+'</g>'
-   +'<circle cx="140" cy="140" r="22" fill="url(#sring)" stroke="#8a5a00" stroke-width="2"/><circle cx="140" cy="140" r="14" fill="url(#shub)"/><text x="140" y="141" text-anchor="middle" dominant-baseline="middle" font-size="14">👑</text></svg></div>'}
+   +'<circle cx="140" cy="140" r="36" fill="url(#sring)" stroke="#6b4300" stroke-width="2"/><circle cx="140" cy="140" r="30" fill="#0b1b3d" stroke="#ffe08a" stroke-width="1.2"/><text x="140" y="128" text-anchor="middle" dominant-baseline="middle" font-size="16">👑</text><text x="140" y="146" text-anchor="middle" dominant-baseline="middle" fill="#ffe08a" font-weight="900" font-size="'+(String(SP.price).length>3?10:12)+'">'+esc(String(SP.price))+'</text><text x="140" y="158" text-anchor="middle" dominant-baseline="middle" fill="#ffe08a" opacity=".85" font-weight="700" font-size="7.5" letter-spacing=".5">'+L('PTS','پوائنٹ')+'</text></svg></div></div>'}
  window.spinOpen=function(){
   if(!SP.on||SP.boxes.length<2){toast(L('The lucky spin is not available right now','لکی اسپن ابھی دستیاب نہیں'));return}
   if(SP.claimed){toast(L('You reached the spin limit for today. Come back tomorrow.','آج کی اسپن حد پوری ہو گئی۔ کل پھر آئیں۔'));return}
   if(P&&Number(P.points||0)<SP.price){toast(L('Not enough points for a spin','اسپن کے لیے پوائنٹس کم ہیں'));return}
-  sheet('🎰 '+L('Lucky spin','لکی اسپن'),L('Each spin costs','ہر اسپن کی قیمت')+' '+SP.price+' '+L('points. The prize is added to your points.','پوائنٹس ہے۔ انعام آپ کے پوائنٹس میں شامل ہوگا۔'),wheel()+'<div class="mute" style="text-align:center;margin-top:6px">'+L('Your points','آپ کے پوائنٹس')+': <b>'+Number((P&&P.points)||0)+'</b>'+(SP.max>0?' · '+L('Spins today','آج کے اسپن')+': '+SP.used+'/'+SP.max:'')+'</div>',L('Spin for','گھمائیں')+' '+SP.price+' '+L('pts','پوائنٹ'),'spinGo()')};
+  sheet('🎰 '+L('Lucky spin','لکی اسپن'),L('Each spin costs','ہر اسپن کی قیمت')+' '+SP.price+' '+L('points. The prize is added to your points.','پوائنٹس ہے۔ انعام آپ کے پوائنٹس میں شامل ہوگا۔'),wheel()+'<div id="spres"></div><div class="mute" style="text-align:center;margin-top:6px">'+L('Your points','آپ کے پوائنٹس')+': <b id="spp">'+Number((P&&P.points)||0)+'</b>'+(SP.max>0?' · '+L('Spins today','آج کے اسپن')+': '+SP.used+'/'+SP.max:'')+'</div>',L('Spin for','گھمائیں')+' '+SP.price+' '+L('pts','پوائنٹ'),'spinGo()')};
  window.spinGo=async function(){
   if(SP.spinning)return;SP.spinning=true;
   var btn=document.querySelector('.sh .g');if(btn){btn.disabled=true;btn.textContent='…'}
@@ -50,8 +51,16 @@
   setTimeout(async function(){
    SP.spinning=false;SP.t=0;
    try{await load()}catch(e){}
-   win('🎰 '+(Number(d.points)>0?L('You won!','مبارک ہو!'):L('Better luck next time','اگلی بار قسمت آزمائیں')),(Number(d.points)>0?'+'+d.points+' '+L('points','پوائنٹس'):L('This time it was 0 points.','اس بار 0 پوائنٹس نکلے۔')))},reduce?200:4700)};
+   var won=Number(d.points)>0,res=document.getElementById('spres'),pp=document.getElementById('spp');
+   if(pp)pp.textContent=Number((P&&P.points)||0);
+   if(res)res.innerHTML='<div class="spwin'+(won?' w':'')+'"><b>'+(won?'🎉 '+L('You won!','مبارک ہو!')+' +'+d.points+' '+L('points','پوائنٹس'):'🍀 '+L('Better luck next time','اگلی بار قسمت آزمائیں'))+'</b><small>'+(won?L('Added to your points.','آپ کے پوائنٹس میں شامل ہو گئے۔'):L('This time it was 0 points.','اس بار 0 پوائنٹس نکلے۔'))+'</small></div>';
+   var bt=document.querySelector('.sh .g');
+   if(bt){var out=SP.claimed||Number((P&&P.points)||0)<SP.price;bt.disabled=out;bt.textContent=SP.claimed?L('Daily limit reached','آج کی حد پوری'):(Number((P&&P.points)||0)<SP.price?L('Not enough points','پوائنٹس کم ہیں'):L('Spin again for','دوبارہ گھمائیں')+' '+SP.price+' '+L('pts','پوائنٹ'))}
+   try{var gw=document.getElementById('spg');if(gw){gw.style.transition='none';gw.style.transform='rotate('+(((deg%360)+360)%360)+'deg)'}}catch(e){}
+  },reduce?200:4700)};
 
+ window.promoBox=function(){
+  return '<div class="wbx wb2"><span class="wbi">🎟</span><b class="wbt">'+L('Promo code','پرومو کوڈ')+'</b><input id="pcw" maxlength="24" autocapitalize="characters" autocomplete="off" aria-label="'+L('Promo code','پرومو کوڈ')+'" placeholder="CE-XXXXXX"><div class="wbb"><button class="g" onclick="promoGo(\'pcw\')">'+L('Redeem','لگائیں')+'</button></div></div>'};
  window.promoCard=function(){
   return '<div class="pcard"><div class="pcl"><span class="pci">🎟</span><div><b>'+L('Promo code','پرومو کوڈ')+'</b><small>'+L('Got a code from CrownEarn? Paste it to get points.','کراؤن ارن سے کوڈ ملا ہے؟ یہاں لکھیں اور پوائنٹس پائیں۔')+'</small></div></div>'
    +'<div class="pcr"><input id="pcw" maxlength="24" autocapitalize="characters" autocomplete="off" aria-label="'+L('Promo code','پرومو کوڈ')+'" placeholder="CE-XXXXXX"><button class="g" onclick="promoGo(\'pcw\')">'+L('Redeem','لگائیں')+'</button></div></div>'};
@@ -113,6 +122,8 @@
 
  var st=document.createElement('style');
  st.textContent='.spor{text-align:center;color:var(--mute);font-size:12px;margin:8px 0 6px}.spn{font-size:12px;text-align:center;margin-top:6px}'
+  +'.spstage{margin:8px 0 4px;padding:14px 10px 18px;border-radius:26px;background:radial-gradient(circle at 50% 30%,#1c3a7a,#0b1b3d 70%);border:1px solid rgba(255,224,138,.5);box-shadow:0 18px 40px -18px rgba(11,27,61,.8),inset 0 1px 0 rgba(255,255,255,.12)}.spvip{text-align:center;color:#ffe08a}.spvip>b{font-size:15px;letter-spacing:1.4px;font-weight:900}.spch{display:flex;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap}.spch span{background:rgba(255,224,138,.12);border:1px solid rgba(255,224,138,.4);color:#fff;border-radius:999px;padding:4px 11px;font-size:12px}.spch b{color:#ffe08a}'
+  +'.spwin{margin:10px 0 2px;padding:12px;border-radius:18px;text-align:center;background:#f3f6fe;border:1px solid rgba(120,135,180,.3);animation:spwp .45s ease}.spwin.w{background:linear-gradient(135deg,#fff8dd,#ffecb0);border-color:#e3b84d}.spwin b{display:block;font-size:17px}.spwin small{opacity:.75}@keyframes spwp{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}'
   +'.spw{position:relative;width:min(300px,84vw);margin:18px auto 6px}.spw svg#spsvg{width:100%;height:auto;display:block;filter:drop-shadow(0 12px 20px rgba(0,0,0,.28))}'
   +'.spt{position:absolute;left:50%;top:-12px;width:30%;transform:translateX(-50%);z-index:3;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}'
   +'.spb2{animation:spbl 1.2s infinite}.spb2.b1{animation-delay:.6s}@keyframes spbl{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.spb2{animation:none}}'

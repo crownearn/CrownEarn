@@ -11,3 +11,23 @@ h2:before{content:"";position:absolute;inset-inline-start:0;top:.25em;bottom:.25
 .ucd{border-inline-start:4px solid var(--gold)}
 button:active{transform:translateY(1px)}
 table{border-collapse:separate;border-spacing:0;width:100%}th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.5px}th,td{padding:8px 10px;border-bottom:1px solid var(--line)}
+/* nested fold cards inside a group: flat, tidy, no double header */
+.grp .grp{margin:10px 0 0;border-radius:16px!important;box-shadow:none!important;border:1px solid rgba(120,135,180,.22)!important;background:rgba(120,135,180,.06)!important}
+.grp .grp summary{padding:10px 12px}
+.grp .grp summary .ic{width:34px;height:34px;font-size:17px;border-radius:11px}
+.grp .grp summary .sec{font-size:15px}
+.grp .grp .gb{padding:4px 10px 12px}
+.grp .grp .card.ann{border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important}
+.grp .grp .ann-h{display:none!important}
+.grp .grp .card{border:0;box-shadow:none;background:transparent;padding-left:0;padding-right:0}
+
+/* full user details panel */
+.fdw{display:grid;gap:10px}
+.fds{border:1px solid rgba(120,135,180,.28);border-radius:18px;background:var(--card,#fff);overflow:hidden;box-shadow:0 8px 20px -16px rgba(11,27,61,.5)}
+.fdt{display:flex;align-items:center;gap:8px;padding:9px 12px;font-weight:800;font-size:14px;background:linear-gradient(90deg,rgba(212,165,40,.18),rgba(212,165,40,.04));border-bottom:1px solid rgba(212,165,40,.35)}
+.fdt span{width:26px;height:26px;display:grid;place-items:center;border-radius:9px;background:#fff;box-shadow:0 2px 6px -2px rgba(0,0,0,.25)}
+.fdr{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-bottom:1px solid rgba(120,135,180,.14);font-size:13.5px}
+.fdr:last-child{border-bottom:0}.fdr span{color:var(--mute,#6b7691);flex:none}.fdr b{text-align:right;word-break:break-word;min-width:0}
+
+.ah img{width:54px;height:54px}
+.ah img[src*="logo-t"]{background:transparent!important;box-shadow:none!important;border-radius:0!important;object-fit:contain}

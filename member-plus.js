@@ -5,10 +5,11 @@
  document.head.appendChild(st);
  /* withdrawal progress: Requested > Reviewed > Paid (or Rejected) */
  window.ceWdTl=function(status){
-  const u=typeof ceUr==='function'&&ceUr(),T=u?['درخواست','جائزہ','ادا']:['Requested','Reviewed','Paid'];
-  if(status==='rejected')return '<div class="wtl"><i class="on">'+T[0]+'</i><s>›</s><i class="no">'+(u?'مسترد، رقم واپس':'Rejected, points returned')+'</i></div>';
-  const n=status==='paid'?3:status==='approved'?2:1;
-  return '<div class="wtl">'+T.map((t,i)=>'<i class="'+(i<n?'on':'')+'">'+(i<n?'✓ ':'')+t+'</i>').join('<s>›</s>')+'</div>';};
+  const u=typeof ceUr==='function'&&ceUr();
+  if(status==='paid')return '';
+  if(status==='rejected')return '<div class="wtl"><i class="no">'+(u?'مسترد، پوائنٹس واپس':'Rejected, points returned')+'</i></div>';
+  const t=status==='approved'?(u?'منظور، ادائیگی ہو رہی ہے':'Approved, being paid'):(u?'جائزہ جاری ہے':'Waiting for review');
+  return '<div class="wtl"><i>'+t+'</i></div>';};
  /* weekly top inviters */
  window.RB=null;
  window.ceRefBoard=function(){

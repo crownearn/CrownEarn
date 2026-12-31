@@ -72,7 +72,7 @@ html .chq button{font-weight:600;border-radius:99px;box-shadow:0 2px 6px -4px rg
 /* ===== Customer Service chat: full page, WhatsApp style ===== */
 html #hp{align-items:stretch;padding:0}
 html #hp .sh.hpfull{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border-radius:0;display:flex;flex-direction:column;background:#efeae2;overflow:hidden}
-html #hp .hphd2{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px 6px;background:linear-gradient(135deg,#0f3d3a,#0b5d56);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);flex:none}
+html #hp .hphd2{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px 10px;background:linear-gradient(135deg,#0f3d3a,#0b5d56);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);flex:none}
 html #hp .hpb,html #hp .hpb:active{background:transparent!important;border:0!important;color:#fff!important;font-size:26px;line-height:1;padding:4px 10px!important;box-shadow:none!important;width:auto!important;height:auto!important;min-width:0}
 html #hp .hphd2 .av{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;position:relative;flex:none;overflow:visible}
 html #hp .hphd2 .av svg{width:30px;height:30px}
@@ -121,7 +121,39 @@ button,.ce-row{position:relative;overflow:hidden}
 
 /* loading screen: the logo with one line moving under it (no spinning rings) */
 .ld0r{width:104px!important;height:104px!important;margin-bottom:6px}
-.ld0r img{display:block;width:104px;height:104px;border-radius:24px;object-fit:cover;box-shadow:0 14px 34px -10px rgba(17,32,70,.55);animation:ld0g 2.4s ease-in-out infinite}
+.ld0r img{display:block;width:120px;height:120px;border-radius:24px;object-fit:cover;box-shadow:0 14px 34px -10px rgba(17,32,70,.55);animation:ld0g 2.4s ease-in-out infinite}
 @keyframes ld0g{50%{transform:scale(1.04);box-shadow:0 18px 40px -10px rgba(212,175,55,.55)}}
 .ld0b{width:150px!important;height:5px!important}
 @media(prefers-reduced-motion:reduce){.ld0r img{animation:none}}
+/* chat page: no background scroll, clear press feedback */
+html.hpo,html.hpo body{overflow:hidden!important;overscroll-behavior:none}
+html #hp,html #hp #chl,html #hp #chat{overscroll-behavior:contain}
+html #hp .hpb{display:inline-flex;align-items:center;justify-content:center;width:42px!important;height:42px!important;border-radius:50%!important;font-size:24px;line-height:1;padding:0!important;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .12s}
+html #hp .hpb:active{background:rgba(255,255,255,.28)!important;transform:scale(.86)}
+
+/* wallet: two equal boxes (task credit | promo code), same look as the other site cards */
+.wpr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.wbx{display:flex;flex-direction:column;gap:6px;min-width:0;padding:14px 12px 12px;border-radius:22px;background:var(--card,#fff);border:1px solid var(--line,rgba(120,135,180,.25));box-shadow:0 10px 24px -18px rgba(11,27,61,.35)}
+.wbi{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:color-mix(in srgb,var(--pri,#2563eb) 12%,transparent)}
+.wbt{font-size:14px}
+.wbv{font-size:26px;font-weight:900;line-height:1.1;letter-spacing:-.5px}.wbv small{font-size:12px;font-weight:700;opacity:.6}
+.wbb{margin-top:auto;display:flex;flex-direction:column;gap:7px;padding-top:6px}
+.wbb button{width:100%;padding:9px 6px;font-size:13.5px}
+.wb2 input{width:100%;box-sizing:border-box;margin:0;padding:10px;font-size:14px;text-align:center;letter-spacing:1px;text-transform:uppercase;border-radius:12px}
+/* customer-service chat: WhatsApp-style, tidier */
+html #hp #chl{background:#efeae2 radial-gradient(rgba(11,93,86,.07) 1.2px,transparent 1.4px) 0 0/22px 22px}
+html #hp .chq{background:#efeae2;padding:8px 10px 4px;gap:8px}
+html #hp .chq button{box-shadow:0 1px 2px rgba(0,0,0,.12);padding:7px 14px}
+html #hp .chhint{background:#efeae2;padding:2px 14px 6px!important;font-size:12px}
+html #hp .chbar{background:#efeae2;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px)) 8px;gap:8px;align-items:flex-end}
+html #hp .chbar input{height:48px;font-size:16px;padding:0 18px!important;box-shadow:0 1px 2px rgba(0,0,0,.14)}
+html #hp .chbar button{width:48px;height:48px;transition:transform .12s}
+html #hp .chbar button:active{transform:scale(.88)}
+html #hp .chbar button.gh{background:#fff;color:#54656f;box-shadow:0 1px 2px rgba(0,0,0,.14)}
+html #hp .chbar button:not(.gh){background:linear-gradient(145deg,#12a392,#0b6b61);box-shadow:0 3px 8px -2px rgba(11,107,97,.6)}
+html #hp .chb.me{background:#d9fdd3;color:#111;border-radius:14px 14px 4px 14px;box-shadow:0 1px 1px rgba(0,0,0,.15)}
+html #hp .chb.th{background:#fff;color:#111;border-radius:14px 14px 14px 4px;box-shadow:0 1px 1px rgba(0,0,0,.15)}
+
+/* transparent logo: no box, no shadow, no white tile - everywhere */
+.ld0r img[src*="logo-t"]{box-shadow:none;border-radius:0;object-fit:contain;background:transparent}
+.cel img[src*="logo-t"]{background:transparent!important;box-shadow:none!important;border-radius:0!important}

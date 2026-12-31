@@ -145,11 +145,11 @@ var known=!!c.css;if(known)put(c.css,c.tc);else{apply('pearl')}
 if(!c.l){try{fetch(U+'/rest/v1/settings?select=key,text_value&key=in.(logo_loading,brand_anim)',{headers:{apikey:K}}).then(function(r){return r.json()}).then(function(j){var g={};(j||[]).forEach(function(x){g[x.key]=x.text_value||''});var v=String(g.logo_loading||'').trim(),u='';if(/^https:\/\//.test(v))u=v;else if(v.indexOf('/')>-1)u=U+'/storage/v1/object/public/logos/'+v;else if(/^[\w.-]+\.(png|jpe?g|webp|svg)$/i.test(v))u=v;window.__ceLoadPre={u:u,done:1};try{window.ceSplashLogo&&ceSplashLogo()}catch(e){}}).catch(function(){window.__ceLoadPre={u:'',done:1}})}catch(e){}}
 var fin=function(){d.classList.remove('ce-wait')};
 try{fetch(U+'/rest/v1/settings?select=text_value&key=eq.ui_config',{headers:{apikey:K}}).then(function(r){return r.json()}).then(function(j){var u={};try{u=JSON.parse((j[0]||{}).text_value||'{}')||{}}catch(e){}var th=u.th||'pearl';if(!known||th!==((c.u||{}).th||'pearl'))apply(th)}).catch(function(){}).then(fin)}catch(e){fin()}})();</script>
-<link rel="stylesheet" href="theme.css?v=61">
-<link rel="stylesheet" href="ui-vip.css?v=9">
+<link rel="stylesheet" href="theme.css?v=62">
+<link rel="stylesheet" href="ui-vip.css?v=14">
 </head>
 <body>
-<script src="logofx.js?v=11"></script>
+<script src="logofx.js?v=12"></script>
 <div id="ce-splash" role="status" aria-live="polite" aria-label="Loading CrownEarn"><span id="ce-sl"></span><div class="t">CrownEarn</div><div class="tg">Preparing your rewards…</div><div class="b"><i></i></div><div class="ft">Tasks · Rewards · Withdraw</div></div>
 <script>(function(){function put(){var e=document.getElementById('ce-sl');if(e&&window.ceSplashHtml)e.innerHTML=ceSplashHtml()}put();window.ceSplashLogo=function(){try{put()}catch(x){}}})();setTimeout(function(){var s=document.getElementById("ce-splash");if(s)s.classList.add("out")},7000)</script>
 <script>
@@ -162,7 +162,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;try{if(local
 addEventListener('appinstalled',()=>{const b=document.getElementById('ib');if(b)b.remove()});
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
 </script>
-<main id="app"><div class="ld0" role="status" aria-live="polite"><div class="ld0r"><img src="logo-c2.png?v=4" width="104" height="104" alt=""></div><div class="ld0t">CrownEarn</div><div class="ld0b"><i></i></div><div class="ld0s">Loading…</div></div></main>
+<main id="app"><div class="ld0" role="status" aria-live="polite"><div class="ld0r"><img src="logo-c2.png?v=4" width="120" height="120" alt=""></div><div class="ld0t">CrownEarn</div><div class="ld0b"><i></i></div><div class="ld0s">Loading…</div></div></main><script>(function(){try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}')||{},l=(c.l&&c.l.loading)||'',e=document.querySelector('.ld0r img');if(e&&/^[\w.\/-]+\.(png|jpg|jpeg|svg|webp)$/i.test(l))e.src=l}catch(x){}})()</script>
 <noscript><div class="card"><h1>CrownEarn</h1><p>CrownEarn is a task-based rewards platform. Complete tasks, earn points and withdraw to JazzCash or Easypaisa in PKR. Please turn on JavaScript to use the app.</p></div></noscript>
 <script>try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}');var m=document.querySelector('.ld0');if(m){if(c.l&&c.l.loading&&window.ceLogoFx&&/^logo-[vx]\d+\.png$/.test(c.l.loading)){var r0=m.querySelector('.ld0r');if(r0)r0.outerHTML=ceLogoFx(120,c.l.loading)}else if(c.l&&c.l.loading){var im=new Image();im.src=c.l.loading;im.width=im.height=96;im.alt='';im.style.cssText='object-fit:contain;border-radius:22%';m.insertBefore(im,m.firstChild)}else if(c.l&&window.ceLogoFx){var r=m.querySelector('.ld0r');if(r){r.outerHTML=ceLogoFx(120)}}}}catch(e){}</script>
 <div id="sheet"></div>
@@ -172,24 +172,25 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script src="chat.js?v=95"></script>
 <script src="sfx.js?v=95"></script>
-<script src="core.js?v=121"></script>
+<script src="build-id.js?v=1"></script>
+<script src="core.js?v=124"></script>
 <script src="lucky.js?v=101"></script>
-<script src="spin-promo.js?v=5"></script>
+<script src="spin-promo.js?v=8"></script>
 <script src="help-hub.js?v=1"></script>
-<script src="home.js?v=104"></script>
+<script src="home.js?v=106"></script>
 <script src="lang.js?v=96"></script>
 <script src="notify.js?v=96"></script>
-<script src="branding.js?v=113"></script>
+<script src="branding.js?v=116"></script>
 <script src="payacc.js?v=4"></script>
-<script src="member-plus.js?v=2"></script>
+<script src="member-plus.js?v=3"></script>
 <script src="events.js?v=3"></script>
-<script src="alerts-ui.js?v=95"></script>
+<script src="alerts-ui.js?v=97"></script>
 <script src="terms-default.js?v=95"></script>
-<script src="ui-patch.js?v=106"></script>
+<script src="ui-patch.js?v=108"></script>
 <script src="features.js?v=104"></script>
 <script src="boot.js?v=95"></script>
 <script src="offers.js?v=4"></script>
-<script src="videos.js?v=4"></script>
-<script src="features2.js?v=9"></script>
+<script src="videos.js?v=5"></script>
+<script src="features2.js?v=10"></script>
 </body>
 </html>

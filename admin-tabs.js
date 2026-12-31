@@ -117,7 +117,7 @@ function annUi(){
 function annPick(k,m){ANN.mode=k;ANN.mins=m;if(k==='custom'){const d=new Date(Date.now()+10*60000);d.setSeconds(0,0);const dt=$('ann_dt');if(dt&&!dt.value){const z=n=>String(n).padStart(2,'0');dt.value=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())}}annUi()}
 function announceForm(){
  const chips=ANN_PRE.map(([k,t,m])=>`<button type="button" data-k="${k}" class="${k===ANN.mode?'on':''}" onclick="annPick('${k}',${m})">${t}</button>`).join('');
- return `<div class="card ann"><div class="ann-h"><div class="ann-ic">📢</div><div><b>Announcement <span style="font-size:11px;font-weight:600;opacity:.6">· schedule build 75</span></b><small>Shown on every user's Home and sent as a phone alert</small></div></div>
+ return `<div class="card ann"><div class="ann-h"><div class="ann-ic">📢</div><div><b>Announcement</b><small>Shown on every user's Home and sent as a phone alert</small></div></div>
 <textarea id="s_an" maxlength="1000" rows="3" placeholder="e.g. New tasks added today!" oninput="annUi()">${esc(sv('announcement').text_value||'')}</textarea>
 <div class="ann-cnt" id="ann_cnt"></div>
 <div class="ann-pv"><span>Preview</span><div id="ann_pv"></div></div>
@@ -128,7 +128,7 @@ function announceForm(){
 <div class="ann-btns"><button class="ok" id="ann_go" onclick="annGo()">📢 Send now</button><button class="o" onclick="annClear()">Hide announcement</button></div>
 <div style="margin-top:10px"><button class="o w" onclick="ceNotice('', document.getElementById('s_an').value)">👤 Send this to ONE member only</button><div class="mute hlp" style="margin-top:4px">Only the member you pick gets it, in notifications and as a phone alert. Nobody else sees it.</div></div>
 <div class="ann-list" id="ann_list"></div></div>`}
-function announceCard(){return ceFoldCard('ann','📢','Announcement','Shown on every user\'s Home and sent as a phone alert. Tap Edit to write, schedule or send to one member.',announceForm)}
+function announceCard(){return ceFoldCard('ann','📢','Announcement','Shown on every user\'s Home and sent as a phone alert. Open it to write, schedule or send to one member.',announceForm)}
 function annDenied(){if(window.ROLE==='viewer'){toast('View only: this role cannot change anything');return true}if(window.ROLE==='manager'){toast('Only the owner can do this');return true}return false}
 async function annGo(){
  if(annDenied())return;
@@ -181,22 +181,33 @@ async function clearChat(u){if(!await uiConfirm(u?'Delete this chat?':'Delete AL
 /* ===== admin3 ===== */
 /* Admin v3: Lucky Draw tab, user search + add/remove points, safer data loading. Load after admin2.js in admin.html */
 let DR=[],DC={},EN={},OPEN=null,UR=[],UQ='',UO=null,UD={},NM={};
-const UCOLS='id,name,email,points,credit_pkr,is_admin,is_blocked,block_reason,device_id,created_at,streak';
+const UCOLS='id,name,email,points,credit_pkr,is_admin,is_blocked,is_deleted,block_reason,device_id,created_at,streak';
 var SIB={};
 function ceAgo(t){const s=Math.max(0,(Date.now()-new Date(t).getTime())/1000);if(s<60)return'just now';const m=Math.floor(s/60);if(m<60)return m+' min ago';const h=Math.floor(m/60);if(h<24)return h+(h>1?' hours':' hour')+' ago';const d=Math.floor(h/24);if(d<30)return d+(d>1?' days':' day')+' ago';const mo=Math.floor(d/30);return mo<12?mo+(mo>1?' months':' month')+' ago':Math.floor(mo/12)+' yr ago'}
 async function ceSiblings(){try{const ids=[...new Set(UR.map(u=>u.device_id).filter(Boolean))];SIB={};if(!ids.length)return;const{data}=await sb.from('profiles').select('id,name,email,created_at,device_id,is_blocked,is_admin').in('device_id',ids).order('created_at',{ascending:true}).limit(400);(data||[]).forEach(x=>{(SIB[x.device_id]=SIB[x.device_id]||[]).push(x)})}catch(e){SIB={}}}
 async function fetchUsers(){const s=UQ.replace(/[^\p{L}\p{N}@.\-_ ]/gu,'').trim();
- let r=sb.from('profiles').select(UCOLS).order('created_at',{ascending:false}).limit(s.length>=2?30:20);
- if(s.length>=2)r=r.or('name.ilike.%'+s+'%,email.ilike.%'+s+'%');
- const{data,error}=await r;if(error){toast(error.message);return}
+ const mk=cols=>{let r=sb.from('profiles').select(cols).order('created_at',{ascending:false}).limit(s.length>=2?30:20);if(s.length>=2)r=r.or('name.ilike.%'+s+'%,email.ilike.%'+s+'%');return r};
+ let{data,error}=await mk(UCOLS);if(error&&/is_deleted/.test(error.message||'')){({data,error}=await mk(UCOLS.replace('is_deleted,','')))}
+ if(error){toast(error.message);return}
  UR=data||[];UR.forEach(u=>{EM[u.id]=u.email||'';NM[u.id]=u.name});await ceSiblings()}
 async function fetchDetail(id){try{
- const[l,d,w,r]=await Promise.all([sb.from('ledger').select('*').eq('user_id',id).order('id',{ascending:false}).limit(8),
-  sb.from('deposits').select('amount_pkr,status').eq('user_id',id).limit(500),
-  sb.from('withdrawals').select('amount_pkr,status').eq('user_id',id).limit(500),
-  sb.from('profiles').select('id',{count:'exact',head:true}).eq('referred_by',id)]);
+ const Q=p=>Promise.resolve(p).then(r=>r||{},()=>({}));
+ const[l,d,w,r,pf,sb2,tk,ms]=await Promise.all([sb.from('ledger').select('*').eq('user_id',id).order('id',{ascending:false}).limit(8),
+  sb.from('deposits').select('amount_pkr,status,created_at').eq('user_id',id).order('id',{ascending:false}).limit(500),
+  sb.from('withdrawals').select('amount_pkr,status,created_at').eq('user_id',id).order('id',{ascending:false}).limit(500),
+  sb.from('profiles').select('id',{count:'exact',head:true}).eq('referred_by',id),
+  Q(sb.from('profiles').select('*').eq('id',id).maybeSingle()),
+  Q(sb.from('submissions').select('status').eq('user_id',id).limit(2000)),
+  Q(sb.from('tasks').select('status').eq('owner',id).limit(500)),
+  Q(sb.from('messages').select('created_at,sender').eq('user_id',id).order('id',{ascending:false}).limit(200))]);
  const sum=(a,st)=>(a.data||[]).filter(x=>x.status===st).reduce((t,x)=>t+Number(x.amount_pkr),0);
- UD[id]={led:l.data||[],dep:sum(d,'approved'),wd:sum(w,'paid'),wdp:sum(w,'pending'),refs:r.count||0}}catch(e){}}
+ const cnt=(a,st)=>(a.data||[]).filter(x=>x.status===st).length;
+ let ref=null;const pr0=pf.data||{};if(pr0.referred_by){const q=await Q(sb.from('profiles').select('name,email').eq('id',pr0.referred_by).maybeSingle());ref=q.data||null}
+ UD[id]={led:l.data||[],dep:sum(d,'approved'),wd:sum(w,'paid'),wdp:sum(w,'pending'),refs:r.count||0,
+  pf:pr0,ref:ref,depN:(d.data||[]).length,depPend:cnt(d,'pending'),wdN:(w.data||[]).length,wdRej:cnt(w,'rejected'),lastWd:((w.data||[])[0]||{}).created_at||null,
+  sub:{ok:cnt(sb2,'approved'),pend:cnt(sb2,'pending'),rej:cnt(sb2,'rejected'),all:(sb2.data||[]).length},
+  tk:{all:(tk.data||[]).length,live:cnt(tk,'live'),rev:cnt(tk,'review')},
+  msg:{n:(ms.data||[]).filter(x=>x.sender==='user').length,last:((ms.data||[])[0]||{}).created_at||null}}}catch(e){}}
 async function loadX(){try{
  const[m,sr,bl,dw]=await Promise.all([sb.from('messages').select('*').order('id',{ascending:false}).limit(1500),sb.rpc('admin_stats'),
   sb.from('profiles').select('id').eq('is_blocked',true).limit(1000),sb.from('draws').select('*').order('id',{ascending:false}).limit(50)]);
@@ -223,15 +234,29 @@ async function applyAdj(id){const p=Math.abs(Math.trunc(+($('ap').value||0)))*AD
  if(ADJ<0&&u&&(-p>u.points||-c>(+u.credit_pkr||0))){toast('The user only has '+u.points+' points and PKR '+u.credit_pkr+' credit');return}
  if(!await uiConfirm(ADJ>0?'Add to this user?':'Deduct from this user?',(ADJ>0?'➕ ':'➖ ')+'Withdrawable points: '+Math.abs(p)+(p?' (about PKR '+(Math.abs(p)*pr()).toFixed(2)+')':'')+'\n🧾 Task credit: PKR '+Math.abs(c)+'\nReason: '+n,ADJ>0?'Apply':'Deduct',ADJ<0))return;
  await rpc('admin_adjust',{p_user:id,p_points:p,p_pkr:c,p_note:n},ADJ>0?'Points added':'Points deducted')}
-function detailV(u,d){return `<div style="margin-top:10px"><div class="mute">Deposited PKR ${d.dep} · Paid out PKR ${d.wd} · Pending PKR ${d.wdp} · Friends invited ${d.refs} · Streak ${u.streak||0}</div>
+function ceFull(u,d){
+ const P0=Object.assign({},u,d.pf||{}),dt=x=>x?new Date(x).toLocaleString([],{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+ const R=(k,v)=>v===undefined||v===null||v===''?'':`<div class="fdr"><span>${k}</span><b>${v}</b></div>`;
+ const sec=(ic,t,rows)=>rows.replace(/\s/g,'')?`<div class="fds"><div class="fdt"><span>${ic}</span>${t}</div>${rows}</div>`:'';
+ const sid=String(u.id).slice(0,8)+'…';
+ return `<div class="fdw">`
+ +sec('👤','Account',R('Name',esc(u.name||'—'))+R('Email',esc(u.email||'—'))+R('Member ID',sid)+R('Joined',dt(u.created_at)+' ('+ceAgo(u.created_at)+')')+R('Last seen',u.last_seen?dt(u.last_seen)+' ('+ceAgo(u.last_seen)+')':'Never')+R('Referral code',esc(P0.ref_code||P0.referral_code||''))+R('Invited by',d.ref?esc(d.ref.name||'')+' · '+esc(d.ref.email||''):(P0.referred_by?'Another member':'No one (joined directly)'))+R('Welcome bonus',P0.welcome_claimed===undefined?'':(P0.welcome_claimed?'Claimed':'Not claimed'))+R('Phone / device',P0.device_id?esc(String(P0.device_id).slice(0,10))+'…':'')+R('Streak',(u.streak||0)+' days'))
+ +sec('💰','Money',R('Points (withdrawable)','<b>'+u.points+'</b> ≈ PKR '+(u.points*pr()).toFixed(2))+R('Task credit','PKR '+u.credit_pkr)+R('Total deposited','PKR '+d.dep+' ('+d.depN+(d.depN===1?' request':' requests')+(d.depPend?', '+d.depPend+' waiting':'')+')')+R('Total paid out','PKR '+d.wd)+R('Waiting for payment','PKR '+d.wdp)+R('Withdraw requests',d.wdN+(d.wdRej?' ('+d.wdRej+' rejected)':''))+R('Last withdrawal',d.lastWd?dt(d.lastWd):'None yet'))
+ +sec('✅','Tasks done',R('Approved','<span style="color:var(--ok,#16a34a)">'+d.sub.ok+'</span>')+R('Waiting review',d.sub.pend)+R('Rejected','<span style="color:var(--bad,#dc2626)">'+d.sub.rej+'</span>')+R('All submissions',d.sub.all)+R('Approval rate',d.sub.ok+d.sub.rej>0?Math.round(d.sub.ok*100/(d.sub.ok+d.sub.rej))+'%':'—'))
+ +sec('📋','Tasks created',R('Tasks added',d.tk.all)+R('Live now',d.tk.live)+R('In review',d.tk.rev))
+ +sec('🤝','Friends',R('Friends invited',d.refs))
+ +sec('💬','Support',R('Messages sent',d.msg.n)+R('Last message',d.msg.last?dt(d.msg.last):'None'))
+ +(u.is_blocked||u.is_deleted?sec('⛔','Status',R('State',u.is_deleted?'Deleted':'Blocked')+R('Reason shown to user',esc(u.block_reason||'—'))+R('Deleted at',P0.deleted_at?dt(P0.deleted_at):'')):'')
+ +`</div>`}
+function detailV(u,d){return `<div style="margin-top:10px">${ceFull(u,d)}
 <div class="card" style="margin-top:8px"><b>Add or deduct</b><div class="adjseg" style="display:flex;gap:8px;margin-top:10px"><button id="adj_p" class="${ADJ>0?'ok':'o'}" style="flex:1" onclick="setAdj(1)">➕ Add</button><button id="adj_m" class="${ADJ<0?'no':'o'}" style="flex:1" onclick="setAdj(-1)">➖ Deduct</button></div><div class="hlp mute">Choose Add or Deduct, then type a plain number. No minus sign needed.</div><label>💰 Withdrawable points (the user CAN withdraw these)</label><input id="ap" inputmode="numeric" placeholder="e.g. 500" oninput="pv()"><div class="mute" id="apv" style="margin-top:4px"></div><div class="mute">1 PKR = ${Math.round(1/pr())} points</div><label>🧾 Task credit in PKR (only for adding tasks, CANNOT be withdrawn)</label><input id="ac" inputmode="decimal" placeholder="e.g. 100"><label>Reason (the user will see it)</label><input id="an" maxlength="100" placeholder="e.g. Contest prize"><div style="margin-top:8px">${B(ADJ>0?'ok':'no',ADJ>0?'Apply':'Deduct now',`applyAdj('${u.id}')`)}</div></div>
 <div class="mute" style="margin:8px 0 4px">Recent activity</div>${d.led.map(l=>`<div class="row mute"><span>${esc(kindA(l))}${noteA(l)?' · '+esc(noteA(l)):''}</span><span>${l.points?(l.points>0?'+':'')+l.points+' pts':''} ${Number(l.pkr)?'PKR '+l.pkr:''}</span></div>`).join('')||'<div class="mute">No activity</div>'}</div>`}
 function ceSameDev(u){const g=u.device_id&&SIB[u.device_id];if(!g||g.length<2)return'';
  return `<div style="margin-top:6px"><span class="tag" style="background:rgba(224,166,58,.18);color:#b8791a;font-weight:700">📱 Shared phone · ${g.length} accounts</span></div>`}
 function ceOnline(u){if(!u.last_seen)return '<span class="onl off">⚪ Offline</span>';const m=(Date.now()-new Date(u.last_seen).getTime())/60000;return m<2.5?'<span class="onl on">🟢 Online</span>':'<span class="onl off" title="Last seen '+esc(new Date(u.last_seen).toLocaleString())+'">⚪ Offline · '+esc(ceAgo(u.last_seen))+'</span>'}
 function userCard(u){const d=UD[u.id],open=UO===u.id;
- return `<div class="card ucd"><div class="row" style="align-items:flex-start;gap:12px"><span class="uav" aria-hidden="true">${esc((u.name||'?').trim().charAt(0).toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(u.name)}</b> ${ceOnline(u)} ${u.is_admin?'<span class="tag">admin</span>':''}${u.is_blocked?'<span class="tag" style="background:var(--bad);color:#fff">blocked</span>':''}<div class="mute">${esc(u.email||'')} · Joined ${new Date(u.created_at).toLocaleDateString()} (${ceAgo(u.created_at)})</div>${ceSameDev(u)}</div></div><div class="uch"><span class="uc1">🪙 ${u.points} pts</span><span class="uc2">🧾 PKR ${u.credit_pkr}</span></div>
-${u.is_blocked&&u.block_reason?`<div class="hlp mute" style="margin-top:6px;color:var(--bad)">Reason shown to user: ${esc(u.block_reason)}</div>`:''}<div style="margin-top:8px">${B('o',open?'Hide':'Details',`openU('${u.id}')`)} ${B('o','Message',`openT('${u.id}')`)} ${B('o','📢 Notice',`ceNotice('${u.id}')`)} ${B('o','💳 Accounts',`xPay('${u.id}')`)} ${u.is_admin?'':u.is_blocked?B('ok','Unblock',`blk('${u.id}',false)`):B('no','Block',`blk('${u.id}',true)`)}</div>${open&&d?detailV(u,d):''}</div>`}
+ return `<div class="card ucd"><div class="row" style="align-items:flex-start;gap:12px"><span class="uav" aria-hidden="true">${esc((u.name||'?').trim().charAt(0).toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(u.name)}</b> ${ceOnline(u)} ${u.is_admin?'<span class="tag">admin</span>':''}${u.is_deleted?'<span class="tag" style="background:#6b1020;color:#fff">deleted</span>':u.is_blocked?'<span class="tag" style="background:var(--bad);color:#fff">blocked</span>':''}<div class="mute">${esc(u.email||'')} · Joined ${new Date(u.created_at).toLocaleDateString()} (${ceAgo(u.created_at)})</div>${ceSameDev(u)}</div></div><div class="uch"><span class="uc1">🪙 ${u.points} pts</span><span class="uc2">🧾 PKR ${u.credit_pkr}</span></div>
+${u.is_blocked&&u.block_reason?`<div class="hlp mute" style="margin-top:6px;color:var(--bad)">Reason shown to user: ${esc(u.block_reason)}</div>`:''}${u.is_admin?'':`<div style="margin-top:8px">${B('o',open?'Hide':'Details',`openU('${u.id}')`)} ${B('o','Message',`openT('${u.id}')`)} ${B('o','📢 Notice',`ceNotice('${u.id}')`)} ${B('o','💳 Accounts',`xPay('${u.id}')`)} ${u.is_deleted?B('ok','Restore',`ceRestoreU('${u.id}')`):(u.is_blocked?B('ok','Unblock',`blk('${u.id}',false)`):B('no','Block',`blk('${u.id}',true)`))+' '+B('no','🗑 Delete',`ceDelUser('${u.id}')`)}</div>`}${open&&d&&!u.is_admin?detailV(u,d):''}</div>`}
 function usersV(){return `<h1>Users${ST.users?' ('+ST.users+')':''}</h1><div class="card"><input id="uq" value="${esc(UQ)}" placeholder="Search by name or email" onkeydown="if(event.key==='Enter')userSearch()"><div style="margin-top:8px">${B('ok','Search','userSearch()')} ${UQ?B('o','Clear',"userSearch('')"):''}</div></div><div class="mute" style="margin:6px 0">${UQ?'Results':'Newest users'}</div>`+(UR.map(userCard).join('')||'<div class="mute">No users found</div>')}
 function entriesV(d){const l=EN[d.id]||[],done=d.status==='drawn';
  return `<div style="margin-top:8px">${l.map(e=>`<div class="card row"><div><b>${esc(e.uname)}</b><div class="mute">${esc(e.uemail||'')}</div></div>${!done?B('ok','Winner',`pickW(${d.id},'${e.uid}')`):d.winner_id===e.uid?'<span class="tag">🏆 Winner</span>':''}</div>`).join('')||'<div class="mute">No entries yet</div>'}</div>`}
@@ -275,7 +300,7 @@ function settingsV(){return `<h1>Settings</h1>`
  +grp('pay','💳','c0','Deposit methods','JazzCash, Easypaisa and any bank you choose',payCards())
  +grp('wdm','💸','c0','Withdrawal methods','Where members can receive their money',window.wdmCard?wdmCard():'')
  +grp('gv','🎬','c1','Guide videos','Show a Guide videos button to users',gvCards())
- +grp('news','📢','c1','Announcement &amp; support','Home announcement and support hours',announceCard()+ceFoldCard('sh','⏰','Support hours','Shown to members on the help page. Tap Edit to change.',()=>`<input id="s_sh" value="${esc(sv('support_hours').text_value||'')}" placeholder="Daily 6 PM to 10 PM"><div style="margin-top:8px">${B('ok','Save','saveSH()')}</div>`))
+ +grp('news','📢','c1','Announcement &amp; support','Home announcement and support hours',announceCard()+ceFoldCard('sh','⏰','Support hours','Shown to members on the help page. Open it to change.',()=>`<input id="s_sh" value="${esc(sv('support_hours').text_value||'')}" placeholder="Daily 6 PM to 10 PM"><div style="margin-top:8px">${B('ok','Save','saveSH()')}</div>`))
 }
 const _d3=draw;
 /* Extra tabs live outside the base tab list. A module adds one with addTab(id,label,viewFn[,afterFn]).

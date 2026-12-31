@@ -13,7 +13,7 @@
       en: {
         ttl: 'Phone alerts',
         sub: 'Get payments, approvals and offers even when the app is closed.',
-        on: 'Turn on alerts', off: 'Turn off', is: 'Alerts are on',
+        on: 'Turn on alerts', off: 'Turn off alerts', is: 'Alerts are on',
         isSub: 'You will get alerts even when the app is closed.',
         no: 'Alerts are blocked. Allow notifications for this app in your phone settings.',
         ios: 'On iPhone: tap Share, then "Add to Home Screen". Open the app from there and turn on alerts.',
@@ -24,7 +24,7 @@
       ur: {
         ttl: 'فون الرٹ',
         sub: 'ایپ بند ہونے پر بھی ادائیگی، منظوری اور آفرز کے الرٹ ملیں۔',
-        on: 'الرٹ آن کریں', off: 'بند کریں', is: 'الرٹ آن ہیں',
+        on: 'الرٹ آن کریں', off: 'الرٹ بند کریں', is: 'الرٹ آن ہیں',
         isSub: 'ایپ بند ہونے پر بھی آپ کو الرٹ ملیں گے۔',
         no: 'الرٹ بلاک ہیں۔ اپنے فون کی سیٹنگز میں اس ایپ کے نوٹیفکیشن کی اجازت دیں۔',
         ios: 'آئی فون پر: Share دبائیں، پھر "Add to Home Screen" چنیں۔ ایپ وہاں سے کھولیں اور الرٹ آن کریں۔',
@@ -37,15 +37,15 @@
     /* ---------- styles ---------- */
     var css = '' +
       '#ib{display:none!important}' + /* purana install banner chhupa dete hain, nayi banner mein install bhi hai */
-      '.ca-card{margin:10px 0;padding:14px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#6a4cf5,#9b5cff 60%,#c77dff);box-shadow:0 8px 22px rgba(106,76,245,.35)}' +
-      '.ca-card.ca-green{background:linear-gradient(135deg,#12994a,#2fd08a);box-shadow:0 8px 22px rgba(18,153,74,.3)}' +
+      '.ca-card{min-height:96px;animation:ca-fade .25s ease;margin:10px 0;padding:14px;border-radius:18px;color:#fff;background:linear-gradient(145deg,#2563eb,#0b3a9e 75%);box-shadow:0 10px 24px -10px rgba(11,58,158,.6)}' +
+      '@keyframes ca-fade{from{opacity:.4}to{opacity:1}}.ca-card.ca-load{background:linear-gradient(145deg,#2563eb,#0b3a9e 75%)}.ca-card.ca-green{background:linear-gradient(135deg,#12994a,#2fd08a);box-shadow:0 8px 22px rgba(18,153,74,.3)}' +
       '.ca-card.ca-grey{background:#8a87a3;box-shadow:none}' +
       '.ca-row{display:flex;align-items:center;gap:12px}' +
       '.ca-bell{flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:24px;transform-origin:50% 12%;animation:ca-ring 2.6s ease-in-out infinite}' +
       '@keyframes ca-ring{0%,60%,100%{transform:rotate(0)}64%{transform:rotate(14deg)}68%{transform:rotate(-12deg)}72%{transform:rotate(9deg)}76%{transform:rotate(-6deg)}80%{transform:rotate(0)}}' +
       '.ca-t{flex:1;min-width:0}.ca-t b{display:block;font-size:15px}.ca-t span{display:block;font-size:12.5px;opacity:.93;line-height:1.4;margin-top:2px}' +
       '.ca-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}' +
-      '.ca-btn{flex:1;min-width:120px;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:800;background:#fff;color:#5a3de0;box-shadow:0 4px 12px rgba(0,0,0,.18);cursor:pointer}' +
+      '.ca-btn{flex:1;min-width:120px;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:800;background:#fff;color:#1d4ed8;box-shadow:0 4px 12px rgba(0,0,0,.18);cursor:pointer}' +
       '.ca-btn:active{transform:scale(.96)}.ca-btn[disabled]{opacity:.6}' +
       '.ca-btn.ghost{background:rgba(255,255,255,.2);color:#fff;box-shadow:none;flex:none;min-width:0;padding:8px 14px;font-weight:700}' +
       '#ca-top{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:45;max-width:520px;margin:0 auto;animation:ca-in .35s ease}' +
@@ -130,20 +130,12 @@
       Promise.resolve(p).catch(function () { }).then(function () { btn.disabled = false; done(); });
     }
 
-    var raf = 0;
-    new MutationObserver(function () {
-      if (raf) return;
-      raf = requestAnimationFrame(function () {
-        raf = 0;
-        var sh = document.querySelector('#nl .sh');
-        if (sh && sh.firstElementChild && !$('ca-card')) {
-          var d = document.createElement('div');
-          d.id = 'ca-card';
-          sh.firstElementChild.insertAdjacentElement('afterend', d);
-          drawCard();
-        }
-      });
-    }).observe(document.body, { childList: true, subtree: true });
+    /* Phone alerts now live in Settings (not in the bell panel): no pop-in when the bell opens */
+    window.ceAlertsSheet = function () {
+      var t = TXT[lg()];
+      try { sheet(t.ttl, '', '<div id="ca-card" class="ca-card ca-load"></div>', '', ''); } catch (e) { return; }
+      drawCard();
+    };
 
     /* ---------- top banner: install + alerts (every app open / login / sign-up) ---------- */
     var topEl = null, topTimer = 0;

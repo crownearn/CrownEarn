@@ -24,10 +24,26 @@
  var MT={on:false,msg:'',t:0};
  function mtFetch(){
   if(typeof sb==='undefined'||Date.now()-MT.t<20000)return;MT.t=Date.now();
-  Promise.resolve(sb.from('settings').select('key,value,text_value').in('key',['maintenance','maintenance_msg'])).then(function(r){
+  Promise.resolve(sb.from('settings').select('key,value,text_value').in('key',['maintenance','maintenance_msg','force_update_build'])).then(function(r){
    var m={};((r&&r.data)||[]).forEach(function(x){m[x.key]=x});
-   MT.on=Number((m.maintenance||{}).value)===1;MT.msg=String((m.maintenance_msg||{}).text_value||'').trim();mtShow()}).catch(function(){});}
+   MT.up=Number((m.force_update_build||{}).value)||0;MT.on=Number((m.maintenance||{}).value)===1;upShow();MT.msg=String((m.maintenance_msg||{}).text_value||'').trim();mtShow()}).catch(function(){});}
+ var UPB=Number(window.CE_BUILD)||0;
+ function upShow(){
+  var old=document.getElementById('ce-up');
+  if(!MT.up||MT.up<=UPB||isStaff()){if(old)old.remove();return}
+  if(old)return;
+  var d=document.createElement('div');d.id='ce-up';d.setAttribute('role','alertdialog');
+  d.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(160deg,#0b1b3d,#12306e);color:#fff;text-align:center';
+  d.innerHTML='<div style="max-width:360px"><div style="font-size:56px">🚀</div><b style="font-size:22px;display:block;margin:8px 0">'+T('New update available','نیا اپڈیٹ آ گیا ہے')+'</b><p style="opacity:.85;line-height:1.7;margin:0 0 18px">'+T('Please update the app to keep using CrownEarn. It takes a few seconds.','کراؤن ارن استعمال جاری رکھنے کے لیے ایپ اپڈیٹ کریں۔ چند سیکنڈ لگتے ہیں۔')+'</p><button class="g w" id="upb" style="font-size:17px;padding:14px">'+T('Update now','ابھی اپڈیٹ کریں')+'</button></div>';
+  document.body.appendChild(d);
+  d.querySelector('#upb').onclick=function(){this.disabled=true;this.textContent=T('Updating…','اپڈیٹ ہو رہا ہے…');ceDoUpdate()}}
+ window.ceDoUpdate=function(){
+  var go=function(){location.replace(location.pathname+'?app=1&u='+Date.now())};
+  var p=[];try{if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}))}catch(e){}
+  try{if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}))}catch(e){}
+  Promise.all(p).then(go,go);setTimeout(go,4000)};
  function mtShow(){
+  upShow();
   var old=document.getElementById('ce-mt'),p=me();
   /* staff always get in. Before anyone is logged in the login screen stays reachable so staff can sign in. */
   if(!MT.on||isStaff()||!p){if(old)old.remove();return}

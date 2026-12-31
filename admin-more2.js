@@ -64,6 +64,17 @@
   d.innerHTML='<div class="xmb" role="dialog" aria-modal="true"><div class="xmh"><b>'+title+'</b><button class="o" onclick="xmClose()">Close</button></div><div class="xmc">'+body+'</div></div>';
   d.addEventListener('click',function(e){if(e.target===d)xmClose()});document.body.appendChild(d)};
 
+ /* ----- force app update ----- */
+ function upCard(){
+  var req=Number(sv('force_update_build').value)||0,on=req>0;
+  return '<div class="card"><b>Force app update: '+(on?'<span style="color:#e11d48">ON</span>':'off')+'</b><div class="mute hlp">Use this after you upload new files (for example a new logo). When ON, every member whose app is older sees a full-screen "Update now" page and cannot use the app until they press it. Staff are not blocked. Turn it OFF once everyone has updated.</div>'
+   +'<div class="mute hlp" style="margin-top:6px">This version: build '+(window.CE_BUILD||0)+(on?' · members below build '+req+' are blocked':'')+'</div>'
+   +'<div class="row" style="margin-top:8px"><button class="'+(on?'ok':'r')+'" onclick="upToggle('+(on?0:1)+')">'+(on?'Turn force update OFF':'Turn force update ON')+'</button></div></div>'}
+ window.upToggle=async function(v){
+  if(v===1&&!await uiConfirm('Turn force update ON?','Members with an older app will be blocked until they press Update now. Only do this after you have uploaded all the new files.','Turn on',true))return;
+  var r=await sb.rpc('set_setting',{p_key:'force_update_build',p_value:v?(Number(window.CE_BUILD)||1):0});
+  if(r.error){await notice('Could not change it',(r.error.message||'')+'\n\nRun the latest SQL part (part 12) in Supabase first.','OK',true);return}
+  try{await loadX()}catch(e){}toast(v?'Force update is ON':'Force update is off');try{draw()}catch(e){}};
  /* ----- maintenance ----- */
  function mtCard(){
   var on=Number(sv('maintenance').value)===1,msg=(sv('maintenance_msg').text_value)||'';
@@ -84,7 +95,7 @@
  window.obToggle=async function(v){await rpc('set_setting',{p_key:'onboard_card',p_value:v},v?'The card is shown':'The card is hidden')};
 
  /* ----- privacy text and FAQ editor ----- */
- function txtCard(){return ceFoldCard('priv','🔒','Privacy policy','Leave empty to show the built-in text. Tap Edit to write your own.',txtBody)}
+ function txtCard(){return ceFoldCard('priv','🔒','Privacy policy','Leave empty to show the built-in text. Open it to write your own.',txtBody)}
  function txtBody(){
   return '<div><b>Privacy policy text</b><div class="mute hlp">Leave empty to show the built-in text. A line starting with "# " is a heading and "- " is a bullet.</div>'
    +'<label for="s_pv">English</label><textarea id="s_pv" rows="6">'+h(sv('privacy_text').text_value||'')+'</textarea><button class="ok" style="margin-top:6px" onclick="pvSave(\'privacy_text\',\'s_pv\')">Save English</button>'
@@ -98,7 +109,7 @@
    b.split('\n').forEach(function(l){var m=l.match(/^(QU|AU|Q|A)\s*:\s*(.*)$/i);if(m){cur=m[1].toLowerCase();o[cur]=m[2]}else if(cur&&l.trim())o[cur]+='\n'+l.trim()});
    if(o.q&&o.a){var x={q:o.q.trim().slice(0,200),a:o.a.trim().slice(0,1200)};if(o.qu)x.qu=o.qu.trim().slice(0,200);if(o.au)x.au=o.au.trim().slice(0,1200);out.push(x)}});
   return out.slice(0,40)}
- function faqCard(){return ceFoldCard('faq','❓','Common questions (Help page)','Questions and answers members see with a search box. Tap Edit to change.',faqBody)}
+ function faqCard(){return ceFoldCard('faq','❓','Common questions (Help page)','Questions and answers members see with a search box. Open it to change.',faqBody)}
  function faqBody(){
   return '<div><b>Common questions (Help page)</b><div class="mute hlp">Members see these with a search box. Leave empty to show the built-in answers. Write each one like this, with an empty line between questions. Urdu lines (QU, AU) are optional.</div>'
    +'<textarea id="s_faq" rows="10" placeholder="Q: How do I earn points?\nA: Complete tasks and send proof.\nQU: پوائنٹس کیسے کمائوں؟\nAU: ٹاسک مکمل کریں اور ثبوت بھیجیں۔">'+h(faqToText())+'</textarea><button class="ok" style="margin-top:6px" onclick="faqSave()">Save questions</button></div>'}
@@ -225,7 +236,7 @@
  
  var _sv=settingsV;settingsV=function(){
   var base=_sv();
-  var g=grp('safety','🛡️','c1','Maintenance, backup and reports','Maintenance switch, full backup, offer log, errors and suspicious accounts',mtCard()+toolsCard())
+  var g=grp('safety','🛡️','c1','Maintenance, backup and reports','Maintenance switch, force update, full backup, offer log, errors and suspicious accounts',mtCard()+upCard()+toolsCard())
    +grp('lvl','🏅','c3','Levels and welcome card','Levels 1, 2, 3… you control: how many, points for each, names, and the new-member checklist',lvlCard()+topCard()+obSwitchCard()+numC('onboard_bonus'))
    +grp('texts','📝','c2','Privacy policy and questions','Privacy policy text and the Help page questions',txtCard()+faqCard());
   var m='<div class="card"><button class="o" onclick="sb.auth.signOut()';

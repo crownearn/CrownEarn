@@ -200,14 +200,21 @@
 
     /* ---------- 3) Terms & Conditions editor ---------- */
     var FOLD = {};
-    window.ceFold = function (k) { var f = FOLD[k]; if (f) xmOpen(f.t, f.h()); };
+    window.ceFold = function (k) { var f = FOLD[k]; if (!f) return; var d = document.getElementById('fold-' + k); if (d) { var g = d.querySelector('.gb'); if (g) g.innerHTML = ''; d.removeAttribute('data-f'); d.open = false; try { SO[k] = false; } catch (e) {} } xmOpen(f.t, f.h()); };
     function foldCard(k, icon, title, sub, htmlFn) {
       FOLD[k] = { t: title, h: htmlFn };
-      return '<div class="card" id="fold-' + k + '"><div class="row" style="flex-wrap:nowrap"><div style="flex:1;min-width:0"><b>' + icon + ' ' + title + '</b><div class="mute" style="font-size:12.5px;margin-top:2px">' + sub + '</div></div>' + B('ok', 'Edit', "ceFold('" + k + "')") + '</div></div>';
+      var o = (typeof SO !== 'undefined') && SO[k] === true, body = '';
+      if (o) { try { body = htmlFn(); } catch (e) { body = ''; } }
+      return '<details class="grp" id="fold-' + k + '"' + (o ? ' open data-f="1"' : '') + ' ontoggle="SO[\'' + k + '\']=this.open;ceFoldFill(\'' + k + '\',this)"><summary><span class="ic c1">' + icon + '</span><div><div class="sec">' + title + '</div><div class="mute hlp">' + sub + '</div></div></summary><div class="gb">' + body + '</div></details>';
     }
+    window.ceFoldFill = function (k, el) {
+      var f = FOLD[k]; if (!f || !el.open || el.getAttribute('data-f')) return;
+      el.setAttribute('data-f', '1');
+      var g = el.querySelector('.gb'); if (g) { try { g.innerHTML = f.h(); } catch (e) {} }
+    };
     window.ceFoldCard = foldCard;
     function termsCard() {
-      return foldCard('terms', '📜', 'Terms &amp; Conditions', 'Shown on the login screen. Tap Edit to change the English or Urdu text.', termsBody);
+      return foldCard('terms', '📜', 'Terms &amp; Conditions', 'Shown on the login screen. Open it to change the English or Urdu text.', termsBody);
     }
     function termsBody() {
       var d = window.CE_TERMS || { en: '', ur: '' };
@@ -231,7 +238,7 @@
     };
 
     /* ---------- put everything into the Settings page ---------- */
-    window.CE_CARDS = function () { try { return foldCard('gp', '📖', 'Guide pages after login', 'The step-by-step guide new members see. Tap Edit to change pages and pictures.', pagesCard) + termsCard() + contactCard(); } catch (e) { return ''; } };
+    window.CE_CARDS = function () { try { return foldCard('gp', '📖', 'Guide pages after login', 'The step-by-step guide new members see. Open it to change pages and pictures.', pagesCard) + termsCard() + contactCard(); } catch (e) { return ''; } };
     function mount() {
       if (window.CE_HUB) return;
       /* Settings page marker: the support-hours input. The three editors are direct children of #app. */
@@ -258,16 +265,16 @@ function notice(title,msg,okTxt,bad){return new Promise(function(res){var w=docu
 function holdConfirm(title,msg,okTxt,secs,word){
  return new Promise(res=>{
   const id='hc'+Date.now();const wrap=document.createElement('div');wrap.id=id;
-  wrap.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(40,0,8,.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px';
+  wrap.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(40,0,8,.88);display:flex;align-items:center;justify-content:center;padding:20px';
   wrap.innerHTML='<div style="width:100%;max-width:360px;background:var(--card,#0c1530);border:2px solid #e0475b;border-radius:24px;padding:22px 18px;text-align:center;box-shadow:0 16px 46px rgba(0,0,0,.6)">'
    +'<div style="font-size:34px;line-height:1">⚠️</div><div style="font-weight:800;font-size:18px;margin:8px 0 6px;color:#e0475b">'+esc(title)+'</div>'
    +'<div style="color:var(--ink);font-size:14.5px;white-space:pre-line;line-height:1.65">'+esc(msg)+'</div>'
-   +(word?'<input id="'+id+'w" autocomplete="off" autocapitalize="characters" placeholder="Type RESET here" style="margin-top:14px;text-align:center;font-weight:800;letter-spacing:3px">':'')
+   +(word?'<input id="'+id+'w" autocomplete="off" autocapitalize="characters" placeholder="Type '+(typeof word==='string'?word:'RESET')+' here" style="margin-top:14px;text-align:center;font-weight:800;letter-spacing:3px">':'')
    +'<div style="display:flex;gap:10px;margin-top:18px"><button class="o" id="'+id+'c" style="flex:1">Cancel</button><button class="no" id="'+id+'o" disabled style="flex:1;opacity:.55"></button></div></div>';
   document.body.appendChild(wrap);
   const ok=document.getElementById(id+'o'),inp=document.getElementById(id+'w');let left=secs;
-  const upd=()=>{const typed=!word||(inp.value||'').trim()==='RESET';const ready=left<=0&&typed;ok.disabled=!ready;ok.style.opacity=ready?'1':'.55';
-   ok.textContent=left>0?okTxt+' ('+left+')':(typed?okTxt:'Type RESET first')};
+  const upd=()=>{const WD=typeof word==='string'?word:'RESET';const typed=!word||(inp.value||'').trim().toUpperCase()===WD;const ready=left<=0&&typed;ok.disabled=!ready;ok.style.opacity=ready?'1':'.55';
+   ok.textContent=left>0?okTxt+' ('+left+')':(typed?okTxt:'Type '+WD+' first')};
   upd();const tm=setInterval(()=>{left--;upd();if(left<=0)clearInterval(tm)},1000);
   if(inp)inp.oninput=upd;
   const done=v=>{clearInterval(tm);wrap.remove();res(v)};
