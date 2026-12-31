@@ -214,7 +214,7 @@
    var r=await anon.rpc('recent_payouts');
    if(r.error){box.innerHTML='⚠ Visitors CANNOT load the popup list: '+h(r.error.message)+'<br>Run SQL section 31 once in the SQL editor, then reload.';box.style.color='#e11d48';return}
    var n=(r.data||[]).length;box.style.color='';
-   box.textContent=n?('✅ Visitors on the login page now see '+n+' payout popup'+(n>1?'s':'')+'.'):'ℹ Visitors see no popup yet. Tap a payout above so it says "Shown". Only paid withdrawals can be shown.';
+   box.textContent=n?('✅ Visitors on the login page now see '+n+' payout popup'+(n>1?'s':'')+'.'):'ℹ Visitors see no popup yet. Tap "Show on login page" next to a payout above. Only paid withdrawals can be shown.';
   }catch(x){box.textContent=''}};
 
  /* ----- backup and export also on the Users page ----- */

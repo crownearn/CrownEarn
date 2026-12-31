@@ -4,6 +4,14 @@ const SB_URL='https://moumogjmoawzxgdpilyl.supabase.co',SB_KEY='sb_publishable_q
 window.addEventListener('error',e=>{const a=document.getElementById('app');if(a&&a.textContent.trim()==='Loading…')a.innerHTML='<div class="card">Something went wrong.<div class="mute">'+String(e.message).replace(/</g,'&lt;')+'</div></div>'});
 if(typeof supabase==='undefined'){document.getElementById('app').innerHTML='<div class="card"><b>Could not load the app library.</b><div class="mute">Your network blocked a script file. Try Wi-Fi or mobile data, then reload the page.</div></div>';throw new Error('library missing')}
 const sb=supabase.createClient(SB_URL,SB_KEY);
+/* log out always works: if the library hangs (another open tab holds its lock) the saved login is removed by hand */
+function ceHardSignOut(c){if(!c||c.__hs)return;c.__hs=1;const o=c.auth.signOut.bind(c.auth);
+ c.auth.signOut=async function(opt){let ok=false;try{const x=await Promise.race([o(opt),new Promise(r=>setTimeout(()=>r('T'),2500))]);ok=(x!=='T')}catch(e){}
+  try{Object.keys(localStorage).forEach(k=>{if(/^sb-.*-auth-token/.test(k)||k==='ce_adm_uid'||k==='ce_staff_uid')localStorage.removeItem(k)})}catch(e){}
+  try{sessionStorage.clear()}catch(e){}
+  if(!ok)setTimeout(()=>{try{location.replace('index.html?app=1')}catch(e){}},60);
+  return{error:null}}}
+ceHardSignOut(sb);
 const $=id=>document.getElementById(id)
 const L=(e,u)=>{try{return localStorage.getItem('lang')==='ur'?u:e}catch(x){return e}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -91,7 +99,7 @@ async function load(){
   sb.from('withdrawals').select('*').eq('user_id',U.id).order('id',{ascending:false}),
   sb.from('ledger').select('*').eq('user_id',U.id).order('id',{ascending:false}).limit(30),sb.rpc('get_referrals')]);
  if(a.error||!a.data){$('app').innerHTML=`<div class="card">Could not load your account.<div class="mute">${esc(a.error?.message||'Profile not found')}</div><button class="o w" style="margin-top:10px" onclick="logout()">Log out</button></div>`;return}
- P=a.data;try{if(P.is_admin)localStorage.setItem('ce_adm_uid',P.id);else localStorage.removeItem('ce_adm_uid')}catch(e){}if(P.is_admin&&!/[?&](edit|app)=1/.test(location.search)){$('app').innerHTML='<div class="ld0" role="status"><div class="ld0r"><i></i><i></i><i></i></div><div class="ld0t">CrownEarn</div><div class="ld0b"><i></i></div><div class="ld0s">Loading…</div></div>';location.replace('admin.html');return}
+ P=a.data;try{if(P.is_admin)localStorage.setItem('ce_adm_uid',P.id);else localStorage.removeItem('ce_adm_uid')}catch(e){}if(P.is_admin&&!/[?&](edit|app)=1/.test(location.search)){$('app').innerHTML='<div class="ld0" role="status"><div class="ld0r"><img src="logo-c2.png?v=4" width="104" height="104" alt=""></div><div class="ld0t">CrownEarn</div><div class="ld0b"><i></i></div><div class="ld0s">Loading…</div></div>';location.replace('admin.html');return}
  D.cfg=Object.fromEntries((b.data||[]).map(x=>[x.key,+x.value]));D.tasks=c.data||[];D.subs=d.data||[];D.deps=e.data||[];D.wds=f.data||[];D.led=g.data||[];D.refs=h.data||[];draw()}
 async function logout(){await sb.auth.signOut();location.reload()}
 /* ---------- auth ---------- */

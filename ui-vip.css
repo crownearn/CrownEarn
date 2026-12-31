@@ -116,3 +116,12 @@ button:active:not(:disabled),a.ce-row:active,.ce-row:active,.qa>*:active{transfo
 @keyframes cerip{to{transform:scale(4);opacity:0}}
 button,.ce-row{position:relative;overflow:hidden}
 @media (prefers-reduced-motion:reduce){.ce-rip{display:none}button:active:not(:disabled){transform:none}}
+
+#lvc:empty{display:none!important}
+
+/* loading screen: the logo with one line moving under it (no spinning rings) */
+.ld0r{width:104px!important;height:104px!important;margin-bottom:6px}
+.ld0r img{display:block;width:104px;height:104px;border-radius:24px;object-fit:cover;box-shadow:0 14px 34px -10px rgba(17,32,70,.55);animation:ld0g 2.4s ease-in-out infinite}
+@keyframes ld0g{50%{transform:scale(1.04);box-shadow:0 18px 40px -10px rgba(212,175,55,.55)}}
+.ld0b{width:150px!important;height:5px!important}
+@media(prefers-reduced-motion:reduce){.ld0r img{animation:none}}

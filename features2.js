@@ -40,10 +40,10 @@
  setInterval(function(){MT.t=0;mtFetch()},60000);
 
  /* ---------- 3) level card ---------- */
- var LV={t:0,d:null,busy:false};
+ var LV={t:0,d:null,busy:false,fail:false};
  function lvFetch(){
   if(LV.busy||Date.now()-LV.t<45000||typeof sb==='undefined')return;LV.busy=true;
-  Promise.resolve(sb.rpc('my_level')).then(function(r){LV.busy=false;LV.t=Date.now();if(r&&r.data&&typeof r.data==='object'){LV.d=r.data;try{localStorage.setItem('ce_lv',JSON.stringify(r.data))}catch(e){}lvCard()}},function(){LV.busy=false});}
+  Promise.resolve(sb.rpc('my_level')).then(function(r){LV.busy=false;LV.t=Date.now();if(r&&r.data&&typeof r.data==='object'&&r.data.levels&&r.data.levels.length){LV.fail=false;LV.d=r.data;try{localStorage.setItem('ce_lv',JSON.stringify(r.data))}catch(e){}lvCard()}else{LV.fail=true;var e0=document.getElementById('lvc');if(e0&&!LV.d)e0.innerHTML=''}},function(){LV.busy=false;LV.fail=true;var e0=document.getElementById('lvc');if(e0&&!LV.d)e0.innerHTML=''});}
  var dfmt=function(x){try{return new Date(x).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
  function lvInfo(){
   var d=LV.d;if(!d||!d.levels||!d.levels.length)return null;
@@ -51,7 +51,7 @@
   return{L:L,cur:cur,n:L.length,earned:Number(d.earned)||0}}
  var lvName=function(l){return T('Level '+l.n,'لیول '+l.n)+(l.name?' · '+l.name:'')};
  function lvHtml(){
-  var I=lvInfo();if(!I)return '';
+  var I=lvInfo();if(!I){if(LV.fail)return '';return '<div class="lvm"><span class="lvring" style="--p:0deg" aria-hidden="true"><span class="lvin"><small>'+T('LEVEL','لیول')+'</small><b>·</b></span></span><span class="lvx"><span class="lvk">'+T('YOUR LEVEL','آپ کا لیول')+'</span><span class="lvn">'+T('Loading…','لوڈ ہو رہا ہے…')+'</span><small>&nbsp;</small></span></div>'}
   var c=I.L[I.cur-1],nx=I.cur<I.n?I.L[I.cur]:null;
   var base=Number(c.p)||0,next=nx?Number(nx.p):0,pct=nx?Math.max(4,Math.min(100,Math.round((I.earned-base)/Math.max(1,next-base)*100))):100;
   var segs=I.L.map(function(l){return '<i class="'+(l.n<I.cur?'d':l.n===I.cur?'c':'')+'"></i>'}).join('');

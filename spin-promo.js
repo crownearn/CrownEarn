@@ -11,11 +11,10 @@
    if(typeof tab==='undefined'||tab!=='home')return;
    var q=document.querySelector('.qa');if(!q)return;
    var old=q.querySelector('.spt2');
-   if(!(SP.on&&SP.boxes.length>=2)){if(old){old.remove();var w=q.querySelector('.spw0');if(w)w.style.display=''}return}
+   if(!(SP.on&&SP.price>=1&&SP.boxes.length>=2)){if(old){old.remove();var w=q.querySelector('.spw0');if(w)w.style.display=''}return}
    var wd=q.querySelector('button[onclick*="wallet"]');
    if(wd&&!old){wd.classList.add('spw0');wd.style.display='none';
-    wd.insertAdjacentHTML('beforebegin','<button class="spt2" onclick="spinOpen()"><span class="ib spib"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6L6 18"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></span>'+L('Lucky Spin','لکی اسپن')+'<i class="spf"></i></button>');old=q.querySelector('.spt2')}
-   if(old){var f=old.querySelector('.spf');if(f){f.textContent=SP.claimed?L('Tomorrow','کل'):SP.price+' '+L('pts','پوائنٹ');f.className='spf'+(SP.claimed?' done':'')}}
+    wd.insertAdjacentHTML('beforebegin','<button class="spt2" onclick="spinOpen()"><span class="ib spib"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6L6 18"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></span>'+L('Lucky Spin','لکی اسپن')+'</button>');old=q.querySelector('.spt2')}
   }catch(e){}}
  onHook('draw',function(){patch();fetchSpin()});
 

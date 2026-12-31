@@ -2,6 +2,14 @@
 (async()=>{try{
  if(typeof supabase==='undefined'){$('app').innerHTML='<div class="card"><b>Could not load the library.</b><div class="mute">Try Wi-Fi or mobile data, then refresh.</div></div>';return}
  sb=supabase.createClient(SB_URL,SB_KEY);
+/* log out always works: if the library hangs (another open tab holds its lock) the saved login is removed by hand */
+function ceHardSignOut(c){if(!c||c.__hs)return;c.__hs=1;const o=c.auth.signOut.bind(c.auth);
+ c.auth.signOut=async function(opt){let ok=false;try{const x=await Promise.race([o(opt),new Promise(r=>setTimeout(()=>r('T'),2500))]);ok=(x!=='T')}catch(e){}
+  try{Object.keys(localStorage).forEach(k=>{if(/^sb-.*-auth-token/.test(k)||k==='ce_adm_uid'||k==='ce_staff_uid')localStorage.removeItem(k)})}catch(e){}
+  try{sessionStorage.clear()}catch(e){}
+  if(!ok)setTimeout(()=>{try{location.replace('index.html?app=1')}catch(e){}},60);
+  return{error:null}}}
+ceHardSignOut(sb);
  const{data:{session}}=await sb.auth.getSession();
  if(!session){location.replace('index.html?app=1');return}
  if(!await ceMfaGate())return;
