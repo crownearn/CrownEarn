@@ -32,12 +32,12 @@
   var top=0;SP.boxes.forEach(function(b){if(Number(b)>top)top=Number(b)});
   return '<div class="spstage"><div class="spvip"><b>👑 '+L('VIP LUCKY SPIN','وی آئی پی لکی اسپن')+'</b><div class="spch"><span>🎟 '+L('Cost','قیمت')+' <b>'+SP.price+'</b> '+L('pts','پوائنٹ')+'</span><span>🏆 '+L('Top prize','سب سے بڑا انعام')+' <b>'+top+'</b></span></div></div><div class="spw"><svg class="spt" viewBox="0 0 280 300" aria-hidden="true"><path d="M126 6h28l-14 26z" fill="url(#sring)" stroke="#8a5a00" stroke-width="1.5"/></svg><svg id="spsvg" viewBox="0 0 280 280" role="img" aria-label="Lucky spin wheel">'+defs
    +'<circle cx="140" cy="140" r="136" fill="url(#sring)"/><circle cx="140" cy="140" r="124" fill="#7a4e00" opacity=".35"/>'+bulbs+'<g id="spg" style="transform-origin:140px 140px">'+s+'</g>'
-   +'<circle cx="140" cy="140" r="36" fill="url(#sring)" stroke="#6b4300" stroke-width="2"/><circle cx="140" cy="140" r="30" fill="#0b1b3d" stroke="#ffe08a" stroke-width="1.2"/><text x="140" y="128" text-anchor="middle" dominant-baseline="middle" font-size="16">👑</text><text x="140" y="146" text-anchor="middle" dominant-baseline="middle" fill="#ffe08a" font-weight="900" font-size="'+(String(SP.price).length>3?10:12)+'">'+esc(String(SP.price))+'</text><text x="140" y="158" text-anchor="middle" dominant-baseline="middle" fill="#ffe08a" opacity=".85" font-weight="700" font-size="7.5" letter-spacing=".5">'+L('PTS','پوائنٹ')+'</text></svg></div></div>'}
+   +'<circle cx="140" cy="140" r="36" fill="url(#sring)" stroke="#6b4300" stroke-width="2"/><circle cx="140" cy="140" r="30" fill="#0b1b3d" stroke="#ffe08a" stroke-width="1.2"/><text x="140" y="140" text-anchor="middle" dominant-baseline="middle" font-size="26">👑</text></svg></div></div>'}
  window.spinOpen=function(){
   if(!SP.on||SP.boxes.length<2){toast(L('The lucky spin is not available right now','لکی اسپن ابھی دستیاب نہیں'));return}
-  if(SP.claimed){toast(L('You reached the spin limit for today. Come back tomorrow.','آج کی اسپن حد پوری ہو گئی۔ کل پھر آئیں۔'));return}
-  if(P&&Number(P.points||0)<SP.price){toast(L('Not enough points for a spin','اسپن کے لیے پوائنٹس کم ہیں'));return}
-  sheet('🎰 '+L('Lucky spin','لکی اسپن'),L('Each spin costs','ہر اسپن کی قیمت')+' '+SP.price+' '+L('points. The prize is added to your points.','پوائنٹس ہے۔ انعام آپ کے پوائنٹس میں شامل ہوگا۔'),wheel()+'<div id="spres"></div><div class="mute" style="text-align:center;margin-top:6px">'+L('Your points','آپ کے پوائنٹس')+': <b id="spp">'+Number((P&&P.points)||0)+'</b>'+(SP.max>0?' · '+L('Spins today','آج کے اسپن')+': '+SP.used+'/'+SP.max:'')+'</div>',L('Spin for','گھمائیں')+' '+SP.price+' '+L('pts','پوائنٹ'),'spinGo()')};
+  sheet('🎰 '+L('Lucky spin','لکی اسپن'),L('Each spin costs','ہر اسپن کی قیمت')+' '+SP.price+' '+L('points. The prize is added to your points.','پوائنٹس ہے۔ انعام آپ کے پوائنٹس میں شامل ہوگا۔'),wheel()+'<div id="spres"></div><div class="mute" style="text-align:center;margin-top:6px">'+L('Your points','آپ کے پوائنٹس')+': <b id="spp">'+Number((P&&P.points)||0)+'</b>'+(SP.max>0?' · '+L('Spins today','آج کے اسپن')+': '+SP.used+'/'+SP.max:'')+'</div>',L('Spin for','گھمائیں')+' '+SP.price+' '+L('pts','پوائنٹ'),'spinGo()');
+  setTimeout(function(){var b=document.querySelector('.sh .g');if(!b)return;var low=P&&Number(P.points||0)<SP.price;
+   if(SP.claimed||low){b.disabled=true;b.textContent=SP.claimed?L('Daily limit reached','آج کی حد پوری'):L('Not enough points','پوائنٹس کم ہیں');b.style.opacity='.55'}},30)};
  window.spinGo=async function(){
   if(SP.spinning)return;SP.spinning=true;
   var btn=document.querySelector('.sh .g');if(btn){btn.disabled=true;btn.textContent='…'}
@@ -60,7 +60,7 @@
   },reduce?200:4700)};
 
  window.promoBox=function(){
-  return '<div class="wbx wb2"><span class="wbi">🎟</span><b class="wbt">'+L('Promo code','پرومو کوڈ')+'</b><input id="pcw" maxlength="24" autocapitalize="characters" autocomplete="off" aria-label="'+L('Promo code','پرومو کوڈ')+'" placeholder="CE-XXXXXX"><div class="wbb"><button class="g" onclick="promoGo(\'pcw\')">'+L('Redeem','لگائیں')+'</button></div></div>'};
+  return '<div class="wbx wb2"><div class="wbh"><span class="wbi">🎟</span><b class="wbt">'+L('Promo code','پرومو کوڈ')+'</b></div><div class="wbv wbs">'+L('Have a code?','کوڈ ہے؟')+'</div><div class="wbb"><input id="pcw" class="wbk" maxlength="24" autocapitalize="characters" autocomplete="off" aria-label="'+L('Promo code','پرومو کوڈ')+'" placeholder="CE-XXXXXX"><button class="wbk g" onclick="promoGo(\'pcw\')">'+L('Redeem','لگائیں')+'</button></div></div>'};
  window.promoCard=function(){
   return '<div class="pcard"><div class="pcl"><span class="pci">🎟</span><div><b>'+L('Promo code','پرومو کوڈ')+'</b><small>'+L('Got a code from CrownEarn? Paste it to get points.','کراؤن ارن سے کوڈ ملا ہے؟ یہاں لکھیں اور پوائنٹس پائیں۔')+'</small></div></div>'
    +'<div class="pcr"><input id="pcw" maxlength="24" autocapitalize="characters" autocomplete="off" aria-label="'+L('Promo code','پرومو کوڈ')+'" placeholder="CE-XXXXXX"><button class="g" onclick="promoGo(\'pcw\')">'+L('Redeem','لگائیں')+'</button></div></div>'};

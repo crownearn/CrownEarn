@@ -16,7 +16,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CE Admin">
 <meta name="theme-color" content="#050a1a">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=optional">
 <style>
 :root{--bg:#f4f1ff;--card:#fff;--ink:#241b4b;--mute:#6f6a8f;--pri:#6a4cf5;--pd:#4b33c4;--gold:#ffc83d;--gd:#d99a00;--line:#e6e0fb;--soft:#efeaff;--ok:#16b980;--od:#0a7d57;--bad:#e0475b;--bd:#a82638}
 @media(prefers-color-scheme:dark){:root{--bg:#14102b;--card:#1e1940;--ink:#f0edff;--mute:#a9a3cf;--line:#2e2860;--soft:#2a2358}}
@@ -75,15 +75,16 @@ try{var __s=localStorage.getItem('ce_staff_uid')||localStorage.getItem('ce_adm_u
 <script>/* admin opens in the theme chosen in settings (taken from the last visit), with no colour flash */
 try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}');if(c.css){var s=document.createElement('style');s.id='ce-adm-theme';s.dataset.th=(c.u||{}).th||'pearl';s.textContent=c.css;document.head.appendChild(s);if(c.tc){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c.tc)}}}catch(e){}</script>
 <link rel="stylesheet" href="theme.css?v=57">
-<link rel="stylesheet" href="admin-vip.css?v=5">
-<link rel="stylesheet" href="ui-vip.css?v=9">
+<link rel="stylesheet" href="admin-vip.css?v=7">
+<link rel="preload" as="image" href="logo-c2-s.png?v=1">
+<link rel="stylesheet" href="ui-vip.css?v=12">
 </head>
 
 <body class="adm">
 <header class="ah"><img src="icon-192.png?v=43" alt="" width="54" height="54" style="border-radius:22%;background:#fff;visibility:hidden" onerror="this.style.display='none'"><div><div class="at">CrownEarn Admin 👑</div><div class="as">Control room</div></div></header><script>try{var _u=localStorage.getItem('ce_adm_logo'),_i=document.querySelector('.ah img');if(_i){if(_u!==null){if(_u)_i.src=_u;_i.style.visibility='visible'}else setTimeout(function(){_i.style.visibility='visible'},7000)}}catch(e){}</script>
 <script src="logofx.js?v=11"></script>
-<main id="app"><div class="ld0" role="status" aria-live="polite"><div class="ld0r"><img src="logo-c2.png?v=4" width="120" height="120" alt=""></div><div class="ld0t">CrownEarn</div><div class="ld0b"><i></i></div><div class="ld0s">Loading…</div></div></main><script>(function(){try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}')||{},l=(c.l&&c.l.admin)||'',i=document.querySelector('.ld0r img'),h=document.querySelector('.ah img');if(/^[\w.\/-]+\.(png|jpg|jpeg|svg|webp)$/i.test(l)){if(i)i.src=l;if(h){h.src=l;h.style.visibility='visible'}}else{var a=localStorage.getItem('ce_adm_logo');if(a&&/^[\w.\/:%?=&~+-]+$/.test(a)&&h){h.src=a;h.style.visibility='visible'}}}catch(e){}})()</script>
-<script>try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}');var m=document.querySelector('.ld0');if(m){if(c.l&&c.l.loading&&window.ceLogoFx&&/^logo-[vx]\d+\.png$/.test(c.l.loading)){var r0=m.querySelector('.ld0r');if(r0)r0.outerHTML=ceLogoFx(120,c.l.loading)}else if(c.l&&c.l.loading){var im=new Image();im.src=c.l.loading;im.width=im.height=96;im.alt='';im.style.cssText='object-fit:contain;border-radius:22%';m.insertBefore(im,m.firstChild)}else if(c.l&&window.ceLogoFx){var r=m.querySelector('.ld0r');if(r){r.outerHTML=ceLogoFx(120)}}}}catch(e){}</script>
+<main id="app"><div class="ld0" role="status" aria-live="polite"><div class="ld0r"><img src="logo-c2-s.png?v=1" width="120" height="120" alt="" fetchpriority="high" decoding="sync"></div><div class="ld0t">CrownEarn</div><div class="ld0b"><i></i></div><div class="ld0s">Loading…</div></div></main><script>(function(){try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}')||{},l=(c.l&&(c.l.admin||c.l.loading))||'',i=document.querySelector('.ld0r img'),h=document.querySelector('.ah img');if(/^[\w.\/-]+\.(png|jpg|jpeg|svg|webp)$/i.test(l)){if(i){var sl=l.replace(/\.png$/i,'-s.png');i.onerror=function(){i.onerror=null;i.src=l};i.src=sl}if(h){h.src=l;h.style.visibility='visible'}}else{var a=localStorage.getItem('ce_adm_logo');if(a&&/^[\w.\/:%?=&~+-]+$/.test(a)&&h){h.src=a;h.style.visibility='visible'}}}catch(e){}})()</script>
+<script>try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}');var m=document.querySelector('.ld0');if(m){if(c.l&&c.l.loading&&window.ceLogoFx&&/^logo-[vx]\d+\.png$/.test(c.l.loading)){var r0=m.querySelector('.ld0r');if(r0)r0.outerHTML=ceLogoFx(120,c.l.loading)}else if(c.l&&window.ceLogoFx){var r=m.querySelector('.ld0r');if(r){r.outerHTML=ceLogoFx(120)}}}}catch(e){}</script>
 <nav id="nav"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>window.supabase||document.write('<script src="https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
@@ -91,27 +92,10 @@ try{var c=JSON.parse(localStorage.getItem('ce_ui')||'{}');if(c.css){var s=docume
 <script src="themes.js?v=95"></script>
 <script src="admin-lock.js?v=2"></script>
 <script src="terms-default.js?v=92"></script>
-<script src="build-id.js?v=1"></script>
+<script src="ce-util.js?v=2"></script>
 <script src="admin-core.js?v=118"></script>
-<script src="admin-crop.js?v=2"></script>
-<script src="admin-chat.js?v=93"></script>
-<script src="admin-tabs.js?v=112"></script>
-<script src="admin-design.js?v=109"></script>
-<script src="admin-more.js?v=102"></script>
-<script src="admin-team.js?v=98"></script>
-<script src="admin-extras.js?v=93"></script>
-<script src="admin-more2.js?v=12"></script>
-<script src="admin-del.js?v=3"></script>
-<script src="admin-tr.js?v=1"></script>
-<script src="events.js?v=3"></script>
-<script src="admin-pay.js?v=2"></script>
-<script src="admin-event.js?v=6"></script>
-<script src="admin-tools.js?v=2"></script>
-<script src="admin-king.js?v=6"></script>
-<script src="admin-promo.js?v=5"></script>
-<script src="admin-app.js?v=5"></script>
-<script src="admin-hub.js?v=12"></script>
-<script src="admin-help2.js?v=21"></script>
+<script src="admin-main.js?v=1"></script>
+<script src="admin-lucky.js?v=1"></script>
 <script src="admin-boot.js?v=97"></script>
 <script>
 (function(){

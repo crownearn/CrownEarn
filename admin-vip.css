@@ -31,3 +31,15 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{color:var(--mute);
 
 .ah img{width:54px;height:54px}
 .ah img[src*="logo-t"]{background:transparent!important;box-shadow:none!important;border-radius:0!important;object-fit:contain}
+
+/* users: closed card = name + email + arrow; everything else opens inside */
+.ucdh{display:flex!important;align-items:flex-start;gap:12px;width:100%;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:inherit!important;font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.ucdh:active{transform:scale(.985)}
+.ucar{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(120,135,180,.14);font-size:16px;transition:transform .25s}
+.ucar.on{transform:rotate(180deg)}
+.uact{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+
+/* users: filter chips */
+.ufs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.ufc{width:auto!important;margin:0!important;padding:8px 14px!important;border-radius:999px!important;font-size:13px!important;background:var(--card,#fff)!important;color:inherit!important;border:1.5px solid rgba(120,135,180,.4)!important;box-shadow:none!important}
+.ufc.on{background:linear-gradient(135deg,#1d4ed8,#0e7490)!important;color:#fff!important;border-color:transparent!important}
